@@ -3,7 +3,7 @@ export function createGame(){
  let deck=shuffle(Array.from({length:16},(_,i)=>i+1)),next=1,errors=0,elapsed=0,done=false,score=0;
  return {
   update(dt){elapsed+=dt;if(elapsed>=60)done=true;},
-  pointer(x,y){if(done||elapsed>=60)return;const col=Math.floor((x-145)/170),row=Math.floor((y-145)/95);if(col<0||col>3||row<0||row>3)return;const i=row*4+col,v=deck[i];if(v!==next){errors++;return;}deck[i]=0;next++;score+=80;if(next===17)done=true;},
+  pointer(x,y){if(done||elapsed>=60)return;const col=Math.floor((x-145)/170),row=Math.floor((y-153)/82);if(col<0||col>3||row<0||row>3)return;const i=row*4+col,v=deck[i];if(v!==next){errors++;return;}deck[i]=0;next++;score+=80;if(next===17)done=true;},
   action(){},key(){},
   draw(ctx){
    background(ctx,"তাসের ঝড় প্লাস","কার্ড সিকোয়েন্স প্রো · ১ থেকে ১৬ ক্রমানুসারে খুঁজে নাও","#86EFAC");panel(ctx,110,100,740,405);
