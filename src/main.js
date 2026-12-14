@@ -1,15 +1,15 @@
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = [
-  { id: 'color', title: 'Color Match Lab', category: 'Puzzle', icon: '◉', tone: 'violet', description: 'Read the target color and match it from a bright set of swatches.', duration: '1 min', difficulty: 'Easy', featured: true },
-  { id: 'number', title: 'Number Puzzle', category: 'Logic', icon: '⌗', tone: 'blue', description: 'Use higher-or-lower clues to solve a hidden number in five guesses.', duration: '2–3 min', difficulty: 'Medium', featured: true },
-  { id: 'reflex', title: 'Reflex Rush', category: 'Arcade', icon: '⚡', tone: 'pink', description: 'Tap the moving target before the short round timer runs out.', duration: '15 sec', difficulty: 'Easy', featured: true },
-  { id: 'memory', title: 'Memory Match', category: 'Brain', icon: '▦', tone: 'cyan', description: 'Flip cards, find matching pairs, and train your visual memory.', duration: '2–4 min', difficulty: 'Medium', featured: true },
-  { id: 'quiz', title: 'Quick Quiz', category: 'Trivia', icon: '✦', tone: 'orange', description: 'Answer five quick general-knowledge questions and review explanations.', duration: '2 min', difficulty: 'Easy', featured: true },
-  { id: 'word', title: 'Word Scramble', category: 'Words', icon: 'Aa', tone: 'blue', description: 'Unscramble a useful word using a short clue.', duration: '1–2 min', difficulty: 'Easy', featured: false },
-  { id: 'pattern', title: 'Pattern Recall', category: 'Brain', icon: '◇', tone: 'violet', description: 'Remember a sequence of shapes and repeat it in the right order.', duration: '1 min', difficulty: 'Medium', featured: false },
-  { id: 'maze', title: 'Maze Escape', category: 'Adventure', icon: '⌘', tone: 'cyan', description: 'Find a clear route through a small maze using directional controls.', duration: '2 min', difficulty: 'Medium', featured: false },
-  { id: 'bubble', title: 'Number Bubbles', category: 'Arcade', icon: '◎', tone: 'orange', description: 'Tap numbered bubbles in ascending order with as few mistakes as possible.', duration: '1 min', difficulty: 'Easy', featured: false },
-  { id: 'shape', title: 'Shape Logic', category: 'Logic', icon: '△', tone: 'pink', description: 'Solve three short visual and number-pattern questions.', duration: '2 min', difficulty: 'Medium', featured: false },
+  { id: 'color', title: 'Gem Match Quest', category: 'Puzzle', icon: '💎', tone: 'violet', description: 'রঙিন রত্ন মিলিয়ে লক্ষ্য পূরণ করো। সঠিক মিলগুলো খুঁজে স্কোর বাড়াও।', duration: '1–2 min', difficulty: 'Easy', featured: true },
+  { id: 'number', title: 'Number Puzzle', category: 'Logic', icon: '🔢', tone: 'blue', description: '১ থেকে ২০-এর মধ্যে লুকানো সংখ্যাটি পাঁচবারের মধ্যে খুঁজে বের করো।', duration: '2–3 min', difficulty: 'Medium', featured: true },
+  { id: 'reflex', title: 'Sky Pilot Dash', category: 'Arcade', icon: '✈️', tone: 'pink', description: 'আকাশে উড়ন্ত লক্ষ্যবস্তুতে দ্রুত ট্যাপ করে রিঅ্যাকশন স্কোর বাড়াও।', duration: '15 sec', difficulty: 'Easy', featured: true },
+  { id: 'memory', title: 'Memory Match', category: 'Brain', icon: '🧠', tone: 'cyan', description: 'একই প্রতীক খুঁজে কার্ডের জোড়া মিলিয়ে স্মৃতিশক্তির অনুশীলন করো।', duration: '2–4 min', difficulty: 'Medium', featured: true },
+  { id: 'quiz', title: 'Quick Quiz', category: 'Trivia', icon: '❓', tone: 'orange', description: 'সাধারণ জ্ঞানের পাঁচটি প্রশ্নের উত্তর দিয়ে নিজের জ্ঞান যাচাই করো।', duration: '2 min', difficulty: 'Easy', featured: true },
+  { id: 'word', title: 'Word Scramble', category: 'Words', icon: '🔤', tone: 'blue', description: 'ইঙ্গিত দেখে এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ তৈরি করো।', duration: '1–2 min', difficulty: 'Easy', featured: true },
+  { id: 'pattern', title: 'Pattern Recall', category: 'Brain', icon: '🔷', tone: 'violet', description: 'চিহ্নের ক্রম মনে রেখে একইভাবে আবার সাজাও।', duration: '1 min', difficulty: 'Medium', featured: true },
+  { id: 'maze', title: 'Maze Escape', category: 'Adventure', icon: '🧭', tone: 'cyan', description: 'দেয়াল এড়িয়ে গোলকধাঁধার শুরু থেকে শেষ পর্যন্ত পৌঁছাও।', duration: '2 min', difficulty: 'Medium', featured: true },
+  { id: 'bubble', title: 'Number Bubbles', category: 'Arcade', icon: '🔵', tone: 'orange', description: '১ থেকে ৯ পর্যন্ত সঠিক ক্রমে নম্বরের বুদবুদ ট্যাপ করো।', duration: '1 min', difficulty: 'Easy', featured: true },
+  { id: 'shape', title: 'Shape Logic', category: 'Logic', icon: '🧩', tone: 'pink', description: 'আকৃতি, অক্ষর ও সংখ্যার প্যাটার্ন থেকে পরের উত্তরটি বেছে নাও।', duration: '2 min', difficulty: 'Medium', featured: true },
 ];
 const QUIZ_QUESTIONS = [
   { q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], answer: 1, note: 'Mars looks reddish because of iron-rich dust on its surface.' },
@@ -197,24 +197,39 @@ function completeGame(gameId, score, xp, summary) {
   render();
 }
 function topbar() {
-  return `<header class="topbar"><div class="topbar-left"><button class="mobile-menu" data-action="toggle-menu" aria-label="Open menu">☰</button><div class="breadcrumb">${state.route.startsWith('game/') ? 'Games / ' + safe(getGame(state.gameId)?.title || 'Game') : safe(state.route.charAt(0).toUpperCase() + state.route.slice(1))}</div></div><div class="topbar-right"><span class="demo-pill"><i></i> DEMO ONLY</span><button class="icon-button" data-action="open-help" aria-label="Help">?</button><button class="profile-chip" data-action="navigate" data-route="profile"><span class="avatar-mini">${safe(data.profile.avatar)}</span><span>${safe(data.profile.username)}</span><span class="profile-level">LV ${xpLevel()}</span></button></div></header>`;
+  const subtitle = state.route.startsWith('game/')
+    ? safe(getGame(state.gameId)?.title || 'Game')
+    : state.route === 'home' ? 'ফ্রি গেমিং প্ল্যাটফর্ম' : safe(({ games:'সব গেম', history:'গেম হিস্ট্রি', leaderboard:'লিডারবোর্ড', profile:'প্লেয়ার প্রোফাইল', help:'সাহায্য ও FAQ', about:'আমাদের সম্পর্কে', privacy:'প্রাইভেসি', terms:'শর্তাবলি', admin:'ডেমো সেটিংস' })[state.route] || 'GAMEVERSE');
+  return `<header class="topbar">
+    <a class="top-brand" href="#home" aria-label="GAMEVERSE Home"><span class="top-brand-mark">G<span>✦</span></span><span class="top-brand-copy">GAMEVERSE<small>PLAY · EXPLORE · ENJOY</small></span></a>
+    <div class="topbar-right"><span class="top-subtitle">${subtitle}</span><span class="demo-pill"><i></i> DEMO ONLY</span><button class="profile-chip" data-action="navigate" data-route="profile" aria-label="Open player profile"><span class="avatar-mini">${safe(data.profile.avatar)}</span></button></div>
+  </header>`;
 }
 function sidebar() {
-  const mainNav = [['home', '⌂', 'Home'], ['games', '▣', 'Games'], ['profile', '◉', 'My profile'], ['history', '◷', 'Game history'], ['leaderboard', '♜', 'Leaderboard']];
-  const infoNav = [['about', '✧', 'About GAMEVERSE'], ['help', '?', 'Help & FAQ'], ['admin', '⚙', 'Demo admin']];
-  const active = (route) => state.route === route || (route === 'games' && state.route.startsWith('game/'));
-  return `<aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark">G<span>✦</span></span><span class="brand-copy">GAME<span>VERSE</span><small>PLAY. EXPLORE. ENJOY.</small></span></a><div class="sidebar-label">MENU</div><nav class="side-nav">${mainNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span>${route === 'games' ? '<span class="nav-count">10</span>' : ''}</button>`).join('')}</nav><div class="sidebar-label secondary-label">DISCOVER</div><nav class="side-nav">${infoNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav><div class="sidebar-spacer"></div><div class="sidebar-demo"><div class="demo-orb">✦</div><strong>Free to play.<br/>Made for fun.</strong><p>Every score is fictional. No money, no payments, ever.</p><span class="demo-tag">100% DEMO EXPERIENCE</span></div><div class="sidebar-footer"><span>© 2026 GAMEVERSE</span><span class="status-dot"></span><span>All systems playful</span></div></aside>`;
+  const items = [['home', '⌂', 'Home'], ['games', '▦', 'Games'], ['history', '◷', 'History'], ['leaderboard', '♜', 'Leaderboard'], ['profile', '◉', 'Profile'], ['help', '?', 'Help']];
+  return `<aside class="sidebar" aria-label="Main navigation"><nav class="side-nav">${items.map(([route, icon, label]) => `<button class="nav-link ${state.route === route ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav></aside>`;
 }
 function mobileNav() {
-  const items = [['home', '⌂', 'Home'], ['games', '▣', 'Games'], ['leaderboard', '♜', 'Ranks'], ['profile', '◉', 'Profile']];
-  return `<nav class="mobile-nav">${items.map(([route, icon, label]) => `<button class="mobile-nav-item ${state.route === route || (route === 'games' && state.route.startsWith('game/')) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span>${icon}</span><small>${label}</small></button>`).join('')}</nav>`;
+  const items = [['home', '⌂', 'হোম'], ['games', '▦', 'গেম'], ['history', '◷', 'হিস্ট্রি'], ['leaderboard', '♜', 'র‍্যাঙ্ক'], ['profile', '◉', 'প্রোফাইল']];
+  return `<nav class="mobile-nav" aria-label="নেভিগেশন">${items.map(([route, icon, label]) => `<button class="mobile-nav-item ${state.route === route || (route === 'games' && state.route.startsWith('game/')) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span>${icon}</span><small>${label}</small></button>`).join('')}</nav>`;
 }
 function shell(content) {
   app.innerHTML = `<div class="app-shell">${sidebar()}<main class="main-area">${topbar()}<div class="page-content">${content}</div></main>${mobileNav()}</div>`;
 }
 function gameCard(game, featured = false) {
   const accent = `tone-${safe(game.tone || 'violet')}`;
-  return `<article class="game-card ${featured ? 'featured-card' : ''}"><div class="game-art ${accent}"><span class="game-art-orbit orbit-one"></span><span class="game-art-orbit orbit-two"></span><span class="game-art-icon">${safe(game.icon)}</span><span class="game-art-label">${featured ? 'FEATURED' : safe(game.category.toUpperCase())}</span></div><div class="game-card-body"><div class="game-card-meta"><span>${safe(game.category)}</span><span>◷ ${safe(game.duration)}</span></div><h3>${safe(game.title)}</h3><p>${safe(game.description)}</p><div class="game-card-bottom"><span class="difficulty"><i></i>${safe(game.difficulty)}</span><button class="play-button" data-action="play-game" data-game="${game.id}">Play now <span>↗</span></button></div></div></article>`;
+  return `<article class="game-card ${featured ? 'featured-card' : ''}">
+    <div class="game-art ${accent}" data-game-art="${safe(game.id)}">
+      <span class="game-art-orbit orbit-one"></span><span class="game-art-orbit orbit-two"></span>
+      <span class="game-art-spark">✦</span><span class="game-art-icon">${safe(game.icon)}</span>
+      <span class="game-art-label">FREE PLAY</span><span class="game-art-demo">DEMO</span>
+    </div>
+    <div class="game-card-body">
+      <div class="game-card-meta"><span>${safe(game.category)}</span><span>◷ ${safe(game.duration)}</span></div>
+      <h3>${safe(game.title)}</h3><p>${safe(game.description)}</p>
+      <div class="game-card-bottom"><span class="difficulty"><i></i>${safe(game.difficulty)}</span><button class="play-button" data-action="play-game" data-game="${safe(game.id)}">খেলো <span>↗</span></button></div>
+    </div>
+  </article>`;
 }
 function pageHeading(eyebrow, title, description, action = '') {
   return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
@@ -224,9 +239,26 @@ function xpCard() {
   return `<div class="xp-card"><div class="xp-card-top"><div><span class="eyebrow light">YOUR PROGRESS</span><h3>Level ${xpLevel()} <span>Explorer</span></h3></div><div class="level-badge">${xpLevel()}<small>LVL</small></div></div><div class="xp-count"><strong>${data.profile.xp.toLocaleString()}</strong><span>DEMO XP</span></div><div class="progress-track"><span style="width:${pct}%"></span></div><div class="xp-foot"><span>${pct} / 100 XP</span><span>${100 - pct} XP to next level</span></div><p class="fiction-note">✦ XP is fictional and has no cash value.</p></div>`;
 }
 function homePage() {
-  const recent = data.history.slice(0, 3);
-  const featured = GAME_CATALOG.filter((game) => getGame(game.id).featured).slice(0, 3).map((game) => getGame(game.id));
-  return `<section class="hero"><div class="hero-noise"></div><div class="hero-copy"><div class="hero-kicker"><span class="sparkle">✦</span> YOUR NEXT PLAYGROUND <span class="kicker-line"></span></div><h1>Play beyond<br/><span>the ordinary.</span></h1><p>Jump into quick challenges, sharpen your mind, and make every little win count. Your fun zone starts here.</p><div class="hero-actions"><button class="primary-button" data-action="navigate" data-route="games">Explore games <span>↗</span></button><button class="text-button" data-action="navigate" data-route="about">Discover GAMEVERSE <span>→</span></button></div><div class="hero-trust"><span><i>✓</i> Always free</span><span><i>✓</i> No payments</span><span><i>✓</i> Just for fun</span></div></div><div class="hero-visual"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-core"><span class="core-star">✦</span><span class="core-word">GAME<br/>VERSE</span></div><div class="floating-chip chip-top"><span>⚡</span><div><b>LEVEL UP</b><small>One game at a time</small></div></div><div class="floating-chip chip-bottom"><span>🎮</span><div><b>5 MINI GAMES</b><small>Pick your next challenge</small></div></div><div class="hero-spark spark-a">✧</div><div class="hero-spark spark-b">✦</div></div><div class="hero-bottomline"><span>01 / 10</span><span class="hero-scroll">SCROLL TO EXPLORE <i>↓</i></span><span>DEMO WORLD</span></div></section><div class="demo-banner"><span class="banner-shield">ⓘ</span><div><strong>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</strong><small>GAMEVERSE is a demo-only experience. Scores and points are fictional and cannot be exchanged for anything.</small></div><span class="banner-demo">DEMO ONLY</span></div><section class="dashboard-grid"><div class="section-main"><div class="section-title-row"><div><div class="eyebrow">PICK YOUR EXPERIENCE</div><h2>Featured games <span class="title-dot">.</span></h2></div><button class="view-link" data-action="navigate" data-route="games">View all games <span>→</span></button></div><div class="featured-grid">${featured.map((game) => gameCard(game, true)).join('')}</div><div class="section-title-row popular-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recently played</h2></div><button class="view-link" data-action="navigate" data-route="history">See history <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(historyRow).join('')}</div>` : emptyState('◷', 'No games played yet', 'Your game sessions will appear here.')}</div><aside class="dashboard-aside">${xpCard()}<div class="daily-card"><div class="daily-top"><span class="daily-icon">✦</span><span class="daily-tag">DAILY CHALLENGE</span></div><h3>A little fun<br/>goes a long way.</h3><p>Play any mini game today and collect a bonus demo badge.</p><div class="daily-reward"><span>🏅</span><div><b>Daily Explorer</b><small>+10 demo XP · Fictional</small></div></div><button class="daily-button" data-action="daily-challenge" ${isDailyClaimed() ? 'disabled' : ''}>${isDailyClaimed() ? 'Completed today ✓' : 'Start a game'} <span>↗</span></button></div><div class="mini-leader-card"><div class="mini-title"><b>Top explorers</b><button data-action="navigate" data-route="leaderboard">All ranks →</button></div>${leaderboardEntries().slice(0, 3).map((entry, i) => `<div class="mini-rank"><span class="rank-number">0${i + 1}</span><span class="mini-avatar">${safe(entry.avatar)}</span><span class="mini-player">${safe(entry.name)}</span><b>${entry.score.toLocaleString()} <small>PTS</small></b></div>`).join('')}</div></aside></section><section class="category-strip"><div><div class="eyebrow">FIND YOUR FLOW</div><h2>Every mood, a new game.</h2></div><div class="category-pills"><button data-action="set-category" data-category="Puzzle">◉ Puzzle</button><button data-action="set-category" data-category="Logic">⌗ Logic</button><button data-action="set-category" data-category="Arcade">⚡ Arcade</button><button data-action="set-category" data-category="Brain">▦ Brain</button><button data-action="set-category" data-category="Words">Aa Words</button><button data-action="set-category" data-category="Trivia">✦ Trivia</button><button data-action="set-category" data-category="Adventure">⌘ Adventure</button></div></section><footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><span>Free demo entertainment · No monetary features</span><button data-action="navigate" data-route="terms">Terms & privacy</button></footer>`;
+  const games = GAME_CATALOG.map((game) => getGame(game.id));
+  const categories = ['All', 'Puzzle', 'Arcade', 'Logic', 'Brain', 'Trivia', 'Words', 'Adventure'];
+  return `
+    <section class="game-home-intro">
+      <div class="home-kicker"><span>✦</span> GAMEVERSE PLAY ZONE <span class="home-kicker-line"></span></div>
+      <div class="home-title-row"><div><h1>পছন্দের গেম <em>খেলো!</em></h1><p>দ্রুত খেলো, নতুন কিছু শেখো, মজা করো।</p></div><div class="game-count-badge"><b>10</b><small>FREE<br>GAMES</small></div></div>
+      <div class="home-demo-note"><span>ⓘ</span><div><b>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</b><small>সব স্কোর ও XP শুধু ডেমো—কোনো আর্থিক মূল্য নেই।</small></div><span class="demo-pill">DEMO ONLY</span></div>
+    </section>
+    <section class="games-section">
+      <div class="games-section-heading"><div><span class="eyebrow">PLAY SOMETHING FUN</span><h2>জনপ্রিয় গেম</h2></div><button class="section-count" data-action="navigate" data-route="games">সবগুলো <b>10</b> <span>›</span></button></div>
+      <div class="category-pills home-category-pills">${categories.map((category) => `<button class="${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category === 'All' ? 'সব' : safe(category)}</button>`).join('')}</div>
+      <div class="games-grid home-games-grid">${games.filter((game) => state.category === 'All' || game.category === state.category).map((game) => gameCard(game, game.featured)).join('')}</div>
+      <div class="games-browse-foot"><span>✦ নতুন গেম খেলতে কার্ডে ট্যাপ করো</span><button data-action="navigate" data-route="games">সব গেম দেখো →</button></div>
+    </section>
+    <section class="home-mini-panels">
+      <button class="home-mini-panel" data-action="navigate" data-route="history"><span>◷</span><div><b>তোমার গেম হিস্ট্রি</b><small>আগের খেলার স্কোর দেখো</small></div><strong>›</strong></button>
+      <button class="home-mini-panel" data-action="navigate" data-route="profile"><span>✦</span><div><b>ডেমো XP: ${data.profile.xp.toLocaleString()}</b><small>Level ${xpLevel()} · শুধু বিনোদনের জন্য</small></div><strong>›</strong></button>
+    </section>
+    <footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><div><button data-action="navigate" data-route="about">About</button><button data-action="navigate" data-route="help">Help</button><button data-action="navigate" data-route="privacy">Privacy</button><button data-action="navigate" data-route="terms">Terms</button></div><small>All content is fictional demo entertainment. No cash value or financial features.</small></footer>
+  `;
 }
 function leaderboardEntries() {
   const entries = [
@@ -249,7 +281,12 @@ function emptyState(icon, title, text) { return `<div class="empty-state"><span>
 function gamesPage() {
   const categories = ['All', 'Puzzle', 'Logic', 'Arcade', 'Brain', 'Trivia', 'Words', 'Adventure'];
   const filtered = GAME_CATALOG.map((game) => getGame(game.id)).filter((game) => (state.category === 'All' || game.category === state.category) && `${game.title} ${game.description} ${game.category}`.toLowerCase().includes(state.search.toLowerCase()));
-  return `${pageHeading('THE GAME LIBRARY', 'Find your next <span>challenge.</span>', 'Ten original mini games. One place to explore, learn, and enjoy.', '<span class="heading-counter">10 <small>GAMES</small></span>')}<div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="Search games..." value="${safe(state.search)}" aria-label="Search games"/><kbd>⌘ K</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category}</button>`).join('')}</div></div><div class="library-intro"><span>SHOWING <b>${filtered.length.toString().padStart(2, '0')}</b> GAMES</span><span>ALL GAMES ARE FREE · DEMO ONLY</span></div>${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'No games found', 'Try another search or choose a different category.')}<div class="library-footnote">✦ Your progress is saved locally in this browser. Demo XP has no cash value.</div>`;
+  return `${pageHeading('GAMEVERSE LIBRARY', 'সব গেম <span>এক জায়গায়।</span>', 'দশটি ফ্রি গেম—পাজল, আর্কেড, মেমোরি ও শেখার চ্যালেঞ্জ।', '<span class="heading-counter">10 <small>GAMES</small></span>')}
+    <div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="গেম খুঁজুন..." value="${safe(state.search)}" aria-label="গেম খুঁজুন"/><kbd>⌕</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category === 'All' ? 'সব' : safe(category)}</button>`).join('')}</div></div>
+    <div class="library-intro"><span>দেখানো হচ্ছে <b>${filtered.length.toString().padStart(2, '0')}</b>টি গেম</span><span>সবগুলো ফ্রি · DEMO ONLY</span></div>
+    ${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'কোনো গেম পাওয়া যায়নি', 'অন্য নামে খুঁজে দেখুন অথবা ক্যাটাগরি পরিবর্তন করুন।')}
+    <div class="library-footnote">✦ তোমার প্রোফাইল ও ডেমো স্কোর এই ব্রাউজারে সেভ থাকে। XP-এর কোনো নগদ মূল্য নেই।</div>
+  `;
 }
 function profilePage() {
   const achievements = [
@@ -306,16 +343,16 @@ function adminPage() {
 }
 function gameInstructions(game) {
   const tips = {
-    color: ['Read the target color name.', 'Choose the matching color swatch.', 'Review your answer and try again.'],
-    number: ['A secret number between 1 and 20 is waiting.', 'Enter a guess and use the higher/lower hints.', 'Find it within five attempts.'],
-    reflex: ['Tap the bright target as quickly as you can.', 'The round lasts for 15 seconds.', 'Your score is based only on successful taps.'],
-    memory: ['Flip two cards at a time to find matching symbols.', 'Matched pairs stay open; mismatches flip back.', 'Match all six pairs with as few moves as you can.'],
-    quiz: ['Answer five general-knowledge questions.', 'Each question has a short countdown.', 'Review the explanations after the quiz.'],
-    word: ['Look at the scrambled letters.', 'Read the clue and enter your answer.', 'Submit one answer to finish the round.'],
-    pattern: ['Study the four-symbol sequence.', 'Hide the pattern when you are ready.', 'Repeat the symbols in the same order.'],
-    maze: ['Start in the top-left corner.', 'Use the arrow controls to move around walls.', 'Reach the star at the bottom-right corner.'],
-    bubble: ['Find the number 1 first.', 'Continue in ascending order up to 9.', 'Try to finish with fewer mistakes.'],
-    shape: ['Read the visual or number pattern.', 'Choose the option that comes next.', 'Solve all three short logic puzzles.'],
+    color: ['লক্ষ্য রত্নটি বোর্ডের ওপরে দেখো।', '৪ × ৪ বোর্ড থেকে একই রত্নে ট্যাপ করো।', 'ছয়টি সঠিক রত্ন পেলে বা চারটি ভুল হলে রাউন্ড শেষ।'],
+    number: ['১ থেকে ২০-এর মধ্যে একটি লুকানো সংখ্যা আছে।', 'অনুমান লিখে বেশি/কম ইঙ্গিত দেখো।', 'পাঁচবারের মধ্যে সংখ্যাটি খুঁজে বের করো।'],
+    reflex: ['১৫ সেকেন্ডে চলমান বিমানে ট্যাপ করো।', 'প্রতিবার ট্যাপ করলে লক্ষ্য নতুন জায়গায় যাবে।', 'বেশি তারা সংগ্রহ করলে বেশি ডেমো স্কোর পাবে।'],
+    memory: ['একবারে দুটি কার্ড উল্টাও।', 'একই প্রতীক থাকলে জোড়া মিলে যাবে।', 'কম মুভে ছয়টি জোড়া মিলিয়ে ফেলো।'],
+    quiz: ['সাধারণ জ্ঞানের পাঁচটি প্রশ্নের উত্তর দাও।', 'প্রতিটি প্রশ্নের জন্য ছোট টাইমার থাকবে।', 'শেষে উত্তর ও ব্যাখ্যা দেখো।'],
+    word: ['এলোমেলো অক্ষরগুলো দেখো।', 'ইঙ্গিত পড়ে শব্দটি টাইপ করো।', 'উত্তর জমা দিয়ে ফলাফল দেখো।'],
+    pattern: ['চারটি চিহ্নের ক্রম মনে রাখো।', 'প্রস্তুত হলে প্যাটার্ন লুকিয়ে ফেলো।', 'একই ক্রমে চিহ্নগুলো নির্বাচন করো।'],
+    maze: ['শুরু হবে ওপরের বাম দিক থেকে।', 'তীর চিহ্ন দিয়ে দেয়াল এড়িয়ে চলো।', 'নিচের ডান পাশের তারায় পৌঁছাও।'],
+    bubble: ['প্রথমে ১ নম্বরটি খুঁজে ট্যাপ করো।', 'এরপর ২ থেকে ৯ পর্যন্ত ক্রম ধরে এগোও।', 'কম ভুলে শেষ করার চেষ্টা করো।'],
+    shape: ['আকৃতি বা সংখ্যার প্যাটার্ন দেখো।', 'পরেরটি কী হবে তা বেছে নাও।', 'তিনটি ছোট লজিক পাজল শেষ করো।'],
   }[game.id] || [];
   return `<div class="instruction-list">${tips.map((tip, i) => `<div><span>0${i + 1}</span><p>${tip}</p></div>`).join('')}</div>`;
 }
@@ -325,10 +362,23 @@ function gameIntro(game) {
 function gameHeader(game, label = 'GAME IN PROGRESS') {
   return `<div class="game-play-head"><div><span class="eyebrow">${label}</span><h2>${safe(game.title)}</h2></div><span class="demo-pill">DEMO ONLY</span></div>`;
 }
-function colorGame() {
-  const target = state.game.targetColor || COLOR_CHOICES[0].name;
-  const chosen = state.game.choice;
-  return `${gameHeader(getGame('color'))}<div class="play-panel color-panel"><div class="play-instruction"><span class="step-count">COLOR RECOGNITION · 1 ROUND</span><h3>Find this color: <span class="color-target-name">${safe(target)}</span></h3><p>Choose the matching swatch. This is a simple visual-learning challenge with no prizes or random rewards.</p></div><div class="color-options">${COLOR_CHOICES.map((c) => `<button class="color-choice" data-action="choose-color" data-color="${c.name}" style="--swatch:${c.value}" ${chosen ? 'disabled' : ''}><span></span><b>${c.name}</b></button>`).join('')}</div>${chosen ? `<div class="color-result"><div class="result-swatch" style="--swatch:${COLOR_CHOICES.find((c) => c.name === target)?.value}"></div><div><span class="eyebrow">YOUR ANSWER</span><h3>${safe(chosen)}</h3><p>${state.game.match ? 'Correct match! Great color recognition.' : `The target was ${safe(target)}. You can practise again.`}</p></div></div><button class="primary-button" data-action="finish-color">See my result →</button>` : '<div class="game-tip">✦ Read the color name and select the same color swatch.</div>'}</div>`;
+function gemGame() {
+  const gems = state.game.gems || [];
+  const target = state.game.targetGem;
+  const found = state.game.found || [];
+  const missed = state.game.missed || [];
+  const done = state.game.done;
+  return `${gameHeader(getGame('color'))}<div class="play-panel gem-panel">
+    <div class="play-instruction"><span class="step-count">GEM MATCH QUEST · 4 × 4</span><h3>এই রত্নটি খুঁজে বের করো</h3><p>লক্ষ্য রত্নের মতো দেখতে সবগুলো রত্নে ট্যাপ করো। এটি একটি ফ্রি ম্যাচিং পাজল—কোনো পুরস্কার বা অর্থ নেই।</p></div>
+    <div class="gem-target-row"><span class="gem-target-icon" style="--gem-color:${target?.color || '#69d8a5'}">${target?.symbol || '◆'}</span><div><small>লক্ষ্য রত্ন</small><b>${safe(target?.name || 'Emerald')}</b></div><span class="gem-counter">${found.length}/${state.game.targetCount || 0} মিলেছে</span></div>
+    <div class="gem-stats"><span>সঠিক <b>${found.length}</b></span><span>ভুল <b>${missed.length}/4</b></span><span>স্কোর <b>${found.length * 100}</b></span></div>
+    <div class="gem-board">${gems.map((gem, index) => {
+      const isFound = found.includes(index);
+      const isMissed = missed.includes(index);
+      return `<button class="gem-tile ${isFound ? 'is-found' : ''} ${isMissed ? 'is-missed' : ''}" style="--gem-color:${gem.color}" data-action="gem-pick" data-index="${index}" aria-label="রত্ন ${index + 1}" ${done || isFound || isMissed ? 'disabled' : ''}><span>${isFound ? '✓' : isMissed ? '×' : gem.symbol}</span></button>`;
+    }).join('')}</div>
+    ${done ? `<div class="gem-finish-note">${found.length === state.game.targetCount ? 'দারুণ! সব লক্ষ্য রত্ন খুঁজে পেয়েছ।' : 'রাউন্ড শেষ! আবার চেষ্টা করে আরও রত্ন খুঁজে দেখো।'}</div><button class="primary-button" data-action="finish-gem">ফলাফল দেখো →</button><button class="outline-button" data-action="restart-game" data-game="color">আবার খেলো ↻</button>` : '<div class="game-tip">লক্ষ্য রত্ন সবগুলো খুঁজে পেলে বা ৪টি ভুল হলে রাউন্ড শেষ হবে।</div>'}
+  </div>`;
 }
 function numberGame() {
   const attempts = state.game.attempts || [];
@@ -350,7 +400,14 @@ function quizGame() {
   return `${gameHeader(getGame('quiz'))}<div class="play-panel quiz-panel"><div class="quiz-progress"><div><span>QUESTION ${index + 1} OF 5</span><b>${state.game.correct || 0} correct</b></div><div class="quiz-progress-track"><span style="width:${(index / 5) * 100}%"></span></div></div><div class="quiz-timer"><span>⏱</span> ${state.game.seconds ?? 12}s</div><div class="quiz-question"><div class="eyebrow">QUICK KNOWLEDGE CHECK</div><h3>${safe(question.q)}</h3><div class="quiz-options">${question.options.map((option, i) => `<button class="quiz-option" data-action="answer-quiz" data-answer="${i}"><span>${String.fromCharCode(65 + i)}</span>${safe(option)}<i>↗</i></button>`).join('')}</div></div><div class="game-tip">One point for each correct answer. A fresh timer starts for each question.</div></div>`;
 }
 function reflexGame() {
-  return `${gameHeader(getGame('reflex'))}<div class="play-panel reflex-panel"><div class="play-instruction"><span class="step-count">15 SECOND CHALLENGE</span><h3>Tap the bright target!</h3><p>Tap the target as many times as you can before the clock reaches zero. No purchases, prizes, or random rewards.</p></div><div class="reflex-score-row"><div><b>${state.game.taps || 0}</b><small>SUCCESSFUL TAPS</small></div><div><b class="reflex-time">${state.game.seconds ?? 15}s</b><small>TIME LEFT</small></div></div><div class="reflex-play-area"><button class="reflex-target" data-action="tap-reflex" aria-label="Tap the target" ${state.game.seconds <= 0 ? 'disabled' : ''}>✦</button></div><div class="game-tip">Every tap adds a score point. This is only a reaction-time exercise.</div></div>`;
+  const x = Number.isFinite(state.game.targetX) ? state.game.targetX : 48;
+  const y = Number.isFinite(state.game.targetY) ? state.game.targetY : 45;
+  return `${gameHeader(getGame('reflex'))}<div class="play-panel reflex-panel sky-panel">
+    <div class="play-instruction"><span class="step-count">SKY PILOT DASH · 15 SECOND RUN</span><h3>আকাশের তারাগুলো ধরো!</h3><p>উড়ন্ত বিমানে ট্যাপ করে তারা সংগ্রহ করো। প্রতিটি সফল ট্যাপে লক্ষ্য নতুন জায়গায় যাবে।</p></div>
+    <div class="reflex-score-row"><div><b>${state.game.taps || 0}</b><small>সংগ্রহ করা তারা</small></div><div><b class="reflex-time">${state.game.seconds ?? 15}s</b><small>সময় বাকি</small></div></div>
+    <div class="reflex-play-area sky-play-area"><span class="sky-cloud cloud-one">☁</span><span class="sky-cloud cloud-two">☁</span><span class="sky-star star-one">✦</span><span class="sky-star star-two">✧</span><button class="reflex-target sky-plane" style="left:${x}%;top:${y}%" data-action="tap-reflex" aria-label="বিমান ট্যাপ করো">✈</button></div>
+    <div class="game-tip">১৫ সেকেন্ডে যত বেশি তারা সংগ্রহ করবে, তোমার ডেমো স্কোর তত বাড়বে।</div>
+  </div>`;
 }
 function scrambleLetters(word) {
   const letters = word.split('');
@@ -400,7 +457,7 @@ function gamePage(id) {
   state.gameId = id;
   let content;
   if (state.phase === 'intro') content = gameIntro(game);
-  else if (state.phase === 'playing') content = id === 'color' ? colorGame() : id === 'number' ? numberGame() : id === 'reflex' ? reflexGame() : id === 'memory' ? memoryGame() : id === 'quiz' ? quizGame() : id === 'word' ? wordGame() : id === 'pattern' ? patternGame() : id === 'maze' ? mazeGame() : id === 'bubble' ? bubbleGame() : shapeGame();
+  else if (state.phase === 'playing') content = id === 'color' ? gemGame() : id === 'number' ? numberGame() : id === 'reflex' ? reflexGame() : id === 'memory' ? memoryGame() : id === 'quiz' ? quizGame() : id === 'word' ? wordGame() : id === 'pattern' ? patternGame() : id === 'maze' ? mazeGame() : id === 'bubble' ? bubbleGame() : shapeGame();
   else content = gameResult(game);
   return content;
 }
@@ -418,9 +475,37 @@ function startGame(id) {
   state.gameId = id;
   state.phase = 'playing';
   state.game = {};
-  if (id === 'color') state.game.targetColor = COLOR_CHOICES[Math.floor(Math.random() * COLOR_CHOICES.length)].name;
+  if (id === 'color') {
+    const gemTypes = [
+      { name: 'Ruby', symbol: '◆', color: '#ff5778' },
+      { name: 'Sapphire', symbol: '♦', color: '#4caaff' },
+      { name: 'Emerald', symbol: '⬟', color: '#50d99b' },
+      { name: 'Amethyst', symbol: '✦', color: '#b18aff' },
+    ];
+    state.game.targetGem = gemTypes[Math.floor(Math.random() * gemTypes.length)];
+    const others = gemTypes.filter((gem) => gem.name !== state.game.targetGem.name);
+    const board = [
+      ...Array.from({ length: 6 }, () => ({ ...state.game.targetGem })),
+      ...Array.from({ length: 10 }, () => ({ ...others[Math.floor(Math.random() * others.length)] })),
+    ];
+    for (let i = board.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [board[i], board[j]] = [board[j], board[i]];
+    }
+    state.game.gems = board;
+    state.game.targetCount = 6;
+    state.game.found = [];
+    state.game.missed = [];
+    state.game.done = false;
+  }
   if (id === 'number') state.game.secret = Math.floor(Math.random() * 20) + 1;
-  if (id === 'reflex') { state.game.taps = 0; state.game.seconds = 15; startReflexTimer(); }
+  if (id === 'reflex') {
+    state.game.taps = 0;
+    state.game.seconds = 15;
+    state.game.targetX = 42;
+    state.game.targetY = 45;
+    startReflexTimer();
+  }
   if (id === 'word') {
     const entry = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
     state.game.word = entry.word;
@@ -501,25 +586,51 @@ function handleClick(event) {
   if (action === 'play-game') gameRoute(button.dataset.game);
   if (action === 'open-help') navigate('help');
   if (action === 'start-game') startGame(button.dataset.game);
-  if (action === 'set-category') { state.category = button.dataset.category; state.route = 'games'; if (location.hash !== '#games') location.hash = 'games'; render(); }
+  if (action === 'set-category') {
+    state.category = button.dataset.category;
+    state.route = 'games';
+    if (location.hash !== '#games') location.hash = 'games';
+    render();
+  }
   if (action === 'choose-avatar') { data.profile.avatar = button.dataset.avatar; persist(); render(); toast('Avatar updated.'); }
   if (action === 'daily-challenge') { navigate('games'); toast('Choose any mini game to begin today’s challenge.'); }
   if (action === 'restart-game') startGame(button.dataset.game);
-  if (action === 'choose-color') {
-    state.game.choice = button.dataset.color;
-    state.game.match = state.game.choice === state.game.targetColor;
+  if (action === 'gem-pick') {
+    const index = Number(button.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= (state.game.gems || []).length || state.game.done) return;
+    const gem = state.game.gems[index];
+    if (gem?.name === state.game.targetGem?.name) state.game.found.push(index);
+    else state.game.missed.push(index);
+    if (state.game.found.length >= state.game.targetCount || state.game.missed.length >= 4) state.game.done = true;
     render();
   }
-  if (action === 'finish-number') { const tries = state.game.attempts.length; const score = state.game.won ? Math.max(400, 1000 - (tries - 1) * 120) : 100; const xp = state.game.won ? Math.max(8, 22 - tries * 2) : 4; completeGame('number', score, xp, state.game.won ? `Found the secret number in ${tries} ${tries === 1 ? 'try' : 'tries'}` : `Used all five attempts; the number was ${state.game.secret}`); }
-  if (action === 'finish-color') completeGame('color', state.game.match ? 100 : 35, state.game.match ? 12 : 5, state.game.match ? `Matched the target color ${state.game.targetColor}` : `Practised color recognition; target was ${state.game.targetColor}`);
+  if (action === 'finish-gem') {
+    const found = state.game.found || [];
+    completeGame('color', found.length * 100, 5 + found.length * 2, `Found ${found.length} of ${state.game.targetCount} ${state.game.targetGem.name} gems`);
+  }
+  if (action === 'finish-number') {
+    const tries = state.game.attempts.length;
+    const score = state.game.won ? Math.max(400, 1000 - (tries - 1) * 120) : 100;
+    const xp = state.game.won ? Math.max(8, 22 - tries * 2) : 4;
+    completeGame('number', score, xp, state.game.won ? `Found the secret number in ${tries} ${tries === 1 ? 'try' : 'tries'}` : `Used all five attempts; the number was ${state.game.secret}`);
+  }
   if (action === 'tap-reflex') {
     if (state.game.seconds > 0) {
       state.game.taps = (state.game.taps || 0) + 1;
-      if (state.game.taps >= 20) {
-        completeGame('reflex', 2000, 15, 'Reached 20 successful taps');
-      } else {
+      state.game.targetX = 9 + Math.floor(Math.random() * 82);
+      state.game.targetY = 12 + Math.floor(Math.random() * 70);
+      if (state.game.taps >= 20) completeGame('reflex', 2000, 15, 'Collected 20 stars in the sky dash');
+      else {
         const counter = document.querySelector('.reflex-score-row > div:first-child b');
+        const target = document.querySelector('.sky-plane');
         if (counter) counter.textContent = String(state.game.taps);
+        if (target) {
+          target.style.left = `${state.game.targetX}%`;
+          target.style.top = `${state.game.targetY}%`;
+          target.classList.remove('sky-plane-hit');
+          void target.offsetWidth;
+          target.classList.add('sky-plane-hit');
+        }
       }
     }
   }
@@ -528,8 +639,8 @@ function handleClick(event) {
     if (!state.game.done && !state.game.showing) {
       const expected = state.game.sequence[state.game.input.length];
       state.game.input.push(button.dataset.symbol);
-      if (button.dataset.symbol !== expected) state.game.done = true, state.game.won = false;
-      else if (state.game.input.length === state.game.sequence.length) state.game.done = true, state.game.won = true;
+      if (button.dataset.symbol !== expected) { state.game.done = true; state.game.won = false; }
+      else if (state.game.input.length === state.game.sequence.length) { state.game.done = true; state.game.won = true; }
       render();
     }
   }
@@ -572,7 +683,6 @@ function handleClick(event) {
       render();
     }
   }
-  if (action === 'finish-reflex') completeGame('reflex', (state.game.taps || 0) * 100, Math.max(2, Math.floor((state.game.taps || 0) / 2)), `Tapped the target ${state.game.taps || 0} times`);
   if (action === 'finish-word') completeGame('word', state.game.won ? 800 : 100, state.game.won ? 18 : 4, state.game.won ? `Solved the word ${state.game.word}` : `Practised the word ${state.game.word}`);
   if (action === 'finish-pattern') completeGame('pattern', state.game.won ? 900 : 150, state.game.won ? 18 : 5, state.game.won ? 'Repeated the full four-symbol pattern' : 'Practised a four-symbol memory pattern');
   if (action === 'finish-maze') completeGame('maze', Math.max(100, 1200 - (state.game.moves || 0) * 25), Math.max(5, 24 - Math.floor((state.game.moves || 0) / 2)), `Reached the maze exit in ${state.game.moves} moves`);
