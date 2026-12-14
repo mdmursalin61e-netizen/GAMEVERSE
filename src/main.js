@@ -492,7 +492,7 @@ function createArcadeEngine(id) {
   const engine = {
     id, running: false, rafId: 0, startedAt: performance.now(), lastFrame: 0, elapsed: 0,
     score: 0, lives: 3, shots: 0, hits: 0, aimX: 480, aimY: 145, targetX: 480, targetY: 270,
-    lane: 1, spawnClock: 0, objects: [], rings: [], selected: -1, moves: 0,
+    lane: 1, spawnClock: 0, objects: [], rings: [], traffic: [], meteors: [], stars: [], selected: -1, moves: 0,
     shot: null, bricks: [], bubbles: [], grid: [], mistakes: 0, savedSummary: ''
   };
   if (id === 'brick') {
@@ -517,7 +517,7 @@ function createArcadeEngine(id) {
     engine.shipX = 480;
     engine.meteors = [];
   }
-  if (id === 'flight') engine.planeY = 270;
+  if (id === 'flight') { engine.planeY = 270; engine.rings = []; }
   if (id === 'landing') { engine.planeX = 480; engine.planeY = 65; engine.targetX = 480; }
   if (id === 'racing') engine.traffic = [];
   if (id === 'football') engine.keeperX = 480;
@@ -527,7 +527,7 @@ function createArcadeEngine(id) {
 }
 function canvasGame(game) {
   const shoot = ['football','basketball','pool','bubble'].includes(game.id);
-  const vertical = ['flight','space'].includes(game.id);
+  const vertical = game.id === 'flight';
   const controls = shoot
     ? '<button class="arcade-control shoot-control" data-action="arcade-shoot">SHOT <span>↗</span></button>'
     : vertical
@@ -948,7 +948,7 @@ function arcadeButton(action) {
   if(action==='arcade-shoot')arcadeShoot(e);
 }
 function selectGemTile(e,point) {
-  const col=Math.floor((point.x-160)/80),row=Math.floor((point.y-54)/80);
+  const col=Math.floor((point.x-160)/80),row=Math.floor((point.y-54)/58);
   if(row<0||row>7||col<0||col>7)return;
   const index=row*8+col;
   if(e.selected<0){e.selected=index;return;}
@@ -1159,10 +1159,9 @@ function handleClick(event) {
   if (!button || button.disabled) return;
   const action = button.dataset.action;
   if (action === 'navigate') navigate(button.dataset.route);
-  if (action === 'toggle-menu') document.querySelector('.sidebar')?.classList.toggle('mobile-open');
   if (action === 'play-game') gameRoute(button.dataset.game);
-  if (action === 'open-help') navigate('help');
   if (action === 'start-game') startGame(button.dataset.game);
+  if (action === 'open-help') navigate('help');
   if (action === 'set-category') {
     state.category = button.dataset.category;
     state.route = 'games';
@@ -1170,109 +1169,32 @@ function handleClick(event) {
     render();
   }
   if (action === 'choose-avatar') { data.profile.avatar = button.dataset.avatar; persist(); render(); toast('Avatar updated.'); }
-  if (action === 'daily-challenge') { navigate('games'); toast('Choose any mini game to begin today’s challenge.'); }
+  if (action === 'daily-challenge') { navigate('games'); toast('আজকের ফ্রি চ্যালেঞ্জ থেকে একটি গেম বেছে নাও।'); }
   if (action === 'restart-game') startGame(button.dataset.game);
-  if (action === 'gem-pick') {
+  if (action === 'slide-next') {
+    state.carouselIndex = (state.carouselIndex + 1) % HOME_SLIDES.length;
+    const slot = document.querySelector('#home-carousel-slot');
+    if (slot) slot.innerHTML = heroCarousel();
+  }
+  if (action === 'slide-prev') {
+    state.carouselIndex = (state.carouselIndex - 1 + HOME_SLIDES.length) % HOME_SLIDES.length;
+    const slot = document.querySelector('#home-carousel-slot');
+    if (slot) slot.innerHTML = heroCarousel();
+  }
+  if (action === 'slide-to') {
     const index = Number(button.dataset.index);
-    if (!Number.isInteger(index) || index < 0 || index >= (state.game.gems || []).length || state.game.done) return;
-    const gem = state.game.gems[index];
-    if (gem?.name === state.game.targetGem?.name) state.game.found.push(index);
-    else state.game.missed.push(index);
-    if (state.game.found.length >= state.game.targetCount || state.game.missed.length >= 4) state.game.done = true;
-    render();
-  }
-  if (action === 'finish-gem') {
-    const found = state.game.found || [];
-    completeGame('color', found.length * 100, 5 + found.length * 2, `Found ${found.length} of ${state.game.targetCount} ${state.game.targetGem.name} gems`);
-  }
-  if (action === 'finish-number') {
-    const tries = state.game.attempts.length;
-    const score = state.game.won ? Math.max(400, 1000 - (tries - 1) * 120) : 100;
-    const xp = state.game.won ? Math.max(8, 22 - tries * 2) : 4;
-    completeGame('number', score, xp, state.game.won ? `Found the secret number in ${tries} ${tries === 1 ? 'try' : 'tries'}` : `Used all five attempts; the number was ${state.game.secret}`);
-  }
-  if (action === 'tap-reflex') {
-    if (state.game.seconds > 0) {
-      state.game.taps = (state.game.taps || 0) + 1;
-      state.game.targetX = 9 + Math.floor(Math.random() * 82);
-      state.game.targetY = 12 + Math.floor(Math.random() * 70);
-      if (state.game.taps >= 20) completeGame('reflex', 2000, 15, 'Collected 20 stars in the sky dash');
-      else {
-        const counter = document.querySelector('.reflex-score-row > div:first-child b');
-        const target = document.querySelector('.sky-plane');
-        if (counter) counter.textContent = String(state.game.taps);
-        if (target) {
-          target.style.left = `${state.game.targetX}%`;
-          target.style.top = `${state.game.targetY}%`;
-          target.classList.remove('sky-plane-hit');
-          void target.offsetWidth;
-          target.classList.add('sky-plane-hit');
-        }
-      }
+    if (Number.isInteger(index) && index >= 0 && index < HOME_SLIDES.length) {
+      state.carouselIndex = index;
+      const slot = document.querySelector('#home-carousel-slot');
+      if (slot) slot.innerHTML = heroCarousel();
     }
   }
-  if (action === 'hide-pattern') { state.game.showing = false; render(); }
-  if (action === 'pattern-key') {
-    if (!state.game.done && !state.game.showing) {
-      const expected = state.game.sequence[state.game.input.length];
-      state.game.input.push(button.dataset.symbol);
-      if (button.dataset.symbol !== expected) { state.game.done = true; state.game.won = false; }
-      else if (state.game.input.length === state.game.sequence.length) { state.game.done = true; state.game.won = true; }
-      render();
-    }
+  if (action.startsWith('arcade-') && action !== 'arcade-exit') arcadeButton(action);
+  if (action === 'arcade-exit') {
+    const engine = state.game?.engine;
+    if (engine?.running) finishArcade(engine, 'রাউন্ডটি মাঝপথে শেষ করেছ। তোমার ডেমো স্কোর সংরক্ষণ করা হয়েছে।');
+    else navigate('games');
   }
-  if (action === 'maze-move') {
-    if (!state.game.done) {
-      const current = state.game.position ?? 0;
-      const direction = button.dataset.dir;
-      const offsets = { up: -5, down: 5, left: -1, right: 1 };
-      const next = current + (offsets[direction] || 0);
-      const sameRow = direction !== 'left' && direction !== 'right' || Math.floor(next / 5) === Math.floor(current / 5);
-      if (sameRow && next >= 0 && next < 25 && !MAZE_WALLS.has(next)) {
-        state.game.position = next;
-        state.game.moves += 1;
-        if (next === 24) state.game.done = true;
-        render();
-      }
-    }
-  }
-  if (action === 'bubble-pop') {
-    if (!state.game.done) {
-      const number = Number(button.dataset.number);
-      if (number === state.game.nextNumber) {
-        state.game.selected.push(number);
-        state.game.nextNumber += 1;
-        render();
-      } else {
-        state.game.mistakes += 1;
-        toast(`Find ${state.game.nextNumber} next.`);
-        const mistakes = document.querySelector('.bubble-progress');
-        if (mistakes) mistakes.innerHTML = `Next number: <b>${state.game.nextNumber}</b> · Mistakes: <b>${state.game.mistakes}</b>`;
-      }
-    }
-  }
-  if (action === 'shape-answer') {
-    const puzzle = SHAPE_PUZZLES[state.game.index];
-    if (puzzle) {
-      if (Number(button.dataset.answer) === puzzle.answer) state.game.correct += 1;
-      state.game.index += 1;
-      if (state.game.index >= SHAPE_PUZZLES.length) state.game.done = true;
-      render();
-    }
-  }
-  if (action === 'finish-word') completeGame('word', state.game.won ? 800 : 100, state.game.won ? 18 : 4, state.game.won ? `Solved the word ${state.game.word}` : `Practised the word ${state.game.word}`);
-  if (action === 'finish-pattern') completeGame('pattern', state.game.won ? 900 : 150, state.game.won ? 18 : 5, state.game.won ? 'Repeated the full four-symbol pattern' : 'Practised a four-symbol memory pattern');
-  if (action === 'finish-maze') completeGame('maze', Math.max(100, 1200 - (state.game.moves || 0) * 25), Math.max(5, 24 - Math.floor((state.game.moves || 0) / 2)), `Reached the maze exit in ${state.game.moves} moves`);
-  if (action === 'finish-bubble') completeGame('bubble', Math.max(100, 1000 - (state.game.mistakes || 0) * 100), Math.max(5, 18 - (state.game.mistakes || 0) * 2), `Popped all nine numbers with ${state.game.mistakes || 0} mistakes`);
-  if (action === 'finish-shape') completeGame('shape', (state.game.correct || 0) * 300, 5 + (state.game.correct || 0) * 4, `Solved ${state.game.correct || 0} of three logic patterns`);
-  if (action === 'flip-card') flipCard(Number(button.dataset.index));
-  if (action === 'finish-memory') {
-    const moves = state.game.moves;
-    const score = Math.max(100, 1000 - Math.max(0, moves - 6) * 35);
-    completeGame('memory', score, Math.max(10, Math.round(score / 35)), `Matched 6 pairs in ${moves} moves`);
-  }
-  if (action === 'answer-quiz') submitQuizAnswer(Number(button.dataset.answer));
-  if (action === 'finish-quiz') completeGame('quiz', state.game.correct * 200, 8 + state.game.correct * 4, `Answered ${state.game.correct} of 5 questions correctly`);
   if (action === 'reset-games') { data.gameOverrides = {}; persist(); render(); toast('Game details restored.'); }
 }
 function flipCard(index) {
@@ -1362,7 +1284,16 @@ window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault(); navigate('games'); setTimeout(() => document.querySelector('#game-search')?.focus(), 0);
   }
-  if (event.key === 'Escape') document.querySelector('.sidebar')?.classList.remove('mobile-open');
+  if (state.route.startsWith('game/') && state.phase === 'playing') {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); arcadeButton('arcade-left'); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); arcadeButton('arcade-right'); }
+    if (event.key === 'ArrowUp') { event.preventDefault(); arcadeButton('arcade-up'); }
+    if (event.key === 'ArrowDown') { event.preventDefault(); arcadeButton('arcade-down'); }
+    if (event.key === ' ' || event.key === 'Enter') {
+      const engine = state.game?.engine;
+      if (engine && ['football','basketball','pool','bubble'].includes(engine.id)) { event.preventDefault(); arcadeShoot(engine); }
+    }
+  }
 });
 if (!location.hash) location.hash = 'home';
 state.route = location.hash.slice(1) || 'home';
