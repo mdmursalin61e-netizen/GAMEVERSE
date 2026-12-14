@@ -8,7 +8,7 @@ export function createGame(){
   update(dt){elapsed+=dt;if(waiting>0){waiting-=dt;if(waiting<=0)deck.forEach(c=>{if(!c.matched)c.open=false;});}},
   pointer(x,y){
    if(waiting>0||pairs===8)return;
-   const col=Math.floor((x-145)/170),row=Math.floor((y-130)/90);
+   const col=Math.floor((x-145)/170),row=Math.floor((y-184)/70);
    if(col<0||col>3||row<0||row>3)return;
    const item=deck[row*4+col];if(!item||item.open||item.matched)return;
    item.open=true;const open=deck.filter(c=>c.open&&!c.matched);
