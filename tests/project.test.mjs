@@ -27,7 +27,7 @@ test("GAMEVERSE retains its original full application and non-game routes",()=>{
  assert.match(app,/function helpPage\(/);
 });
 
-test("Only the ten-game catalog and game modules are replaced",()=>{
+test("Only the ten-game catalog and game modules are replaced",async()=>{
  const { GAME_CONFIG } = await import("../src/games/config.js");
  assert.deepEqual(GAME_CONFIG.map((game)=>game.id),ids);
  assert.match(app,/const ARCADE_IDS = new Set\(\['cards','flight','gems','symbols','reflex','cards-pro','maze','ball','wheel','fishing'\]\)/);
