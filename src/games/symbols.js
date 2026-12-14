@@ -112,7 +112,7 @@ export function createGame() {
       ctx.lineCap = "round"; ctx.strokeStyle = "#d7dde5"; ctx.lineWidth = 13;
       ctx.beginPath(); ctx.moveTo(820, 285); ctx.lineTo(820 + leverPull * 23, 220 + leverPull * 55); ctx.stroke();
       const knob = ctx.createRadialGradient(808 + leverPull * 23, 208 + leverPull * 55, 2, 820 + leverPull * 23, 220 + leverPull * 55, 22);
-      knob.addColorStop(0, "#fff3b0"); knob.addColorStop(.48, "#ffc940"); knob.addColorStop(1, "#8b4b10);
+      knob.addColorStop(0, "#fff3b0"); knob.addColorStop(.48, "#ffc940"); knob.addColorStop(1, "#8b4b10");
       ctx.fillStyle = knob; ctx.beginPath(); ctx.arc(820 + leverPull * 23, 220 + leverPull * 55, 18, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
       for (let index = 0; index < 3; index += 1) {
