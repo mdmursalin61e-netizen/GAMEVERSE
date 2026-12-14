@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: gameverse-demo
+    runtime: static
+    buildCommand: node build.mjs
+    staticPublishPath: ./dist
