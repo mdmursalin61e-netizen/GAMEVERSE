@@ -1,6 +1,7 @@
 import { createGame as createModularArcadeGame } from "./games/index.js";
 import { GAME_CONFIG, ARCADE_CONFIG } from "./games/config.js";
 import { createCanvasRuntime } from "./games/runtime.js";
+import { randomUint32 } from "./games/random.js";
 
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = GAME_CONFIG;
@@ -153,7 +154,7 @@ function completeGame(gameId, score, xp, summary) {
     data.dailyClaimed = todayKey();
     if (awardAchievement('daily-explorer')) newAchievements.push('Daily Explorer');
   }
-  const record = { id: `${Date.now()}-${Math.random().toString(16).slice(2, 7)}`, gameId, score, xp: earnedXP, summary: isDailyClaimed() && earnedXP > xp ? `${summary} · includes daily demo bonus` : summary, date: Date.now() };
+  const record = { id: `${Date.now()}-${randomUint32().toString(16).padStart(8, '0').slice(0, 5)}`, gameId, score, xp: earnedXP, summary: isDailyClaimed() && earnedXP > xp ? `${summary} · includes daily demo bonus` : summary, date: Date.now() };
   data.history.unshift(record);
   data.history = data.history.slice(0, 40);
   data.profile.xp += earnedXP;
@@ -235,8 +236,8 @@ function syncHomeCarousel() {
 }
 function categoryRow() {
   const items = [
-    ['Arcade', '◈', 'আর্কেড'], ['Racing', '▰', 'রেসিং'], ['Sports', '⚽', 'স্পোর্টস'],
-    ['Table', '●', 'টেবিল'], ['Simulation', '✈', 'সিমুলেশন'], ['Puzzle', '◆', 'পাজল']
+    ['Table', '♠', 'তাস'], ['Simulation', '✈', 'ফ্লাইট'], ['Puzzle', '◆', 'পাজল'],
+    ['Arcade', '◉', 'আর্কেড'], ['Sports', '🥊', 'স্পোর্টস'], ['Adventure', '≈', 'অভিযান']
   ];
   return `<nav class="quick-category-row" aria-label="গেম ক্যাটাগরি">${items.map(([category, icon, label]) => `<button data-action="set-category" data-category="${category}"><span>${icon}</span><small>${label}</small></button>`).join('')}<button class="category-more" data-action="navigate" data-route="games"><span>›</span><small>সব</small></button></nav>`;
 }
