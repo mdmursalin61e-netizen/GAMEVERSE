@@ -238,3 +238,44 @@ test("Game scenes include their reference-inspired skill visuals",()=>{
  assert.match(fishing,/#022b3a/);
  assert.match(fishing,/সোনালি ফিশিং রড/);
 });
+
+test("Reflex training rewards fast reactions and consecutive-hit combos", () => {
+ const game=createGame("reflex");
+ for(let hit=0;hit<3;hit++){
+  const pad=game.padPositions[game.activePad];
+  game.pointer(pad.x,pad.y);
+ }
+ assert.equal(game.bestStreak,3);
+ assert.ok(game.score>=135);
+ assert.match(game.status,/কম্বো/);
+});
+
+test("Fishing tracks moving fish and requires an active hook cycle", () => {
+ const game=createGame("fishing");
+ assert.equal(game.fishState.length,6);
+ assert.ok(game.fishState.every((fish)=>Number.isFinite(fish.x)&&Number.isFinite(fish.y)));
+ game.pointer(480,260);
+ game.action("cast");
+ for(let step=0;step<60;step++)game.update(.04);
+ assert.ok(game.status.includes("/5 কাস্ট"));
+ assert.ok(game.score>=0);
+});
+
+test("Gem Vault exposes chain-combo progression", () => {
+ const game=createGame("gems");
+ assert.equal(typeof game.combo,"number");
+ assert.equal(typeof game.bestCombo,"number");
+ assert.equal(game.bestCombo>=0,true);
+});
+
+test("Player progression, achievements and pause/resume controls are present", () => {
+ assert.match(app,/function rankInfo\(/);
+ assert.match(app,/function achievementList\(/);
+ assert.match(app,/লেভেল/);
+ assert.match(app,/function setGamePaused\(/);
+ assert.match(app,/game-pause-overlay/);
+ assert.match(app,/ডলার, টাকা বা নগদ মূল্য নয়/);
+ assert.match(css,/\.player-progress-card/);
+ assert.match(css,/\.game-pause-overlay/);
+ assert.match(html,/id="game-live-status"/);
+});

@@ -46,7 +46,7 @@ function rankInfo() {
   let index = 0;
   while (index + 1 < RANK_STEPS.length && xp >= RANK_STEPS[index + 1]) index += 1;
   const start = RANK_STEPS[index];
-  const next = RANK_STEPS[index + 1] ?? (start + 500);
+  const next = RANK_STEPS[index + 1] ?? xp;
   return { level: index + 1, name: RANK_NAMES[index], xp, start, next, progress: index === RANK_STEPS.length - 1 ? 100 : Math.min(100, ((xp - start) / (next - start)) * 100) };
 }
 function achievementList() {
