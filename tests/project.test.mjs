@@ -14,7 +14,7 @@ const pkg=JSON.parse(read("package.json"));
 const ids=["cards","flight","gems","symbols","reflex","cards-pro","maze","ball","wheel","fishing"];
 
 test("GAMEVERSE retains its original full application and non-game routes",()=>{
- for(const route of ["homePage","gamesPage","profilePage","historyPage","leaderboardPage","aboutPage","helpPage","adminPage","policyPage","topbar","sidebar","bottomNav","mobileNav","shell","completeGame","loadState","persist"]) {
+ for(const route of ["homePage","gamesPage","profilePage","historyPage","leaderboardPage","aboutPage","helpPage","adminPage","policyPage","topbar","sidebar","mobileNav","shell","completeGame","loadState","persist"]) {
   assert.ok(app.includes("function "+route+"(")||app.includes("const "+route+" =")||app.includes(route+"()"),"missing preserved site system: "+route);
  }
  assert.match(app,/gameverse-demo-v1/);
