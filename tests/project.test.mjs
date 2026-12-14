@@ -203,3 +203,14 @@ test("Portrait card canvas uses per-game logical height and exit settles active 
  assert.match(app,/finishArcade\(activeEngine, true\)/);
  assert.match(app,/xp > 0 && !isDailyClaimed\(\)/);
 });
+
+test("Card Storm rules explain skill scores and timed skill stars, not payouts",()=>{
+ const i=app.indexOf("const scoreGuide = game.id === 'cards'");
+ assert.ok(i>=0);
+ const section=app.slice(i,app.indexOf("function gameIntro",i));
+ assert.match(section,/প্রতিটি সঠিক জোড়া: ১০০ স্কোর/);
+ assert.match(section,/৩ তারকা/);
+ assert.match(section,/২ তারকা/);
+ assert.match(section,/নগদ মূল্যে বদলায় না/);
+ assert.match(read("src/styles.css"),/\.game-score-guide/);
+});
