@@ -591,3 +591,18 @@ body{background:radial-gradient(ellipse at 50% 0,rgba(181,255,214,.16),transpare
 }
 @media(min-width:521px){.app-shell{border-left:1px solid rgba(255,255,255,.1);border-right:1px solid rgba(0,66,39,.25)}}
 @media(prefers-reduced-motion:reduce){.game-card,.game-art img,.carousel-indicators button{transition:none}.notice-marquee span{animation:none}}
+
+/* Card Storm portrait board; only the selected game uses this ratio. */
+#arcade-canvas[data-canvas-shape="portrait"]{
+  aspect-ratio:4/5;
+  max-width:430px;
+  margin-inline:auto;
+}
+.arcade-canvas-frame:has(#arcade-canvas[data-canvas-shape="portrait"]){
+  max-width:430px;
+  margin-inline:auto;
+  border:2px solid rgba(255,214,123,.72);
+  border-radius:15px;
+  background:#23070e;
+  box-shadow:0 10px 28px rgba(27,4,11,.42),inset 0 1px 0 rgba(255,255,255,.18);
+}
