@@ -8,7 +8,7 @@ A complete, responsive, **demo-only** gaming and entertainment website. GAMEVERS
 - Demo profile, avatar selection, fictional experience points, levels, and achievements.
 - Local game history and a fictional leaderboard.
 - About, Help & FAQ, Privacy Policy, and Terms pages.
-- Five playable mini games: Lucky Color Challenge, Number Puzzle, Spin the Wheel, Memory Match, and Quick Quiz.
+- Ten original playable mini games: Color Match Lab, Number Puzzle, Reflex Rush, Memory Match, Quick Quiz, Word Scramble, Pattern Recall, Maze Escape, Number Bubbles, and Shape Logic.
 - Optional browser-local demo administration page at `#admin` for game title, description, and category edits.
 - Accessible button labels, keyboard focus styles, reduced-motion support, empty states, and local save handling.
 
@@ -63,7 +63,7 @@ Profile name, avatar, demo XP, badges, game scores, and session history are kept
 
 ## Important product boundary
 
-All points, scores, levels, badges, and leaderboard positions are fictional, non-transferable, and have no cash value. The wheel is decorative and awards only fictional badges or demo XP. No game accepts stakes or offers prizes.
+All points, scores, levels, badges, and leaderboard positions are fictional, non-transferable, and have no cash value. Every game is a free puzzle, memory, reaction, word, maze, or logic exercise. No game accepts stakes or offers prizes.
 
 ## Project structure
 
