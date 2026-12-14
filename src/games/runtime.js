@@ -51,8 +51,8 @@ export function createCanvasRuntime(canvas, game, options = {}) {
 
   function draw() {
     if (!active || !width || !height) return;
-    try { game.draw(ctx); }
-    catch (error) { options.onError?.(error); destroy(); }
+    try { game.draw(ctx); return true; }
+    catch (error) { options.onError?.(error); destroy(); return false; }
   }
 
   function frame(time) {
@@ -63,7 +63,7 @@ export function createCanvasRuntime(canvas, game, options = {}) {
 
     try {
       game.update(dt, elapsed);
-      draw();
+      if (!draw() || !active) return;
       const snapshot = {
         score: Math.max(0, Math.round(Number(game.score) || 0)),
         elapsed,
