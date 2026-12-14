@@ -1008,51 +1008,6 @@ function startGame(id) {
   if (ARCADE_IDS.has(id)) initArcadeGame(id);
   render();
 }
-function startReflexTimer() {
-  if (state.reflexTimer !== null) clearInterval(state.reflexTimer);
-  state.reflexTimer = setInterval(() => {
-    if (state.route !== 'game/reflex' || state.phase !== 'playing') {
-      clearGameTimers();
-      return;
-    }
-    state.game.seconds = Math.max(0, (state.game.seconds || 0) - 1);
-    const timer = document.querySelector('.reflex-time');
-    if (timer) timer.textContent = `${state.game.seconds}s`;
-    if (state.game.seconds <= 0) {
-      const taps = state.game.taps || 0;
-      completeGame('reflex', taps * 100, Math.max(2, Math.floor(taps / 2)), `Tapped the target ${taps} times in 15 seconds`);
-    }
-  }, 1000);
-}
-function startQuizTimer() {
-  clearGameTimers();
-  state.quizTimer = setInterval(() => {
-    if (state.route !== 'game/quiz' || state.phase !== 'playing' || state.game.finished) { clearGameTimers(); return; }
-    state.game.seconds -= 1;
-    if (state.game.seconds <= 0) submitQuizAnswer(-1);
-    else {
-      const timer = document.querySelector('.quiz-timer');
-      if (timer) timer.innerHTML = `<span>⏱</span> ${state.game.seconds}s`;
-      if (state.game.seconds <= 4 && timer) timer.classList.add('urgent');
-    }
-  }, 1000);
-}
-function submitQuizAnswer(answer) {
-  const index = state.game.index;
-  if (state.game.finished || state.game.answers.length > index) return;
-  const correctAnswer = QUIZ_QUESTIONS[index].answer;
-  state.game.answers[index] = answer;
-  if (answer === correctAnswer) state.game.correct += 1;
-  if (index >= QUIZ_QUESTIONS.length - 1) {
-    state.game.finished = true;
-    clearGameTimers();
-  } else {
-    state.game.index += 1;
-    state.game.seconds = 12;
-  }
-  render();
-  if (!state.game.finished) startQuizTimer();
-}
 function handleClick(event) {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
