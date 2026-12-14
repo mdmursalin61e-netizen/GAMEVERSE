@@ -201,3 +201,33 @@ test("Home screen matches the compact Demo Arcade reference grid",async()=>{
  const {GAME_CONFIG}=await import("../src/games/config.js");
  assert.ok(GAME_CONFIG.every((game)=>game.art.startsWith("/games/")));
 });
+
+
+test("The three-reel skill machine has independent stop controls and a gold lever",()=>{
+ const game=createGame("symbols");
+ game.action("stop-2");
+ assert.equal(game.status,"1/3 রিল");
+ game.action("stop-1");
+ game.action("stop-3");
+ assert.equal(game.complete,true);
+ assert.match(read("src/games/symbols.js"),/leverPull/);
+ assert.match(read("src/games/symbols.js"),/#ffc940/);
+ assert.match(app,/data-command="stop-1"/);
+ assert.match(app,/data-command="stop-2"/);
+ assert.match(app,/data-command="stop-3"/);
+});
+
+test("Game scenes include their reference-inspired skill visuals",()=>{
+ const gems=read("src/games/gems.js");
+ const ball=read("src/games/ball.js");
+ const wheel=read("src/games/wheel.js");
+ const fishing=read("src/games/fishing.js");
+ assert.match(gems,/দক্ষতা-মিটার/);
+ assert.match(gems,/matched \/ 30/);
+ assert.match(ball,/#f472b6/);
+ assert.match(ball,/#2e1065/);
+ assert.match(wheel,/#fff3b0/);
+ assert.match(wheel,/সার্কাস মঞ্চ/);
+ assert.match(fishing,/#022b3a/);
+ assert.match(fishing,/সোনালি ফিশিং রড/);
+});
