@@ -23,8 +23,8 @@ const data = (() => {
     return { points: INITIAL_POINTS, favorites: ["cards", "flight"], highScores: {}, sound: true, xp: 0, history: [] };
   }
 })();
-const state = { tab: "home", gameId: null, module: null, runtime: null, completed: false, turbo: false, goalIndex: 0, toastTimer: 0, particlesFrame: 0 };
-const goals = [20, 50, 100, 200];
+const state = { tab: "home", gameId: null, module: null, runtime: null, completed: false, paused: false, systemPaused: false, turbo: false, goalIndex: 0, toastTimer: 0, particlesFrame: 0 };
+const goals = [150, 300, 500, 800];
 const rules = {
  cards:["৫×৪ বোর্ডে ২০টি কার্ড ঢাকা থাকবে।","দুটি কার্ড খুলে একই র‍্যাঙ্ক ও চিহ্ন মেলাও।","১০টি জোড়া মিলিয়ে কম চাল ও কম সময়ে শেষ করো।"],
  flight:["টাচ/ড্র্যাগ বা উপরের-নিচের বোতামে রুপালি জেট চালাও।","সোনালি ওয়েপয়েন্ট রিং ও নীল তারা সংগ্রহ করো।","ঝড়ের মেঘ এড়িয়ে ৪৫ সেকেন্ডের ফ্লাইট শেষ করো; তিনটি শিল্ড আছে।"],
@@ -39,6 +39,32 @@ const rules = {
 };
 const bn = (n) => Math.floor(Number(n) || 0).toLocaleString("en-US").replace(/[0-9]/g, (d) => DIGITS[Number(d)]);
 const safe = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const RANK_STEPS = [0, 100, 250, 450, 700, 1000, 1400, 1900];
+const RANK_NAMES = ["নতুন খেলোয়াড়", "শিক্ষার্থী", "দক্ষ খেলোয়াড়", "অভিজ্ঞ খেলোয়াড়", "বিশেষজ্ঞ", "মাস্টার", "গ্র্যান্ড মাস্টার", "লেজেন্ড"];
+function rankInfo() {
+  const xp = Math.max(0, Number(data.xp) || 0);
+  let index = 0;
+  while (index + 1 < RANK_STEPS.length && xp >= RANK_STEPS[index + 1]) index += 1;
+  const start = RANK_STEPS[index];
+  const next = RANK_STEPS[index + 1] ?? (start + 500);
+  return { level: index + 1, name: RANK_NAMES[index], xp, start, next, progress: index === RANK_STEPS.length - 1 ? 100 : Math.min(100, ((xp - start) / (next - start)) * 100) };
+}
+function achievementList() {
+  const played = new Set(data.history.map((item) => item.gameId).filter(Boolean));
+  const best = Math.max(0, ...Object.values(data.highScores).map((value) => Number(value) || 0));
+  return [
+    { icon: "🌟", title: "প্রথম রাউন্ড", detail: "প্রথম গেম শেষ করো", unlocked: data.history.length >= 1 },
+    { icon: "🎯", title: "নিয়মিত খেলোয়াড়", detail: "৩টি রাউন্ড সম্পন্ন করো", unlocked: data.history.length >= 3 },
+    { icon: "🧩", title: "বহুমুখী", detail: "৩ ধরনের গেম খেলো", unlocked: played.size >= 3 },
+    { icon: "🏅", title: "উচ্চ স্কোর", detail: "এক রাউন্ডে ৫০০ স্কোর করো", unlocked: best >= 500 },
+    { icon: "👑", title: "আর্কেড মাস্টার", detail: "সব ১০টি গেম খেলো", unlocked: played.size >= GAME_CONFIG.length },
+  ];
+}
+function progressCard() {
+  const rank = rankInfo();
+  const unlocked = achievementList().filter((item) => item.unlocked).length;
+  return '<section class="player-progress-card"><div class="player-progress-top"><div><span class="progress-eyebrow">তোমার প্লেয়ার লেভেল</span><strong>লেভেল ' + bn(rank.level) + ' · ' + safe(rank.name) + '</strong></div><span class="progress-xp">' + bn(rank.xp) + ' XP</span></div><div class="level-meter"><span style="width:' + rank.progress.toFixed(1) + '%"></span></div><div class="player-progress-bottom"><span>পরের লেভেল: ' + bn(Math.max(0, rank.next - rank.xp)) + ' XP বাকি</span><span>ব্যাজ ' + bn(unlocked) + '/৫</span></div></section>';
+}
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch{toast("এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যায়নি।");}}
 function toast(message){
  let node=$(".da-toast");if(!node){node=document.createElement("div");node.className="da-toast";document.body.append(node);}
@@ -118,7 +144,7 @@ function decorateCards(){
 }
 function header(title,count){return '<div class="section-head"><h1>'+title+'</h1><span>'+count+'</span></div>';}
 function renderHome(){
- mainView.innerHTML=header("🎮 ডেমো আর্কেড (১০ গেম)",bn(GAME_CONFIG.length)+"টি")+renderGrid(GAME_CONFIG)+'<footer class="legal-footer">ফ্রি খেলা, আসল টাকা নেই</footer>';decorateCards();
+ mainView.innerHTML=header("🎮 ডেমো আর্কেড (১০ গেম)",bn(GAME_CONFIG.length)+"টি")+progressCard()+renderGrid(GAME_CONFIG)+'<footer class="legal-footer">ফ্রি খেলা · ডেমো পয়েন্টের নগদ মূল্য নেই</footer>';decorateCards();
 }
 function renderFavorites(){
  const items=GAME_CONFIG.filter((g)=>data.favorites.includes(g.id));
@@ -127,7 +153,8 @@ function renderFavorites(){
 function renderHighScores(){
  const items=[...GAME_CONFIG].sort((a,b)=>Number(data.highScores[b.id]||0)-Number(data.highScores[a.id]||0));
  const rows=items.map((g,i)=>'<div class="score-line"><span>'+bn(i+1)+'. '+safe(g.title)+'</span><strong>'+bn(data.highScores[g.id]||0)+' স্কোর</strong></div>').join("");
- mainView.innerHTML=header("🏆 সেরা স্কোর","ব্যক্তিগত রেকর্ড")+'<div class="panel-box">'+rows+'<p class="small-note">সব স্কোর কাল্পনিক; কোনো নগদ পুরস্কার নেই।</p></div>';
+ const recent=data.history.slice(0,5).map((item)=>{const g=gameInfo(item.gameId);const when=new Date(item.date).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});return '<div class="score-line recent-line"><span>'+safe(g?.title||"গেম")+'<small>'+safe(when)+'</small></span><strong>'+bn(item.score)+' স্কোর</strong></div>';}).join("");
+ mainView.innerHTML=header("🏆 সেরা স্কোর","ব্যক্তিগত রেকর্ড")+progressCard()+'<div class="panel-box"><h3>গেমভিত্তিক সেরা স্কোর</h3>'+rows+'</div><div class="panel-box"><h3>সাম্প্রতিক রাউন্ড</h3>'+(recent||'<p>এখনো কোনো রাউন্ড সম্পন্ন হয়নি।</p>')+'</div>';
 }
 function renderRules(){
  const all=GAME_CONFIG.map((g)=>'<div class="panel-box"><h3>'+safe(g.title)+'</h3><ul>'+(rules[g.id]||[]).map((r)=>'<li>'+safe(r)+'</li>').join("")+'</ul></div>').join("");
@@ -135,9 +162,13 @@ function renderRules(){
  '<div class="panel-box"><h3>সাধারণ নিয়ম</h3><ul><li>সব গেম সম্পূর্ণ বিনামূল্যে খেলা যায়।</li><li>কোনো বাজি, টাকা, ডিপোজিট বা উইথড্র নেই।</li><li>খেলার জন্য পয়েন্ট লাগে না এবং অর্জিত স্কোর হারানো যায় না।</li><li>স্কোর শুধু দক্ষতা ও ব্যক্তিগত রেকর্ড দেখায়।</li></ul></div>'+all;
 }
 function renderSettings(){
- mainView.innerHTML=header("⚙️ সেটিংস","ডেমো আর্কেড")+
- '<div class="panel-box"><h3>ফ্রি ডেমো স্কোর</h3><p>বর্তমান স্কোর: <strong>'+bn(data.points)+'</strong></p><p>খেলার জন্য পয়েন্ট কাটা হয় না।</p><button id="btn-free-reset" class="gold-btn" type="button">স্কোর ১০,০০০-এ রিসেট</button></div>'+
- '<div class="panel-box"><h3>ব্যক্তিগত অগ্রগতি</h3><div class="score-line"><span>মোট গেম সেশন</span><strong>'+bn(data.history.length)+'</strong></div><div class="score-line"><span>ডেমো XP</span><strong>'+bn(data.xp)+'</strong></div></div>'+
+ const rank=rankInfo();
+ const badges=achievementList().map((item)=>'<div class="achievement-item '+(item.unlocked?"unlocked":"locked")+'"><span>'+item.icon+'</span><div><strong>'+safe(item.title)+'</strong><small>'+safe(item.detail)+'</small></div><b>'+(item.unlocked?"✓":"🔒")+'</b></div>').join("");
+ const played=new Set(data.history.map((item)=>item.gameId).filter(Boolean)).size;
+ mainView.innerHTML=header("⚙️ সেটিংস","ডেমো আর্কেড")+progressCard()+
+ '<div class="panel-box"><h3>ফ্রি ডেমো পয়েন্ট</h3><p>বর্তমান পয়েন্ট: <strong>'+bn(data.points)+'</strong></p><p>এগুলো শুধু সাইটের ভেতরের স্কোর; ডলার, টাকা বা নগদ মূল্য নয়। খেলতে কোনো পয়েন্ট লাগে না।</p><button id="btn-free-reset" class="gold-btn" type="button">ডেমো পয়েন্ট ও রেকর্ড রিসেট</button></div>'+
+ '<div class="panel-box"><h3>ব্যক্তিগত অগ্রগতি</h3><div class="score-line"><span>সম্পন্ন রাউন্ড</span><strong>'+bn(data.history.length)+'</strong></div><div class="score-line"><span>খেলা হয়েছে এমন গেম</span><strong>'+bn(played)+'/১০</strong></div><div class="score-line"><span>ডেমো XP</span><strong>'+bn(data.xp)+'</strong></div><div class="score-line"><span>বর্তমান লেভেল</span><strong>'+bn(rank.level)+' · '+safe(rank.name)+'</strong></div></div>'+
+ '<div class="panel-box"><h3>দক্ষতার ব্যাজ</h3><div class="achievement-grid">'+badges+'</div></div>'+
  '<div class="panel-box"><h3>সাউন্ড</h3><p>গেমের ট্যাপ ও সফলতার শব্দ চালু বা বন্ধ করো।</p><button id="btn-sound-settings" class="gold-btn" type="button">'+(data.sound?"🔊 সাউন্ড চালু":"🔇 সাউন্ড বন্ধ")+'</button></div>';
 }
 function renderTab(tab){
@@ -148,7 +179,7 @@ function syncGoal(){$("#bet-display").textContent=bn(goals[state.goalIndex]);}
 function setScore(score){$("#win-amount").textContent=bn(score);$("#win-banner").classList.toggle("win-glow",score>0);}
 function stopGame(){
  if(state.runtime){state.runtime.destroy();state.runtime=null;}
- state.module=null;
+ state.module=null;state.paused=false;state.systemPaused=false;
 }
 function extraControls(game){
  const controls={
@@ -159,7 +190,7 @@ function extraControls(game){
  wheel:'<button class="stage-action-btn" data-command="spin">চাকা ঘোরাও</button><button class="stage-action-btn" data-command="stop">থামাও</button>',
  fishing:'<button class="stage-action-btn" data-command="cast">ছিপ ফেলো</button>'
  };
- return controls[game.id]?'<div class="stage-extra-controls">'+controls[game.id]+'</div>':"";
+ return '<div class="stage-extra-controls"><button id="btn-pause-game" class="stage-action-btn pause-game-btn" data-command="pause" type="button">⏸ বিরতি</button>'+(controls[game.id]||"")+'</div>';
 }
 function openGame(id){
  const game=gameInfo(id);if(!game)return;stopGame();state.gameId=id;state.completed=false;state.turbo=false;
@@ -178,22 +209,24 @@ function startGame(){
  try{
   state.runtime=createCanvasRuntime($("#game-canvas"),state.module,{
    timeScale:()=>state.turbo?1.55:1,
-   onFrame:({score})=>{if(!state.completed)setScore(score);},
+   onFrame:({score,status})=>{if(!state.completed){setScore(score);const live=$("#game-live-status");if(live)live.textContent=status||"খেলা চলছে";}},
    onComplete:(result)=>completeGame(result),
    onError:(error)=>{console.error(error);stopGame();startButton.disabled=false;startButton.querySelector(".txt").textContent="আবার";toast("গেম চালাতে সমস্যা হয়েছে। আবার শুরু করো।");}
   });
  }catch(error){console.error(error);stopGame();startButton.disabled=false;startButton.querySelector(".txt").textContent="আবার";toast("গেম চালু করা যায়নি।");}
 }
 function completeGame(result){
- if(state.completed||!state.module||!state.gameId)return;state.completed=true;
+ if(state.completed||!state.module||!state.gameId)return;state.completed=true;state.paused=false;state.systemPaused=false;
  const score=Math.max(0,Math.round(Number(result.score)||0)),id=state.gameId;
+ const xpEarned=Math.max(4,Math.min(45,Math.floor(score/110)+4));
  data.highScores[id]=Math.max(Number(data.highScores[id]||0),score);data.points+=score;
- data.xp+=Math.max(4,Math.min(45,Math.floor(score/110)+4));
+ data.xp+=xpEarned;
  data.history.unshift({gameId:id,score,date:Date.now(),summary:result.summary||state.module.summary||"রাউন্ড সম্পন্ন।"});
  data.history=data.history.slice(0,40);persist();syncHeader();setScore(score);
  if(state.runtime){state.runtime.destroy();state.runtime=null;}
  startButton.disabled=false;startButton.querySelector(".txt").textContent="আবার";sound.success();
- toast(score>=goals[state.goalIndex]?"চ্যালেঞ্জ লক্ষ্য পূরণ হয়েছে! +"+bn(score)+" স্কোর":"রাউন্ড শেষ! +"+bn(score)+" স্কোর");celebrate();
+ const live=$("#game-live-status");if(live)live.textContent="রাউন্ড সম্পন্ন · "+(result.summary||"দারুণ খেলেছ");
+ toast((score>=goals[state.goalIndex]?"চ্যালেঞ্জ লক্ষ্য পূরণ হয়েছে! ":"রাউন্ড শেষ! ")+"+"+bn(score)+" স্কোর · +"+bn(xpEarned)+" XP");celebrate();
 }
 function celebrate(){
  const canvas=$("#fx-overlay"),ctx=canvas.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -208,7 +241,30 @@ function showRules(){
  $("#modal-backdrop").classList.remove("hidden");
 }
 function toggleSound(){data.sound=!data.sound;persist();syncHeader();const b=$("#btn-sound-settings");if(b)b.textContent=data.sound?"🔊 সাউন্ড চালু":"🔇 সাউন্ড বন্ধ";if(data.sound)sound.tap();}
-function handleStageAction(button){if(state.module&&!state.completed){state.module.action?.(button.dataset.command);sound.tick();}}
+function syncPauseUi(){
+ const button=$("#btn-pause-game");
+ if(button){button.dataset.command=state.paused?"resume":"pause";button.textContent=state.paused?"▶ চালিয়ে যাও":"⏸ বিরতি";button.setAttribute("aria-label",state.paused?"খেলা আবার চালু করুন":"খেলা বিরতি দিন");}
+ let overlay=$("#game-pause-overlay");
+ if(state.paused&&!overlay){
+  overlay=document.createElement("div");overlay.id="game-pause-overlay";overlay.className="game-pause-overlay";
+  const title=document.createElement("strong");title.textContent="খেলা বিরতিতে আছে";
+  const note=document.createElement("p");note.textContent="প্রস্তুত হলে আবার চালু করো।";
+  const resume=document.createElement("button");resume.className="stage-action-btn pause-resume-btn";resume.type="button";resume.dataset.command="resume";resume.textContent="▶ আবার চালাও";
+  overlay.append(title,note,resume);stage.append(overlay);
+ }else if(!state.paused&&overlay){overlay.remove();}
+}
+function setGamePaused(paused,fromSystem=false){
+ if(!state.runtime||state.completed)return;
+ state.paused=Boolean(paused);state.systemPaused=fromSystem&&state.paused;
+ if(state.paused)state.runtime.pause();else state.runtime.resume();
+ syncPauseUi();
+}
+function handleStageAction(button){
+ const command=button.dataset.command;
+ if(command==="pause"){setGamePaused(true);return;}
+ if(command==="resume"){setGamePaused(false);return;}
+ if(state.module&&!state.completed&&!state.paused){state.module.action?.(command);sound.tick();}
+}
 mainView.addEventListener("click",(event)=>{
  const fav=event.target.closest("[data-favorite]");if(fav){const id=fav.dataset.favorite,index=data.favorites.indexOf(id);if(index>=0)data.favorites.splice(index,1);else data.favorites.push(id);persist();renderTab(state.tab);sound.tap();return;}
  const card=event.target.closest("[data-open-game]");if(card)openGame(card.dataset.openGame);
@@ -232,7 +288,10 @@ $("#btn-auto").addEventListener("click",()=>{if(state.gameId)startGame();sound.t
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(!$("#modal-backdrop").classList.contains("hidden"))$("#modal-backdrop").classList.add("hidden");else if(state.gameId)closeGame();}
  if(state.module&&!state.completed&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Enter","1","2","3"].includes(event.key))state.module.key?.(event.key);
 });
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.runtime&&!state.runtime.isPaused)state.runtime.pause();else if(!document.hidden&&state.runtime?.isPaused)state.runtime.resume();});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&state.runtime&&!state.paused)setGamePaused(true,true);
+ else if(!document.hidden&&state.runtime&&state.paused&&state.systemPaused)setGamePaused(false,true);
+});
 window.addEventListener("beforeunload",()=>{stopGame();if(state.particlesFrame)cancelAnimationFrame(state.particlesFrame);});
 function startParticles(){
  const canvas=$("#bg-particles"),ctx=canvas.getContext("2d");if(!ctx)return;
