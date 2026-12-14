@@ -1,11 +1,14 @@
 import { ARCADE_CONFIG } from "./config.js";
 
-const { width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT, maxDevicePixelRatio } = ARCADE_CONFIG.canvas;
+
 
 export function createCanvasRuntime(canvas, game, options = {}) {
   if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("গেম ক্যানভাস পাওয়া যায়নি।");
   if (!game || typeof game.draw !== "function" || typeof game.update !== "function") throw new TypeError("গেম মডিউলে draw ও update থাকা দরকার।");
 
+  const LOGICAL_WIDTH = Number(game.canvasSize?.width) || ARCADE_CONFIG.canvas.width;
+  const LOGICAL_HEIGHT = Number(game.canvasSize?.height) || ARCADE_CONFIG.canvas.height;
+  const maxDevicePixelRatio = ARCADE_CONFIG.canvas.maxDevicePixelRatio;
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
   if (!ctx) throw new Error("এই ব্রাউজারে Canvas 2D চালু করা যায়নি।");
 
