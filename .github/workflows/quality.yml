@@ -1,4 +1,4 @@
-name: GAMEVERSE quality checks
+name: Demo Arcade quality checks
 
 on:
   push:
@@ -21,7 +21,12 @@ jobs:
           node-version: 22
       - name: Build production site
         run: npm run build
-      - name: Check JavaScript syntax
-        run: node --check src/main.js
-      - name: Run project tests
+      - name: Check syntax for every ES module
+        run: |
+          for file in src/main.js src/games/*.js scripts/*.mjs tests/*.mjs; do
+            node --check "$file"
+          done
+      - name: Run game and project tests
         run: npm test
+      - name: Simulate fair random samples (100,000 trials)
+        run: npm run simulate:fairness
