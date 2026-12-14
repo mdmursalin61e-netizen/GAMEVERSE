@@ -1,74 +1,83 @@
-# ডেমো আর্কেড
+# GAMEVERSE — Play. Explore. Enjoy.
 
-**ফ্রি ডেমো, আসল টাকার খেলা নয়।**
+A complete, responsive, **demo-only** gaming and entertainment website. GAMEVERSE is designed for free casual play and learning. It has no betting, gambling, payments, deposits, withdrawals, wallet, cash conversion, or financial integrations.
 
-ডেমো আর্কেড একটি সম্পূর্ণ বাংলা, মোবাইল-ফার্স্ট, Canvas-ভিত্তিক বিনোদন ও দক্ষতা অনুশীলনের ওয়েবসাইট। এতে দশটি নিজস্ব গেম, লোকাল স্কোর/সেরা রেকর্ড, সাউন্ড সেটিংস, বিরতি/আবার চালু এবং পাঁচটি স্বয়ংক্রিয় ব্যানার আছে।
+## Included
 
-## নিরাপত্তা ও পয়েন্ট
+- Responsive green-and-gold arcade home page with five auto-rotating banners (5-second interval), an announcement strip, category shortcuts, cinematic feature banner, three-column game cards, fixed bottom navigation, search and filters.
+- Demo profile, avatar selection, fictional experience points, levels, and achievements.
+- Local game history and a fictional leaderboard.
+- About, Help & FAQ, Privacy Policy, and Terms pages.
+- Ten original realistic-looking skill games with Canvas gameplay: Card Storm, Sky Journey, Gem Vault, Seven Symbol Logic, Ring Warrior Reflex, Card Storm Plus, Mine Explorer Path Puzzle, Ball Shower Physics, Color Timing Wheel and Fishing Challenge.
+- Optional browser-local demo administration page at `#admin` for game title, description, and category edits.
+- Accessible button labels, keyboard focus styles, reduced-motion support, empty states, and local save handling.
 
-- কোনো টাকা, বাজি, ডিপোজিট, উইথড্র, পেমেন্ট, নগদ পুরস্কার বা আর্থিক API নেই।
-- গেম শুরু করতে কোনো XP বা পয়েন্ট কাটা হয় না।
-- গেম শেষে দক্ষতা-ভিত্তিক স্কোর থেকে সীমিত কাল্পনিক XP যোগ হয়।
-- XP কেনা, বিক্রি, স্থানান্তর বা নগদে রূপান্তর করা যায় না।
-- সব প্রগ্রেস Local Storage-এ, বর্তমান ব্রাউজারের মধ্যেই সংরক্ষিত থাকে।
+## Run on your computer
 
-## দশটি গেম
+1. Install **Node.js LTS (version 20 or newer)** if it is not already installed: https://nodejs.org/
+2. Extract the ZIP file.
+3. Open the extracted `GAMEVERSE` folder in VS Code.
+4. In VS Code, open **Terminal → New Terminal**.
+5. Run:
 
-1. **তাসের ঝড়** — ১৬টি কার্ডে ৮টি জোড়া মেলাও।
-2. **আকাশ যাত্রা** — বিমান চালিয়ে রিং সংগ্রহ ও বাধা এড়াও।
-3. **রত্ন ভাণ্ডার** — পাশাপাশি রত্ন বদলে তিন বা তার বেশি মেলাও।
-4. **সেভেন সিম্বল লজিক** — পাঁচটি ধারাবাহিকতা ও সংখ্যা-ধাঁধা সমাধান করো।
-5. **রিফ্লেক্স প্যাড** — আলো জ্বলা প্যাডে দ্রুত ট্যাপ করো।
-6. **তাসের ঝড় প্লাস** — ১–১৬ নম্বরের কার্ড সঠিক ক্রমে খুঁজে নাও।
-7. **পথ গোলকধাঁধা** — দৃশ্যমান দেয়াল এড়িয়ে লক্ষ্য ঘরে পৌঁছাও।
-8. **বল ঝরনা** — ফিজিক্স-ভিত্তিক বল ছেড়ে লক্ষ্য বাক্সে পৌঁছাও।
-9. **কালার টাইমিং চাকা** — রঙের লক্ষ্য ধরে ঘূর্ণায়মান চাকাকে থামানোর অনুশীলন।
-10. **মাছ শিকার** — চলমান মাছের কাছে সময়মতো কাস্ট করো।
+```powershell
+npm start
+```
 
-## ফোল্ডার কাঠামো
+6. Open `http://localhost:5173` in your browser.
 
-- `src/main.js` — অ্যাপ, পেজ, লোকাল প্রগ্রেস ও নেভিগেশন।
-- `src/demo-arcade.css` — বেগুনি/সোনালি রেসপনসিভ ডিজাইন।
-- `src/games/config.js` — গেম তালিকা, রঙ, স্কোর/XP নিয়ম ও ফেয়ারনেস নোট।
-- `src/games/*.js` — প্রতিটি গেমের আলাদা ES module।
-- `src/games/runtime.js` — Canvas loop, touch/mouse/keyboard, sound, pause/resume।
-- `src/games/draw.js` — নিজস্ব Canvas আঁকার সহায়ক।
-- `public/games/` — নিজস্ব SVG গেম থাম্বনেইল।
-- `public/assets/` — নিজস্ব পাঁচটি ব্যানার।
-- `scripts/simulate-fairness.mjs` — ১ লাখ নমুনায় সমান-সম্ভাবনার র‍্যান্ডম দিক/বাকেট যাচাই।
+No `npm install` step is needed. The local server uses built-in Node.js modules only.
 
-## চালানোর নিয়ম (Windows / VS Code)
-
-1. GitHub থেকে Repository ক্লোন/ডাউনলোড করে VS Code-এ ফোল্ডারটি খোলো।
-2. VS Code → Terminal → New Terminal খোলো।
-3. চালাও:
+To create a production build locally:
 
 ```powershell
 npm run build
 ```
 
-4. লোকালি দেখার জন্য চালাও:
-
-```powershell
-npm run dev
-```
-
-5. Terminal-এ দেখানো Local URL ব্রাউজারে খোলো (সাধারণত `http://localhost:5173`)।
-
-## পরীক্ষা
+To run the automated project checks:
 
 ```powershell
 npm test
-npm run simulate:fairness
+node --check src/main.js
 ```
 
-Fairness simulation প্রতি সেটে ১০০,০০০টি নমুনা ব্যবহার করে। এটি শুধুমাত্র র‍্যান্ডম নির্বাচন সমানভাবে ছড়াচ্ছে কি না যাচাই করে; কোনো payout, RTP, stake বা পুরস্কার-গণনা করে না।
+GitHub Actions runs the build, syntax check, and tests for every push to `main` and every pull request.
 
-## Build ও Publish
+The ready-to-publish website files will be created inside the `dist` folder. This build also uses built-in Node.js modules only.
 
-Render Static Site:
-- Build command: `npm run build`
-- Publish directory: `dist`
-- GitHub `main` branch push হলে Auto Deploy হবে।
+## Publish on Render (static site)
 
-সব পেজ ও গেমে ডেমো-সীমা স্পষ্টভাবে দেখানো হয়: **ফ্রি ডেমো, আসল টাকার খেলা নয়।**
+This project includes `render.yaml` for a Render Static Site. When connecting the extracted project/repository to Render, use:
+
+- **Service type:** Static Site
+- **Build command:** `node build.mjs`
+- **Publish directory:** `dist`
+
+The included `render.yaml` already defines these settings.
+
+The site is static and does not need a database or server. Do not add payment services, financial APIs, wallets, or betting features.
+
+## Demo data and privacy
+
+Profile name, avatar, demo XP, badges, game scores, and session history are kept in the browser's `localStorage`. This version does not send those values to a backend. Clearing this browser's site data may reset the local demo profile. The leaderboard includes clearly fictional sample players.
+
+## Important product boundary
+
+All points, scores, levels, badges, and leaderboard positions are fictional, non-transferable, and have no cash value. Every game is a free skill-based flight, racing, sports, table, arcade or puzzle challenge. No game accepts stakes or offers prizes.
+
+## Project structure
+
+```text
+GAMEVERSE/
+├── index.html
+├── package.json
+├── render.yaml
+├── server.mjs
+├── build.mjs
+├── README.md
+├── public/
+│   └── favicon.svg
+└── src/
+    ├── main.js
+    └── styles.css
+```
