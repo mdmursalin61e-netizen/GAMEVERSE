@@ -1,4 +1,5 @@
-import { drawPlayingCard, rounded, text, shuffle, randomFloat } from "./draw.js";
+import { drawPlayingCard, rounded, text, shuffle } from "./draw.js";
+import { randomFloat } from "./random.js";
 import { loadOptionalPNG, drawOptionalPNG } from "./assets.js";
 
 export const CARD_STORM_LAYOUT = Object.freeze({
