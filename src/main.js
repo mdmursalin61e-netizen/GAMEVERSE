@@ -26,20 +26,80 @@ const DEFAULT_STATE = {
   gameOverrides: {},
 };
 function loadState() {
+  const fallback = () => structuredClone(DEFAULT_STATE);
+  const safeCount = (value, defaultValue, max = 10000000) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? Math.min(Math.floor(number), max) : defaultValue;
+  };
+
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved || typeof saved !== 'object') return structuredClone(DEFAULT_STATE);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback();
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return fallback();
+
+    const rawProfile = saved.profile && typeof saved.profile === 'object' && !Array.isArray(saved.profile) ? saved.profile : {};
+    const rawName = typeof rawProfile.username === 'string' ? rawProfile.username.trim().replace(/\s+/g, ' ') : '';
+    const createdAt = Number(rawProfile.createdAt);
+    const validAchievements = new Set(['first-steps', 'curious-mind', 'daily-explorer', 'five-games', 'level-three']);
+    const validCategories = new Set(['Puzzle', 'Logic', 'Casual', 'Brain', 'Trivia']);
+    const rawOverrides = saved.gameOverrides && typeof saved.gameOverrides === 'object' && !Array.isArray(saved.gameOverrides)
+      ? saved.gameOverrides
+      : {};
+
+    const history = Array.isArray(saved.history)
+      ? saved.history.slice(0, 40)
+          .filter((item) => item && typeof item === 'object' && GAME_CATALOG.some((game) => game.id === item.gameId))
+          .map((item, index) => {
+            const date = Number(item.date);
+            return {
+              id: typeof item.id === 'string' && item.id.length <= 100 ? item.id : `saved-${index}`,
+              gameId: item.gameId,
+              score: safeCount(item.score, 0, 1000000),
+              xp: safeCount(item.xp, 0, 10000),
+              summary: typeof item.summary === 'string' ? item.summary.slice(0, 180) : 'Demo session completed',
+              date: Number.isFinite(date) && date > 0 && date <= 8640000000000000 ? date : Date.now(),
+            };
+          })
+      : fallback().history;
+
+    const gameOverrides = Object.fromEntries(GAME_CATALOG.map((game) => {
+      const item = rawOverrides[game.id] && typeof rawOverrides[game.id] === 'object' && !Array.isArray(rawOverrides[game.id])
+        ? rawOverrides[game.id]
+        : {};
+      return [game.id, {
+        title: typeof item.title === 'string' && item.title.trim() ? item.title.trim().slice(0, 40) : game.title,
+        category: validCategories.has(item.category) ? item.category : game.category,
+        description: typeof item.description === 'string' && item.description.trim() ? item.description.trim().slice(0, 180) : game.description,
+      }];
+    }));
+
+    const claimedDate = typeof saved.dailyClaimed === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.dailyClaimed)
+      ? saved.dailyClaimed
+      : '';
+
     return {
-      ...structuredClone(DEFAULT_STATE), ...saved,
-      profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) },
-      history: Array.isArray(saved.history) ? saved.history.slice(0, 40) : structuredClone(DEFAULT_STATE.history),
-      achievements: Array.isArray(saved.achievements) ? saved.achievements : [...DEFAULT_STATE.achievements],
-      gameOverrides: saved.gameOverrides && typeof saved.gameOverrides === 'object' ? saved.gameOverrides : {},
+      profile: {
+        username: rawName.length >= 3 ? rawName.slice(0, 18) : DEFAULT_STATE.profile.username,
+        avatar: AVATARS.includes(rawProfile.avatar) ? rawProfile.avatar : DEFAULT_STATE.profile.avatar,
+        xp: safeCount(rawProfile.xp, DEFAULT_STATE.profile.xp),
+        createdAt: Number.isFinite(createdAt) && createdAt > 0 && createdAt <= 8640000000000000
+          ? createdAt
+          : DEFAULT_STATE.profile.createdAt,
+      },
+      history,
+      achievements: Array.isArray(saved.achievements)
+        ? [...new Set(saved.achievements.filter((id) => validAchievements.has(id)))]
+        : [...DEFAULT_STATE.achievements],
+      dailyClaimed: claimedDate,
+      gameOverrides,
     };
-  } catch { return structuredClone(DEFAULT_STATE); }
+  } catch {
+    return fallback();
+  }
 }
 const data = loadState();
-const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, toastTimer: null };
+const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, wheelTimer: null, memoryTimer: null, roundToken: 0, toastTimer: null };
 const app = document.querySelector('#app');
 const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const getGame = (id) => {
@@ -52,7 +112,7 @@ const levelProgress = (xp = data.profile.xp) => Math.max(0, xp % 100);
 const totalGames = () => data.history.filter((item) => !String(item.id).startsWith('sample-')).length;
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const isDailyClaimed = () => data.dailyClaimed === todayKey();
-const formatDate = (timestamp) => new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp));
+const formatDate = (timestamp) => { const value = Number(timestamp); return Number.isFinite(value) && value > 0 && value <= 8640000000000000 ? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value)) : 'Unknown date'; };
 const persist = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { toast('This browser could not save your demo progress.'); } };
 function toast(message) {
   let el = document.querySelector('.toast');
@@ -62,9 +122,17 @@ function toast(message) {
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
-function clearGameTimer() { if (state.quizTimer) clearInterval(state.quizTimer); state.quizTimer = null; }
+function clearGameTimers() {
+  if (state.quizTimer !== null) clearInterval(state.quizTimer);
+  if (state.wheelTimer !== null) clearTimeout(state.wheelTimer);
+  if (state.memoryTimer !== null) clearTimeout(state.memoryTimer);
+  state.quizTimer = null;
+  state.wheelTimer = null;
+  state.memoryTimer = null;
+}
 function navigate(route) {
-  clearGameTimer();
+  clearGameTimers();
+  state.roundToken += 1;
   state.route = route;
   if (!route.startsWith('game/')) { state.gameId = null; state.phase = 'intro'; state.game = {}; }
   if (location.hash.slice(1) !== route) location.hash = route;
@@ -80,6 +148,8 @@ function awardAchievement(id) {
   return false;
 }
 function completeGame(gameId, score, xp, summary) {
+  clearGameTimers();
+  state.roundToken += 1;
   let earnedXP = xp;
   const newAchievements = [];
   if (!isDailyClaimed()) {
@@ -129,7 +199,7 @@ function xpCard() {
 function homePage() {
   const recent = data.history.slice(0, 3);
   const featured = GAME_CATALOG.filter((game) => getGame(game.id).featured).slice(0, 3).map((game) => getGame(game.id));
-  return `<section class="hero"><div class="hero-noise"></div><div class="hero-copy"><div class="hero-kicker"><span class="sparkle">✦</span> YOUR NEXT PLAYGROUND <span class="kicker-line"></span></div><h1>Play beyond<br/><span>the ordinary.</span></h1><p>Jump into quick challenges, sharpen your mind, and make every little win count. Your fun zone starts here.</p><div class="hero-actions"><button class="primary-button" data-action="navigate" data-route="games">Explore games <span>↗</span></button><button class="text-button" data-action="navigate" data-route="about">Discover GAMEVERSE <span>→</span></button></div><div class="hero-trust"><span><i>✓</i> Always free</span><span><i>✓</i> No payments</span><span><i>✓</i> Just for fun</span></div></div><div class="hero-visual"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-core"><span class="core-star">✦</span><span class="core-word">GAME<br/>VERSE</span></div><div class="floating-chip chip-top"><span>⚡</span><div><b>LEVEL UP</b><small>One game at a time</small></div></div><div class="floating-chip chip-bottom"><span>🎮</span><div><b>5 MINI GAMES</b><small>Pick your next challenge</small></div></div><div class="hero-spark spark-a">✧</div><div class="hero-spark spark-b">✦</div></div><div class="hero-bottomline"><span>01 / 05</span><span class="hero-scroll">SCROLL TO EXPLORE <i>↓</i></span><span>DEMO WORLD</span></div></section><div class="demo-banner"><span class="banner-shield">ⓘ</span><div><strong>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</strong><small>GAMEVERSE is a demo-only experience. Scores and points are fictional and cannot be exchanged for anything.</small></div><span class="banner-demo">DEMO ONLY</span></div><section class="dashboard-grid"><div class="section-main"><div class="section-title-row"><div><div class="eyebrow">PICK YOUR EXPERIENCE</div><h2>Featured games <span class="title-dot">.</span></h2></div><button class="view-link" data-action="navigate" data-route="games">View all games <span>→</span></button></div><div class="featured-grid">${featured.map((game) => gameCard(game, true)).join('')}</div><div class="section-title-row popular-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recently played</h2></div><button class="view-link" data-action="navigate" data-route="history">See history <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(historyRow).join('')}</div>` : emptyState('◷', 'No games played yet', 'Your game sessions will appear here.')}</div><aside class="dashboard-aside">${xpCard()}<div class="daily-card"><div class="daily-top"><span class="daily-icon">✦</span><span class="daily-tag">DAILY CHALLENGE</span></div><h3>A little fun<br/>goes a long way.</h3><p>Play any mini game today and collect a bonus demo badge.</p><div class="daily-reward"><span>🏅</span><div><b>Daily Explorer</b><small>+10 demo XP · Fictional</small></div></div><button class="daily-button" data-action="daily-challenge" ${isDailyClaimed() ? 'disabled' : ''}>${isDailyClaimed() ? 'Completed today ✓' : 'Start a game'} <span>↗</span></button></div><div class="mini-leader-card"><div class="mini-title"><b>Top explorers</b><button data-action="navigate" data-route="leaderboard">All ranks →</button></div>${leaderboardEntries().slice(0, 3).map((entry, i) => `<div class="mini-rank"><span class="rank-number">0${i + 1}</span><span class="mini-avatar">${entry.avatar}</span><span class="mini-player">${safe(entry.name)}</span><b>${entry.score.toLocaleString()} <small>PTS</small></b></div>`).join('')}</div></aside></section><section class="category-strip"><div><div class="eyebrow">FIND YOUR FLOW</div><h2>Every mood, a new game.</h2></div><div class="category-pills"><button data-action="set-category" data-category="Puzzle">◉ Puzzle</button><button data-action="set-category" data-category="Logic">⌗ Logic</button><button data-action="set-category" data-category="Brain">▦ Brain</button><button data-action="set-category" data-category="Trivia">✦ Trivia</button><button data-action="set-category" data-category="Casual">✳ Casual</button></div></section><footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><span>Free demo entertainment · No monetary features</span><button data-action="navigate" data-route="terms">Terms & privacy</button></footer>`;
+  return `<section class="hero"><div class="hero-noise"></div><div class="hero-copy"><div class="hero-kicker"><span class="sparkle">✦</span> YOUR NEXT PLAYGROUND <span class="kicker-line"></span></div><h1>Play beyond<br/><span>the ordinary.</span></h1><p>Jump into quick challenges, sharpen your mind, and make every little win count. Your fun zone starts here.</p><div class="hero-actions"><button class="primary-button" data-action="navigate" data-route="games">Explore games <span>↗</span></button><button class="text-button" data-action="navigate" data-route="about">Discover GAMEVERSE <span>→</span></button></div><div class="hero-trust"><span><i>✓</i> Always free</span><span><i>✓</i> No payments</span><span><i>✓</i> Just for fun</span></div></div><div class="hero-visual"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-core"><span class="core-star">✦</span><span class="core-word">GAME<br/>VERSE</span></div><div class="floating-chip chip-top"><span>⚡</span><div><b>LEVEL UP</b><small>One game at a time</small></div></div><div class="floating-chip chip-bottom"><span>🎮</span><div><b>5 MINI GAMES</b><small>Pick your next challenge</small></div></div><div class="hero-spark spark-a">✧</div><div class="hero-spark spark-b">✦</div></div><div class="hero-bottomline"><span>01 / 05</span><span class="hero-scroll">SCROLL TO EXPLORE <i>↓</i></span><span>DEMO WORLD</span></div></section><div class="demo-banner"><span class="banner-shield">ⓘ</span><div><strong>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</strong><small>GAMEVERSE is a demo-only experience. Scores and points are fictional and cannot be exchanged for anything.</small></div><span class="banner-demo">DEMO ONLY</span></div><section class="dashboard-grid"><div class="section-main"><div class="section-title-row"><div><div class="eyebrow">PICK YOUR EXPERIENCE</div><h2>Featured games <span class="title-dot">.</span></h2></div><button class="view-link" data-action="navigate" data-route="games">View all games <span>→</span></button></div><div class="featured-grid">${featured.map((game) => gameCard(game, true)).join('')}</div><div class="section-title-row popular-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recently played</h2></div><button class="view-link" data-action="navigate" data-route="history">See history <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(historyRow).join('')}</div>` : emptyState('◷', 'No games played yet', 'Your game sessions will appear here.')}</div><aside class="dashboard-aside">${xpCard()}<div class="daily-card"><div class="daily-top"><span class="daily-icon">✦</span><span class="daily-tag">DAILY CHALLENGE</span></div><h3>A little fun<br/>goes a long way.</h3><p>Play any mini game today and collect a bonus demo badge.</p><div class="daily-reward"><span>🏅</span><div><b>Daily Explorer</b><small>+10 demo XP · Fictional</small></div></div><button class="daily-button" data-action="daily-challenge" ${isDailyClaimed() ? 'disabled' : ''}>${isDailyClaimed() ? 'Completed today ✓' : 'Start a game'} <span>↗</span></button></div><div class="mini-leader-card"><div class="mini-title"><b>Top explorers</b><button data-action="navigate" data-route="leaderboard">All ranks →</button></div>${leaderboardEntries().slice(0, 3).map((entry, i) => `<div class="mini-rank"><span class="rank-number">0${i + 1}</span><span class="mini-avatar">${safe(entry.avatar)}</span><span class="mini-player">${safe(entry.name)}</span><b>${entry.score.toLocaleString()} <small>PTS</small></b></div>`).join('')}</div></aside></section><section class="category-strip"><div><div class="eyebrow">FIND YOUR FLOW</div><h2>Every mood, a new game.</h2></div><div class="category-pills"><button data-action="set-category" data-category="Puzzle">◉ Puzzle</button><button data-action="set-category" data-category="Logic">⌗ Logic</button><button data-action="set-category" data-category="Brain">▦ Brain</button><button data-action="set-category" data-category="Trivia">✦ Trivia</button><button data-action="set-category" data-category="Casual">✳ Casual</button></div></section><footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><span>Free demo entertainment · No monetary features</span><button data-action="navigate" data-route="terms">Terms & privacy</button></footer>`;
 }
 function leaderboardEntries() {
   const entries = [
@@ -170,7 +240,7 @@ function historyPage() {
 function leaderboardPage() {
   const entries = leaderboardEntries();
   const userPosition = entries.findIndex((entry) => entry.user) + 1;
-  return `${pageHeading('COMMUNITY BOARD', 'The explorer <span>list.</span>', 'A friendly leaderboard based only on fictional game scores. No prizes or monetary rewards.')}<div class="leaderboard-wrap"><div class="leaderboard-hero"><div><span class="leaderboard-kicker">✦ THE DEMO LEAGUE</span><h2>Play for the<br/><span>joy of it.</span></h2><p>Climb the list by earning higher scores in free demo games.</p></div><div class="podium-art"><div class="podium-glow"></div><div class="podium-person second">🐼<small>02</small></div><div class="podium-person first">🦊<small>01</small></div><div class="podium-person third">🦉<small>03</small></div><span class="podium-star">✦</span></div></div><div class="leaderboard-table"><div class="leaderboard-table-head"><span>RANK / PLAYER</span><span>LEVEL</span><span>DEMO SCORE</span></div>${entries.map((entry, index) => `<div class="leaderboard-entry ${entry.user ? 'current-user' : ''}"><div class="rank-player"><span class="rank-medal ${index < 3 ? `medal-${index + 1}` : ''}">${index + 1 < 10 ? `0${index + 1}` : index + 1}</span><span class="leader-avatar">${entry.avatar}</span><div><b>${safe(entry.name)} ${entry.user ? '<em>YOU</em>' : ''}</b><small>${entry.user ? 'Your demo profile' : 'GAMEVERSE Explorer'}</small></div></div><span class="table-level">LV ${xpLevel(entry.xp)}</span><strong class="table-xp">${entry.score.toLocaleString()} <small>PTS</small></strong></div>`).join('')}</div><div class="leaderboard-note">ⓘ This is a sample demo leaderboard. All names, ranks, and scores are fictional. There are no prizes.</div><div class="your-rank-card"><span class="your-rank-icon">♜</span><div><b>Your current position</b><small>Keep exploring to move up the demo list.</small></div><strong>#${userPosition}</strong></div></div>`;
+  return `${pageHeading('COMMUNITY BOARD', 'The explorer <span>list.</span>', 'A friendly leaderboard based only on fictional game scores. No prizes or monetary rewards.')}<div class="leaderboard-wrap"><div class="leaderboard-hero"><div><span class="leaderboard-kicker">✦ THE DEMO LEAGUE</span><h2>Play for the<br/><span>joy of it.</span></h2><p>Climb the list by earning higher scores in free demo games.</p></div><div class="podium-art"><div class="podium-glow"></div><div class="podium-person second">🐼<small>02</small></div><div class="podium-person first">🦊<small>01</small></div><div class="podium-person third">🦉<small>03</small></div><span class="podium-star">✦</span></div></div><div class="leaderboard-table"><div class="leaderboard-table-head"><span>RANK / PLAYER</span><span>LEVEL</span><span>DEMO SCORE</span></div>${entries.map((entry, index) => `<div class="leaderboard-entry ${entry.user ? 'current-user' : ''}"><div class="rank-player"><span class="rank-medal ${index < 3 ? `medal-${index + 1}` : ''}">${index + 1 < 10 ? `0${index + 1}` : index + 1}</span><span class="leader-avatar">${safe(entry.avatar)}</span><div><b>${safe(entry.name)} ${entry.user ? '<em>YOU</em>' : ''}</b><small>${entry.user ? 'Your demo profile' : 'GAMEVERSE Explorer'}</small></div></div><span class="table-level">LV ${xpLevel(entry.xp)}</span><strong class="table-xp">${entry.score.toLocaleString()} <small>PTS</small></strong></div>`).join('')}</div><div class="leaderboard-note">ⓘ This is a sample demo leaderboard. All names, ranks, and scores are fictional. There are no prizes.</div><div class="your-rank-card"><span class="your-rank-icon">♜</span><div><b>Your current position</b><small>Keep exploring to move up the demo list.</small></div><strong>#${userPosition}</strong></div></div>`;
 }
 function aboutPage() {
   return `${pageHeading('A LITTLE ABOUT US', 'Welcome to <span>GAMEVERSE.</span>', 'A digital playground for curious minds, quick breaks, and feel-good challenges.')}<section class="about-hero"><div class="about-art"><div class="about-logo">G<span>✦</span></div><div class="about-orbit one"></div><div class="about-orbit two"></div><span class="about-float float-one">🎮</span><span class="about-float float-two">✧</span><span class="about-float float-three">⚡</span></div><div class="about-copy"><div class="eyebrow">PLAY. EXPLORE. ENJOY.</div><h2>Small games.<br/><span>Big smiles.</span></h2><p>GAMEVERSE is a free, demo-only gaming and entertainment website. We bring together quick puzzles, memory games, trivia, and playful experiences in one welcoming space.</p><p>Our goal is simple: make learning and light entertainment easy to access. Play at your own pace, enjoy the challenge, and celebrate your progress.</p><div class="about-points"><span>✓ Always free</span><span>✓ Fictional demo XP</span><span>✓ No financial features</span></div></div></section><div class="values-grid"><article><span>01</span><b>Fun first</b><p>Every game is designed for enjoyment, curiosity, and a little mental exercise.</p></article><article><span>02</span><b>Safe by design</b><p>No betting, deposits, withdrawals, cash prizes, or payment tools exist on this platform.</p></article><article><span>03</span><b>Your pace</b><p>Short, accessible experiences that work on mobile, tablet, and desktop.</p></article></div><div class="about-disclaimer"><span>ⓘ</span><div><b>Important demo notice</b><p>Points, levels, badges, and leaderboard scores are fictional, non-transferable, and have no cash or monetary value. GAMEVERSE does not provide gambling or financial services.</p></div><span class="demo-pill">DEMO ONLY</span></div>`;
@@ -273,7 +343,8 @@ function render() {
   shell((pages[state.route] || homePage)());
 }
 function startGame(id) {
-  clearGameTimer();
+  clearGameTimers();
+  state.roundToken += 1;
   state.gameId = id;
   state.phase = 'playing';
   state.game = {};
@@ -286,9 +357,9 @@ function startGame(id) {
   render();
 }
 function startQuizTimer() {
-  clearGameTimer();
+  clearGameTimers();
   state.quizTimer = setInterval(() => {
-    if (state.route !== 'game/quiz' || state.phase !== 'playing' || state.game.finished) { clearGameTimer(); return; }
+    if (state.route !== 'game/quiz' || state.phase !== 'playing' || state.game.finished) { clearGameTimers(); return; }
     state.game.seconds -= 1;
     if (state.game.seconds <= 0) submitQuizAnswer(-1);
     else {
@@ -306,7 +377,7 @@ function submitQuizAnswer(answer) {
   if (answer === correctAnswer) state.game.correct += 1;
   if (index >= QUIZ_QUESTIONS.length - 1) {
     state.game.finished = true;
-    clearGameTimer();
+    clearGameTimers();
   } else {
     state.game.index += 1;
     state.game.seconds = 12;
@@ -335,8 +406,10 @@ function handleClick(event) {
   if (action === 'finish-color') completeGame('color', state.game.match ? 100 : 35, state.game.match ? 12 : 5, state.game.match ? `Matched the random ${state.game.resultColor} result` : `Picked ${state.game.choice}; random result was ${state.game.resultColor}`);
   if (action === 'spin-wheel') {
     state.game.spinning = true; state.game.rotation = 1440 + Math.floor(Math.random() * 720); render();
-    setTimeout(() => {
-      if (state.route !== 'game/wheel' || state.phase !== 'playing') return;
+    const roundToken = state.roundToken;
+    state.wheelTimer = setTimeout(() => {
+      if (state.roundToken !== roundToken || state.route !== 'game/wheel' || state.phase !== 'playing') return;
+      state.wheelTimer = null;
       const rewards = [{ label: 'Nova XP Bonus', icon: '🌟', xp: 8 }, { label: 'Star XP Boost', icon: '⭐', xp: 10 }, { label: 'Comet XP', icon: '☄️', xp: 12 }, { label: 'Demo XP Bonus', icon: '✦', xp: 6 }];
       state.game.spinning = false; state.game.reward = rewards[Math.floor(Math.random() * rewards.length)]; render();
     }, 1800);
@@ -367,8 +440,10 @@ function flipCard(index) {
     }
     state.game.locked = true;
     render();
-    setTimeout(() => {
-      if (state.route !== 'game/memory' || state.phase !== 'playing') return;
+    const roundToken = state.roundToken;
+    state.memoryTimer = setTimeout(() => {
+      if (state.roundToken !== roundToken || state.route !== 'game/memory' || state.phase !== 'playing') return;
+      state.memoryTimer = null;
       cards.forEach((card) => { if (!card.matched) card.open = false; });
       state.game.locked = false;
       render();
@@ -421,7 +496,7 @@ app.addEventListener('submit', handleSubmit);
 app.addEventListener('input', handleInput);
 window.addEventListener('hashchange', () => {
   const route = location.hash.slice(1) || 'home';
-  if (route !== state.route) { clearGameTimer(); state.route = route; state.search = ''; state.category = 'All'; if (!route.startsWith('game/')) { state.phase = 'intro'; state.game = {}; } else { state.phase = 'intro'; state.game = {}; } render(); }
+  if (route !== state.route) { clearGameTimers(); state.roundToken += 1; state.route = route; state.search = ''; state.category = 'All'; if (!route.startsWith('game/')) { state.phase = 'intro'; state.game = {}; } else { state.phase = 'intro'; state.game = {}; } render(); }
 });
 window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
