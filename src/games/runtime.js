@@ -65,7 +65,7 @@ export function startGameSession(canvas,id,{onFinish,sound=true}={}){
   action(name){if(!running||paused||ended)return;game.action?.(name);},
   setSound(value){soundOn=!!value;},
   finish(){finish(true);},
-  destroy(){if(ended)return;ended=true;running=false;cancelAnimationFrame(raf);observer?.disconnect();canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("keydown",onKey);},
+  destroy(){if(ended)return;ended=true;running=false;cancelAnimationFrame(raf);observer?.disconnect();canvas.removeEventListener("pointerdown",onPointer);canvas.removeEventListener("pointermove",onMove);window.removeEventListener("keydown",onKey);},
   get paused(){return paused;},
   get ended(){return ended;},
  };
