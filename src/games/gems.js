@@ -103,6 +103,7 @@ export function createGame() {
       });
       rounded(ctx, 660, 186, 38, 232, 9, "#081a13", "rgba(255,201,64,.5)", 2);
       text(ctx, "ম্যাচ", 679, 170, 10, "#fff3b0", "center", 800);
+      // ডান পাশের উল্লম্ব দক্ষতা-মিটার; এটি কেবল ম্যাচের অগ্রগতি দেখায়.
       const progress = Math.min(1, matched / 30);
       if (progress > 0) {
         const fillHeight = progress * 190;
