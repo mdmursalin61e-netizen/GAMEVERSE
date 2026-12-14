@@ -213,11 +213,11 @@ function xpCard() {
   return `<div class="xp-card"><div class="xp-card-top"><div><span class="eyebrow light">YOUR PROGRESS</span><h3>Level ${xpLevel()} <span>Explorer</span></h3></div><div class="level-badge">${xpLevel()}<small>LVL</small></div></div><div class="xp-count"><strong>${data.profile.xp.toLocaleString()}</strong><span>DEMO XP</span></div><div class="progress-track"><span style="width:${pct}%"></span></div><div class="xp-foot"><span>${pct} / 100 XP</span><span>${100 - pct} XP to next level</span></div><p class="fiction-note">✦ XP is fictional and has no cash value.</p></div>`;
 }
 const HOME_SLIDES = [
-  { title: 'কার্ড টেবিলে মনোযোগের খেলা', subtitle: 'তাসের ঝড়', copy: 'কার্ডের জোড়া খুঁজে বোর্ড পরিষ্কার করো।', art: '/public/assets/banner-cards.svg', game: 'cards', tag: 'CARD TABLE', accent: 'pool' },
-  { title: 'আকাশে তোমার নিয়ন্ত্রণ', subtitle: 'আকাশ যাত্রা', copy: 'বিমান চালিয়ে চেকপয়েন্ট পেরিয়ে এগিয়ে যাও।', art: '/public/assets/banner-flight.svg', game: 'flight', tag: 'FLIGHT SIMULATION', accent: 'sky' },
-  { title: 'রত্নের আলোয় পাজল', subtitle: 'রত্ন ভাণ্ডার', copy: 'রত্ন মিলিয়ে নিজের সর্বোচ্চ স্কোর তৈরি করো।', art: '/public/assets/banner-puzzle.svg', game: 'gems', tag: 'GEM PUZZLE', accent: 'gem' },
-  { title: 'প্রশিক্ষণ রিংয়ে রিফ্লেক্স', subtitle: 'রিং যোদ্ধা', copy: 'আলো জ্বলা প্যাডে দ্রুত ও নির্ভুল ট্যাপ করো।', art: '/public/assets/banner-sports.svg', game: 'reflex', tag: 'REFLEX TRAINING', accent: 'field' },
-  { title: 'জলের নিচে অভিযান', subtitle: 'মাছ শিকার', copy: 'মাছের গতিপথ বুঝে সঠিক সময়ে কাস্ট করো।', art: '/public/assets/banner-racing.svg', game: 'fishing', tag: 'FISHING CHALLENGE', accent: 'water' },
+  { title: 'কার্ড টেবিলে মনোযোগের খেলা', subtitle: 'তাসের ঝড়', copy: 'কার্ডের জোড়া খুঁজে বোর্ড পরিষ্কার করো।', art: '/public/games/cards.svg', game: 'cards', tag: 'CARD TABLE', accent: 'pool' },
+  { title: 'আকাশে তোমার নিয়ন্ত্রণ', subtitle: 'আকাশ যাত্রা', copy: 'বিমান চালিয়ে চেকপয়েন্ট পেরিয়ে এগিয়ে যাও।', art: '/public/games/flight.svg', game: 'flight', tag: 'FLIGHT SIMULATION', accent: 'sky' },
+  { title: 'রত্নের আলোয় পাজল', subtitle: 'রত্ন ভাণ্ডার', copy: 'রত্ন মিলিয়ে নিজের সর্বোচ্চ স্কোর তৈরি করো।', art: '/public/games/gems.svg', game: 'gems', tag: 'GEM PUZZLE', accent: 'gem' },
+  { title: 'প্রশিক্ষণ রিংয়ে রিফ্লেক্স', subtitle: 'রিং যোদ্ধা', copy: 'আলো জ্বলা প্যাডে দ্রুত ও নির্ভুল ট্যাপ করো।', art: '/public/games/reflex.svg', game: 'reflex', tag: 'REFLEX TRAINING', accent: 'field' },
+  { title: 'জলের নিচে অভিযান', subtitle: 'মাছ শিকার', copy: 'মাছের গতিপথ বুঝে সঠিক সময়ে কাস্ট করো।', art: '/public/games/fishing.svg', game: 'fishing', tag: 'FISHING CHALLENGE', accent: 'water' },
 ];
 
 function heroCarousel() {
@@ -253,7 +253,7 @@ function noticeBar() {
   return `<div class="notice-bar"><span class="notice-sound">◖))</span><div class="notice-marquee"><span>GAMEVERSE PLAY ZONE · NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT · সব স্কোর ও XP কাল্পনিক</span></div><button data-action="navigate" data-route="help" aria-label="Help and support">✉</button></div>`;
 }
 function spotlightBanner() {
-  return `<section class="spotlight-banner"><img src="/public/assets/banner-flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
+  return `<section class="spotlight-banner"><img src="/public/games/flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
 }
 
 function homePage() {
