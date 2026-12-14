@@ -127,6 +127,11 @@ function clearGameTimers() {
   if (state.game?.engine) state.game.engine.running = false;
 }
 function navigate(route) {
+  const nextGameId = route.startsWith('game/') ? route.slice(5) : null;
+  const activeEngine = state.game?.engine;
+  if (state.phase === 'playing' && activeEngine?.running && nextGameId !== state.gameId) {
+    finishArcade(activeEngine, true);
+  }
   clearGameTimers();
   state.roundToken += 1;
   state.route = route;
@@ -148,7 +153,7 @@ function completeGame(gameId, score, xp, summary) {
   state.roundToken += 1;
   let earnedXP = xp;
   const newAchievements = [];
-  if (!isDailyClaimed()) {
+  if (xp > 0 && !isDailyClaimed()) {
     earnedXP += 10;
     data.dailyClaimed = todayKey();
     if (awardAchievement('daily-explorer')) newAchievements.push('Daily Explorer');
@@ -351,7 +356,7 @@ function adminPage() {
 }
 function gameInstructions(game) {
   const tips = {
-    cards: ['১৬টি কার্ডের প্রতিটিতে ট্যাপ করে সামনের দিক দেখো।', 'একই চিহ্ন ও র‍্যাঙ্কের দুটি কার্ড মিললে জোড়াটি বোর্ড থেকে সরবে।', '৮টি জোড়া মিলিয়ে যত কম চালে সম্ভব বোর্ড শেষ করো।'],
+    cards: ['৫×৪ বোর্ডে ২০টি কার্ড ঢাকা থাকবে।', 'দুটি কার্ড খুলে একই র‍্যাঙ্ক ও suit মেলাও; মিললে জোড়াটি স্থায়ীভাবে উজ্জ্বল হবে।', '১০টি জোড়া মিলিয়ে ভুল কমাও, সময় বাঁচাও এবং সর্বোচ্চ ৩টি দক্ষতা-তারকা পাও।'],
     flight: ['স্ক্রিনে টাচ/ড্র্যাগ বা উপরের-নিচের বোতামে বিমান চালাও।', 'রিং ও চেকপয়েন্টের দিকে এগোও, ঝড়ের মেঘ এড়িয়ে চলো।', '৪৫ সেকেন্ডের মধ্যে নিজের সেরা ফ্লাইট স্কোর গড়ো।'],
     gems: ['পাশাপাশি দুটি রত্ন নির্বাচন করে অদলবদল করো।', 'এক লাইনে একই রঙের ৩টি বা বেশি রত্ন মিললে সেগুলো ভেঙে যাবে।', '১৫টি মুভে যত বেশি রত্ন মিলাতে পারো চেষ্টা করো।'],
     symbols: ['প্রতিটি প্রশ্নে ধারাবাহিক চিহ্ন বা সংখ্যা লক্ষ্য করো।', 'চারটি বিকল্পের মধ্যে সঠিক পরের চিহ্নটি নির্বাচন করো।', 'পাঁচটি প্রশ্ন শেষ হলে তোমার স্কোর দেখা যাবে।'],
@@ -362,7 +367,8 @@ function gameInstructions(game) {
     wheel: ['চাকা ঘোরাও বোতামে ট্যাপ করে চাকা চালু করো।', 'নির্দিষ্ট লক্ষ্য রঙের কাছে এলে থামাও চাপো।', 'এটি শুধু সময় ও নির্ভুলতার খেলা—কোনো পুরস্কার নেই।'],
     fishing: ['আঙুল/মাউস দিয়ে পানির মধ্যে লক্ষ্য ঠিক করো।', 'মাছের চলার দিক ও গতি দেখে ছিপ ফেলো।', 'পাঁচটি কাস্টে কতটি মাছ ধরতে পারো দেখো।'],
   }[game.id] || [];
-  return `<div class="instruction-list">${tips.map((tip, i) => `<div><span>0${i + 1}</span><p>${tip}</p></div>`).join('')}</div>`;
+  const scoreGuide = game.id === 'cards' ? `<div class="game-score-guide"><b>স্কোর ও তারকা</b><p>প্রতিটি সঠিক জোড়া: ১০০ স্কোর। টানা সঠিক জোড়ায় সর্বোচ্চ +৮০ ধারাবাহিক বোনাস।</p><p>৩ তারকা: সর্বোচ্চ ২ ভুল ও ৭৫ সেকেন্ডের মধ্যে।</p><p>২ তারকা: সর্বোচ্চ ৫ ভুল ও ১২০ সেকেন্ডের মধ্যে। অন্য সম্পন্ন রাউন্ডে ১ তারকা।</p><small>এগুলো শুধু দক্ষতা-স্কোর; কোনো পয়েন্ট কাটে না বা নগদ মূল্যে বদলায় না।</small></div>` : '';
+  return `<div class="instruction-list">${tips.map((tip, i) => `<div><span>0${i + 1}</span><p>${tip}</p></div>`).join('')}</div>${scoreGuide}`;
 }
 
 function gameIntro(game) {
@@ -399,7 +405,7 @@ function canvasGame(game) {
     symbols: '<button class="arcade-control" data-action="arcade-next">পরের প্রশ্ন</button>',
   }[game.id] || '<span class="arcade-control-note">খেলার মাঠে ট্যাপ করে খেলো</span>';
   const hints = {
-    cards:'কার্ড টেবিলে ট্যাপ করে একই জোড়া খুঁজে বের করো।',
+    cards:'৫×৪ মখমলের বোর্ডে কার্ড খুলে ১০টি জোড়া মেলাও। ভুল কার্ড কিছুক্ষণ পর বন্ধ হবে।',
     flight:'আঙুল টেনে বিমান চালাও; কিবোর্ডের ↑ ↓-ও ব্যবহার করতে পারো।',
     gems:'পাশাপাশি দুটি রত্নে ট্যাপ করে অদলবদল করো।',
     symbols:'ক্যানভাসে সঠিক উত্তরটি নির্বাচন করো, তারপর NEXT চাপো।',
@@ -416,7 +422,7 @@ function canvasGame(game) {
       <div><small>TIME / MOVES</small><b id="arcade-time">00:00</b></div>
       <div><small>STATUS</small><b id="arcade-status">READY</b></div>
     </div>
-    <div class="arcade-canvas-frame"><canvas id="arcade-canvas" width="960" height="540" tabindex="0" aria-label="${safe(game.title)} খেলার মাঠ"></canvas><span class="canvas-demo-tag">DEMO ONLY</span></div>
+    <div class="arcade-canvas-frame"><canvas id="arcade-canvas" width="${game.id === "cards" ? 960 : 960}" height="${game.id === "cards" ? 1200 : 540}" data-canvas-shape="${game.id === "cards" ? "portrait" : "landscape"}" tabindex="0" aria-label="${safe(game.title)} খেলার মাঠ"></canvas><span class="canvas-demo-tag">DEMO ONLY</span></div>
     <p class="arcade-hint"><span>ⓘ</span>${hints[game.id] || 'স্ক্রিনে ট্যাপ করে খেলো।'}</p>
     <div class="arcade-controls">${controls}<button class="arcade-control exit-control" data-action="arcade-exit">রাউন্ড শেষ</button></div>
     <div class="arcade-disclaimer">ফ্রি ডেমো, আসল টাকার খেলা নয় · কোনো পেমেন্ট বা নগদ পুরস্কার নেই · XP কাল্পনিক</div>
@@ -584,7 +590,14 @@ app.addEventListener('submit', handleSubmit);
 app.addEventListener('input', handleInput);
 window.addEventListener('hashchange', () => {
   const route = location.hash.slice(1) || 'home';
-  if (route !== state.route) { clearGameTimers(); state.roundToken += 1; state.route = route; state.search = ''; state.category = 'All'; if (!route.startsWith('game/')) { state.phase = 'intro'; state.game = {}; } else { state.phase = 'intro'; state.game = {}; } render(); }
+  if (route !== state.route) {
+    const nextGameId = route.startsWith('game/') ? route.slice(5) : null;
+    const activeEngine = state.game?.engine;
+    if (state.phase === 'playing' && activeEngine?.running && nextGameId !== state.gameId) finishArcade(activeEngine, true);
+    clearGameTimers(); state.roundToken += 1; state.route = route; state.search = ''; state.category = 'All';
+    if (!route.startsWith('game/')) { state.phase = 'intro'; state.game = {}; } else { state.phase = 'intro'; state.game = {}; }
+    render();
+  }
 });
 window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {

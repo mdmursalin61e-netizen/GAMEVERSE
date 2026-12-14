@@ -1,5 +1,5 @@
 export const GAME_CONFIG = Object.freeze([
-  { id: "cards", title: "তাসের ঝড়", category: "Table", icon: "♠", art: "/public/games/cards.svg", tone: "green", description: "গাঢ় মখমলের কার্ড টেবিলে তাসের চিহ্ন ও ক্রমের ধাঁধা সমাধান করো।", duration: "৫×৪ কার্ড", difficulty: "Medium", featured: true },
+  { id: "cards", title: "তাসের ঝড়", category: "Table", icon: "♠", art: "/public/games/cards.svg", tone: "green", description: "গাঢ় লাল মখমলের টেবিলে ৫×৪ কার্ড বোর্ড থেকে A, K, Q, J ও suit-এর ১০টি জোড়া মিলাও।", duration: "৫×৪ · ২০ কার্ড", difficulty: "Medium", featured: true },
   { id: "flight", title: "আকাশ যাত্রা", category: "Simulation", icon: "✈", art: "/public/games/flight.svg", tone: "blue", description: "রাতের আকাশে রুপালি জেট চালাও, তারা ও মেঘের ফাঁক দিয়ে উড়ে যাও।", duration: "৪৫ সেকেন্ড", difficulty: "Medium", featured: true },
   { id: "gems", title: "রত্ন ভাণ্ডার", category: "Puzzle", icon: "◆", art: "/public/games/gems.svg", tone: "violet", description: "মন্দিরের পাথরের বোর্ডে রত্ন মিলিয়ে ঝলমলে কম্বিনেশন তৈরি করো।", duration: "৩×৩ বোর্ড", difficulty: "Medium", featured: true },
   { id: "symbols", title: "ভাগ্য সাত", category: "Arcade", icon: "7", art: "/public/games/symbols.svg", tone: "orange", description: "রেট্রো ক্রোম মেশিনের অনুপ্রেরণায় তৈরি চিহ্ন ও সংখ্যা-ধাঁধা খেলো।", duration: "৩ রিল", difficulty: "Easy", featured: true },

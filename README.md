@@ -10,7 +10,7 @@ GAMEVERSE-এর আগের সাইট ডিজাইন ও পেজ অ�
 - Canvas drawing 960×540 logical coordinate ব্যবহার করে; ডিভাইসের `devicePixelRatio` অনুযায়ী backing resolution বদলায়।
 - `src/games/random.js`-এ `crypto.getRandomValues` ব্যবহার করা unbiased random helpers।
 - `src/games/assets.js`-এ ঐচ্ছিক PNG loader; PNG না থাকলে game module-এর Canvas fallback আঁকা হবে।
-- বর্তমান গেম মডিউলগুলো পরবর্তী ধাপে একবারে একটি করে নতুন specification অনুযায়ী বদলানো হবে।
+- **তাসের ঝড় (গেম ১)**: ৫×৪ কার্ড বোর্ড, ১০টি জোড়া, কার্ড ফ্লিপ, ভুল-কার্ড রিভিল টাইমার, মেলানো কার্ডে আলো/কণা, streak স্কোর এবং ১–৩ দক্ষতা-তারকা। Portrait Canvas 960×1200 এবং mobile card size প্রায় 68×88 px।
 
 ## দশটি গেমের তালিকা
 
