@@ -12,7 +12,7 @@ export function createGame(){
   position=next;moves++;visited.add(next);if(position===GOAL)done=true;
  };
  return {
-  update(){},pointer(x,y){const col=Math.floor((x-230)/100),row=Math.floor((y-130)/80);if(col<0||col>4||row<0||row>4)return;const target=row*5+col;if(target===position-5)move("up");else if(target===position+5)move("down");else if(target===position-1&&Math.floor(target/5)===Math.floor(position/5))move("left");else if(target===position+1&&Math.floor(target/5)===Math.floor(position/5))move("right");},
+  update(){},pointer(x,y){const col=Math.floor((x-230)/100),row=Math.floor((y-145)/65);if(col<0||col>4||row<0||row>4)return;const target=row*5+col;if(target===position-5)move("up");else if(target===position+5)move("down");else if(target===position-1&&Math.floor(target/5)===Math.floor(position/5))move("left");else if(target===position+1&&Math.floor(target/5)===Math.floor(position/5))move("right");},
   action(a){move(a);},key(k){const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};if(map[k])move(map[k]);},
   draw(ctx){
    background(ctx,"পথ গোলকধাঁধা","পাথ পাজল · দৃশ্যমান বাধা এড়িয়ে ⭐ লক্ষ্যে পৌঁছাও","#5EEAD4");panel(ctx,170,95,620,410);
