@@ -5,7 +5,7 @@ export function createGame(){
  return {
   update(dt){elapsed+=dt;if(spinning){angle+=speed*dt;speed=Math.max(0,speed-dt*1.25);if(speed<=0){spinning=false;spins++;const sector=Math.floor((((-angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2))/(Math.PI*2/8));const landed=COLORS[sector];const target=COLORS[(spins*3+2)%8];ready=landed===target;if(ready)score+=100;}}},
   pointer(x,y){},
-  action(a){if(a==="spin"&&!spinning&&spins<5){speed=12+Math.random()*4;spinning=true;ready=false;}if(a==="reset"){angle=0;speed=0;spins=0;score=0;spinning=false;}},
+  action(a){if(a==="spin"&&!spinning&&spins<5){speed=12+Math.random()*4;spinning=true;ready=false;}if(a==="stop"&&spinning){spinning=false;speed=0;spins++;const sector=Math.floor((((-angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2))/(Math.PI*2/8));const landed=COLORS[sector],target=COLORS[(spins*3+2)%8];ready=landed===target;if(ready)score+=100;}if(a==="reset"){angle=0;speed=0;spins=0;score=0;spinning=false;}},
   key(){},
   draw(ctx){
    background(ctx,"ভাগ্য চাকা","কালার টাইমিং · লক্ষ্য রঙের কাছে চাকা থামাও, কোনো পুরস্কার নেই","#F9A8D4");panel(ctx,130,90,700,420);
