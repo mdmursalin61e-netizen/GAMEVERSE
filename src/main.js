@@ -1051,57 +1051,8 @@ function handleClick(event) {
   }
   if (action === 'reset-games') { data.gameOverrides = {}; persist(); render(); toast('Game details restored.'); }
 }
-function flipCard(index) {
-  const cards = state.game.cards;
-  if (!cards || state.game.locked || cards[index].matched || cards[index].open) return;
-  cards[index].open = true;
-  const openCards = cards.filter((card) => card.open && !card.matched);
-  if (openCards.length === 2) {
-    state.game.moves += 1;
-    if (openCards[0].symbol === openCards[1].symbol) {
-      openCards.forEach((card) => { card.matched = true; });
-      state.game.matches += 1;
-      render();
-      return;
-    }
-    state.game.locked = true;
-    render();
-    const roundToken = state.roundToken;
-    state.memoryTimer = setTimeout(() => {
-      if (state.roundToken !== roundToken || state.route !== 'game/memory' || state.phase !== 'playing') return;
-      state.memoryTimer = null;
-      cards.forEach((card) => { if (!card.matched) card.open = false; });
-      state.game.locked = false;
-      render();
-    }, 850);
-    return;
-  }
-  render();
-}
 function handleSubmit(event) {
   const form = event.target;
-  if (form.id === 'word-form') {
-    event.preventDefault();
-    if (state.game.done) return;
-    const answer = String(new FormData(form).get('answer') || '').trim().toUpperCase();
-    if (!/^[A-Z]{3,12}$/.test(answer)) return toast('Enter a word using letters only.');
-    state.game.done = true;
-    state.game.won = answer === state.game.word;
-    render();
-    return;
-  }
-  if (form.id === 'number-form') {
-    event.preventDefault();
-    const guess = Number(new FormData(form).get('guess'));
-    if (!Number.isInteger(guess) || guess < 1 || guess > 20) return toast('Choose a whole number from 1 to 20.');
-    const attempts = state.game.attempts || (state.game.attempts = []);
-    if (attempts.length >= 5 || state.game.done) return;
-    const hint = guess === state.game.secret ? 'correct' : guess < state.game.secret ? 'higher' : 'lower';
-    attempts.push({ value: guess, hint });
-    if (hint === 'correct') { state.game.done = true; state.game.won = true; }
-    else if (attempts.length >= 5) state.game.done = true;
-    render();
-  }
   if (form.id === 'profile-form') {
     event.preventDefault();
     const username = String(new FormData(form).get('username') || '').trim().replace(/\s+/g, ' ');
