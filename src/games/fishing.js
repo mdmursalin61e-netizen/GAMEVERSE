@@ -1,141 +1,92 @@
-import { background, rounded, text, rand, clamp, drawFish } from "./draw.js";
+import { randFloat } from './random.js';
+import { createHiDPICanvas, draw3DPlate } from './draw.js';
 
-export function createGame() {
-  let elapsed = 0, casts = 0, score = 0, aimX = 480, bobber = null, catches = 0;
-  let feedback = "মাছের গতি দেখে সঠিক সময়ে ছিপ ফেলো।";
-  let lastCatch = false;
-  const starts = [105, 245, 405, 650, 535, 835];
-  const fish = Array.from({ length: 6 }, (_, i) => ({
-    x: starts[i], y: 225 + (i % 3) * 75,
-    speed: (i % 2 ? 1 : -1) * (38 + i * 9),
-    size: 19 + (i % 3) * 5,
-    color: ["#9db9b2", "#b58d56", "#7b9da8", "#a2a6b0", "#9fba79", "#c6a16c"][i],
-    caught: false, phase: rand(0, 6),
-  }));
-  const bubbles = Array.from({ length: 28 }, () => ({
-    x: rand(40, 920), y: rand(130, 520), r: rand(2, 6), speed: rand(8, 25),
-  }));
+const FISH_TYPES = [
+  { name: 'কমলা মাছ', mult: 2, r: 14, col: '#F97316', speed: 1.1 },
+  { name: 'নীল মাছ', mult: 5, r: 17, col: '#3B82F6', speed: 0.9 },
+  { name: 'কচ্ছপ', mult: 10, r: 22, col: '#10B981', speed: 0.65 },
+  { name: 'সোনালি হাঙর', mult: 30, r: 28, col: '#FFC940', speed: 0.5 }
+];
 
-  function finishCast() { casts += 1; bobber = null; }
+export function mountGame(stage, ctxApi) {
+  let alive = true, raf = null, aim = -Math.PI / 2, bullet = null, netTimer = 0, netPos = null;
+  stage.style.background = 'linear-gradient(180deg, #065F46 0%, #022B3A 55%, #011627 100%)';
+
+  const canvas = createHiDPICanvas(374, 370);
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const fishes = Array.from({ length: 7 }, (_, i) => {
+    const t = FISH_TYPES[i % FISH_TYPES.length];
+    return { ...t, x: randFloat() * 320 + 25, y: 55 + i * 36, dir: randFloat() < 0.5 ? 1 : -1 };
+  });
+
+  function shootAt(tx, ty) {
+    if (!alive || bullet) return;
+    if (!ctxApi.trySpendBet()) return;
+    const cx = 187, cy = 342;
+    aim = Math.atan2(ty - cy, tx - cx);
+    bullet = { x: cx + Math.cos(aim) * 24, y: cy + Math.sin(aim) * 24, vx: Math.cos(aim) * 8, vy: Math.sin(aim) * 8 };
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    aim = Math.atan2((e.clientY - rect.top) - 342, (e.clientX - rect.left) - 187);
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    shootAt(e.clientX - rect.left, e.clientY - rect.top);
+  });
+
+  function loop() {
+    if (!alive) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, 374, 370);
+
+    for (const f of fishes) {
+      f.x += f.speed * f.dir;
+      if (f.x < 24) { f.x = 24; f.dir = 1; }
+      if (f.x > 350) { f.x = 350; f.dir = -1; }
+      draw3DPlate(ctx, f.x - f.r, f.y - f.r * 0.7, f.r * 2, f.r * 1.4, f.r * 0.7, ['#FFF3B0', f.col, '#0F172A'], true);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${f.mult}×`, f.x, f.y + 4);
+    }
+
+    if (bullet) {
+      bullet.x += bullet.vx; bullet.y += bullet.vy;
+      ctx.fillStyle = '#FFF3B0';
+      ctx.beginPath(); ctx.arc(bullet.x, bullet.y, 5, 0, Math.PI * 2); ctx.fill();
+
+      for (const f of fishes) {
+        if (Math.hypot(bullet.x - f.x, bullet.y - f.y) <= f.r + 6) {
+          netPos = { x: f.x, y: f.y }; netTimer = 25;
+          if (randFloat() < (0.95 / f.mult)) {
+            ctxApi.awardWin(Math.round(ctxApi.getBet() * f.mult), f.mult);
+          }
+          bullet = null;
+          break;
+        }
+      }
+      if (bullet && (bullet.x < 0 || bullet.x > 374 || bullet.y < 0 || bullet.y > 370)) bullet = null;
+    }
+
+    if (netTimer > 0 && netPos) {
+      netTimer--;
+      ctx.strokeStyle = '#FFF3B0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(netPos.x, netPos.y, 26, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.save(); ctx.translate(187, 342); ctx.rotate(aim + Math.PI / 2);
+    draw3DPlate(ctx, -10, -28, 20, 32, 6, ['#FFF3B0', '#FFC940', '#B7791F'], false);
+    ctx.restore();
+
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
 
   return {
-    update(dt) {
-      elapsed += dt;
-      fish.forEach((f) => {
-        if (f.caught) return;
-        f.x += f.speed * dt;
-        f.phase += dt * 1.2;
-        if (f.x < 65 || f.x > 895) f.speed *= -1;
-      });
-      bubbles.forEach((b) => {
-        b.y -= b.speed * dt;
-        if (b.y < 105) { b.y = 540; b.x = rand(40, 920); }
-      });
-      if (!bobber) return;
-      if (!bobber.returning) {
-        bobber.y += 270 * dt;
-        const target = fish.find((f) =>
-          !f.caught &&
-          Math.abs((f.y + Math.sin(f.phase) * 5) - bobber.y) <= 13 &&
-          Math.abs(f.x - bobber.x) <= f.size + 13
-        );
-        if (target) {
-          target.caught = true;
-          bobber.returning = true;
-          lastCatch = true;
-          catches += 1;
-          const precision = Math.max(0, 42 - Math.round(Math.abs(target.x - bobber.x)));
-          const gained = 75 + target.size * 2 + precision;
-          score += gained;
-          feedback = "দারুণ টাইমিং! " + target.size + " আকারের মাছ · +" + gained + " স্কোর";
-        } else if (bobber.y >= 492) {
-          bobber.y = 492;
-          bobber.returning = true;
-          lastCatch = false;
-          feedback = "এবার মাছের গতির সঙ্গে লক্ষ্য মিলিয়ে আবার চেষ্টা করো।";
-        }
-      } else {
-        bobber.y -= 640 * dt;
-        if (bobber.y <= 118) finishCast();
-      }
-    },
-    pointer(x) { aimX = clamp(Number(x) || 0, 80, 880); },
-    move(x) { aimX = clamp(Number(x) || 0, 80, 880); },
-    action(command) {
-      if (command === "cast" && casts < 5 && !bobber) {
-        lastCatch = false;
-        feedback = "ছিপ নেমে যাচ্ছে—মাছের অবস্থান লক্ষ্য করো।";
-        bobber = { x: aimX, y: 118, returning: false };
-      }
-    },
-    key(key) {
-      if (key === "ArrowLeft") aimX = clamp(aimX - 25, 80, 880);
-      if (key === "ArrowRight") aimX = clamp(aimX + 25, 80, 880);
-      if (key === " " && casts < 5) this.action("cast");
-    },
-    draw(ctx) {
-      background(ctx, "মাছ শিকার", "গভীর সমুদ্র · মাছের চলার পথ বুঝে সময়মতো ছিপ ফেলো", "#b7f4f4");
-      const water = ctx.createLinearGradient(0, 95, 0, 540);
-      water.addColorStop(0, "#0b7184"); water.addColorStop(.24, "#04516b");
-      water.addColorStop(.62, "#033b52"); water.addColorStop(1, "#022b3a");
-      ctx.fillStyle = water; ctx.fillRect(0, 95, 960, 445);
-      const light = ctx.createLinearGradient(0, 95, 200, 490);
-      light.addColorStop(0, "rgba(235,249,240,.25)"); light.addColorStop(1, "rgba(235,249,240,0)");
-      ctx.fillStyle = light; ctx.fillRect(0, 95, 430, 445);
-      ctx.strokeStyle = "rgba(197,227,228,.13)"; ctx.lineWidth = 2;
-      for (let i = 0; i < 8; i += 1) {
-        ctx.beginPath(); ctx.moveTo(0, 145 + i * 45);
-        ctx.bezierCurveTo(240, 125 + i * 45, 600, 170 + i * 45, 960, 136 + i * 45); ctx.stroke();
-      }
-      for (let i = 0; i < 13; i += 1) {
-        const x = 40 + i * 75;
-        ctx.strokeStyle = i % 2 ? "rgba(44,130,112,.45)" : "rgba(102,161,139,.35)";
-        ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 540);
-        ctx.quadraticCurveTo(x - 18, 450, x + Math.sin(elapsed + i) * 22, 410 - (i % 4) * 19); ctx.stroke();
-      }
-      fish.forEach((f) => {
-        if (!f.caught) drawFish(ctx, f.x, f.y + Math.sin(f.phase) * 5, f.size, f.color, f.speed >= 0 ? 1 : -1, f.phase);
-      });
-      bubbles.forEach((b) => {
-        ctx.strokeStyle = "rgba(204,237,237,.46)"; ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "rgba(229,247,242,.12)"; ctx.fill();
-      });
-      // সোনালি ফিশিং রড ও রিলের লক্ষ্য-নিয়ন্ত্রণ।
-      ctx.save();
-      const rod = ctx.createLinearGradient(aimX - 18, 84, aimX + 18, 132);
-      rod.addColorStop(0, "#fff3b0"); rod.addColorStop(.5, "#ffc940"); rod.addColorStop(1, "#8b5a16");
-      ctx.strokeStyle = rod; ctx.lineWidth = 7; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(aimX - 22, 96); ctx.quadraticCurveTo(aimX + 8, 90, aimX, 128); ctx.stroke();
-      ctx.strokeStyle = "#d8c7a1"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(aimX, 126); ctx.lineTo(aimX, bobber ? bobber.y : 146); ctx.stroke();
-      const reel = ctx.createRadialGradient(aimX - 7, 120, 2, aimX, 128, 15);
-      reel.addColorStop(0, "#fff3b0"); reel.addColorStop(.55, "#ffc940"); reel.addColorStop(1, "#7c4a12");
-      ctx.fillStyle = reel; ctx.beginPath(); ctx.arc(aimX, 128, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-      if (bobber) {
-        ctx.strokeStyle = "#d9c6a1"; ctx.lineWidth = 2; ctx.beginPath();
-        ctx.moveTo(bobber.x, 119); ctx.lineTo(bobber.x, bobber.y); ctx.stroke();
-        const bg = ctx.createRadialGradient(bobber.x - 3, bobber.y - 4, 2, bobber.x, bobber.y, 10);
-        bg.addColorStop(0, "#fff"); bg.addColorStop(1, "#c65d4a");
-        ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(bobber.x, bobber.y, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
-        if (bobber.returning) {
-          ctx.strokeStyle = "rgba(255,243,176,.65)"; ctx.beginPath();
-          ctx.arc(bobber.x, bobber.y, 18, 0, Math.PI * 2); ctx.stroke();
-        }
-      }
-      rounded(ctx, 25, 20, 185, 39, 9, "rgba(5,20,34,.74)", "rgba(205,228,226,.2)", 1);
-      text(ctx, "স্কোর " + score, 42, 40, 14, "#e6d5aa");
-      text(ctx, "কাস্ট " + casts + "/5", 920, 40, 14, "#e6d5aa", "right");
-      text(ctx, "ধরা " + catches, 480, 40, 13, "#a8e0bd", "center", 700);
-      text(ctx, feedback, 480, 516, 12, lastCatch ? "#a8e0bd" : "#d3e6e7", "center", 600);
-    },
-    get score() { return score; },
-    get complete() { return casts >= 5 && !bobber; },
-    get status() { return casts + "/5 কাস্ট · " + catches + " মাছ"; },
-    get summary() { return "পাঁচটি কাস্টে " + catches + "টি মাছ ধরে " + score + " ডেমো স্কোর পেয়েছ।"; },
-    get fishState() {
-      return fish.map((f) => ({ x: f.x, y: f.y + Math.sin(f.phase) * 5, size: f.size, speed: f.speed, caught: f.caught }));
-    },
+    startRound() { shootAt(187 + Math.cos(aim) * 180, 342 + Math.sin(aim) * 180); },
+    onExit() { alive = false; cancelAnimationFrame(raf); }
   };
 }

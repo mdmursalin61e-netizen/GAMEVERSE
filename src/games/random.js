@@ -1,48 +1,49 @@
-const UINT32_RANGE = 0x1_0000_0000;
+export function randFloat() {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] / 4294967296;
+}
 
-function cryptoSource() {
-  const source = globalThis.crypto;
-  if (!source || typeof source.getRandomValues !== "function") {
-    throw new Error("নিরাপদ র‍্যান্ডম ফলাফলের জন্য HTTPS বা localhost-এ গেম চালাও।");
+export function randInt(min, max) {
+  return Math.floor(randFloat() * (max - min + 1)) + min;
+}
+
+export function pickWeighted(entries) {
+  const total = entries.reduce((s, e) => s + (e.weight || 1), 0);
+  let r = randFloat() * total;
+  for (const item of entries) {
+    r -= (item.weight || 1);
+    if (r <= 0) return item;
   }
-  return source;
+  return entries[entries.length - 1];
 }
 
-export function randomUint32() {
-  const value = new Uint32Array(1);
-  cryptoSource().getRandomValues(value);
-  return value[0];
+const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+export function bnNum(n) {
+  return Math.floor(n).toLocaleString('en-US').replace(/\d/g, d => BN[Number(d)]);
+}
+export function bnFixed(n, d = 2) {
+  return Number(n).toFixed(d).replace(/\d/g, ch => BN[Number(ch)]);
 }
 
-export function randomFloat() {
-  return randomUint32() / UINT32_RANGE;
-}
-
-export function randomInt(min, max) {
-  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || max < min) {
-    throw new RangeError("randomInt-এর সীমা সঠিক নয়।");
+export function runMillionSpinAudit(lucky7Entries) {
+  const N = 1_000_000;
+  const totalW = lucky7Entries.reduce((s, x) => s + x.weight, 0);
+  const cum = [];
+  let acc = 0;
+  for (const x of lucky7Entries) {
+    acc += x.weight;
+    cum.push({ cum: acc, mult: x.mult });
   }
-  const span = max - min + 1;
-  if (span > UINT32_RANGE) throw new RangeError("randomInt-এর পরিসর অনেক বড়।");
-  const limit = Math.floor(UINT32_RANGE / span) * span;
-  let value;
-  do { value = randomUint32(); } while (value >= limit);
-  return min + (value % span);
-}
-
-export function randomChoice(items) {
-  if (!Array.isArray(items) || items.length === 0) {
-    throw new RangeError("খালি তালিকা থেকে র‍্যান্ডম বাছাই করা যাবে না।");
+  const pick = () => {
+    const r = Math.random() * totalW;
+    for (let i = 0; i < cum.length; i++) if (r < cum[i].cum) return cum[i].mult;
+    return 0;
+  };
+  let ret = 0;
+  for (let i = 0; i < N; i++) {
+    const m1 = pick(), m2 = pick(), m3 = pick();
+    if (m1 > 0 && m1 === m2 && m2 === m3) ret += m1;
   }
-  return items[randomInt(0, items.length - 1)];
-}
-
-export function secureShuffle(items) {
-  if (!Array.isArray(items)) throw new TypeError("Shuffle-এর জন্য array লাগবে।");
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = randomInt(0, i);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
+  return ((ret / N) * 100).toFixed(2);
 }

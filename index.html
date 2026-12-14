@@ -3,85 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#120a2a" />
-  <meta name="description" content="ডেমো আর্কেড — ফ্রি আর্কেড গেম। সব গেম সম্পূর্ণ ফ্রি স্কিল-ভিত্তিক।" />
-  <title>ডেমো আর্কেড — ফ্রি আর্কেড গেম</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/src/styles.css" />
+  <title>ডেমো আর্কেড • GAMEVERSE</title>
+  <link rel="stylesheet" href="./src/styles.css" />
 </head>
 <body>
-  <canvas id="bg-particles" aria-hidden="true"></canvas>
-  <div id="app-shell">
-    <header class="top-header">
-      <button class="brand" id="btn-brand-home" type="button" aria-label="ডেমো আর্কেড হোম">
-        <span class="brand-emblem">★</span>
-        <span class="brand-copy">
-          <span class="brand-title">ডেমো আর্কেড</span>
-          <span class="brand-sub">ফ্রি পয়েন্ট সিমুলেশন</span>
-        </span>
-      </button>
-      <div class="header-right">
-        <div class="points-pill" title="ফ্রি ডেমো স্কোর">
-          <span class="coin-gem">◆</span><span id="header-points">১০,০০০</span>
-        </div>
-        <button id="btn-sound" class="icon-btn" type="button" aria-label="সাউন্ড">🔊</button>
-      </div>
-    </header>
-
-    <main id="main-view" class="main-view"></main>
-
-    <section id="game-view" class="game-view hidden" aria-live="polite">
-      <div class="game-topbar">
-        <button id="btn-back" class="top-pill-btn" type="button">← ফিরে যান</button>
-        <h2 id="game-title" class="game-title">গেম</h2>
-        <button id="btn-rules-modal" class="top-pill-btn" type="button">নিয়ম</button>
-      </div>
-      <div id="game-stage" class="game-stage"></div>
-      <div id="win-banner" class="win-banner">
-        <span>স্কোর:</span><strong id="win-amount">০</strong><span id="game-live-status" class="game-live-status">চ্যালেঞ্জ প্রস্তুত</span>
-      </div>
-      <div id="game-controls" class="game-controls">
-        <div class="bet-box">
-          <span class="bet-lbl">স্কোর লক্ষ্য</span>
-          <div class="bet-row">
-            <button id="btn-bet-dec" class="step-btn" type="button" aria-label="লক্ষ্য কমান">−</button>
-            <span id="bet-display" class="bet-num">২০</span>
-            <button id="btn-bet-inc" class="step-btn" type="button" aria-label="লক্ষ্য বাড়ান">+</button>
-          </div>
-        </div>
-        <button id="btn-start" class="start-circle-btn" type="button" aria-label="শুরু">
-          <span class="tri">▶</span><span class="txt">শুরু</span>
-        </button>
-        <div id="side-toggles" class="side-toggles">
-          <button id="btn-turbo" class="chip-btn" type="button">⚡ দ্রুত</button>
-          <button id="btn-auto" class="chip-btn" type="button">↻ রিসেট</button>
-        </div>
-      </div>
-      <footer class="legal-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
-    </section>
-
-    <nav id="bottom-nav" class="bottom-nav" aria-label="নিচের মেনু">
-      <button class="nav-btn active" data-tab="home" type="button"><span class="ico">🏠</span><span class="lbl">হোম</span></button>
-      <button class="nav-btn" data-tab="favorites" type="button"><span class="ico">⭐</span><span class="lbl">প্রিয়</span></button>
-      <button class="nav-btn" data-tab="highscores" type="button"><span class="ico">🏆</span><span class="lbl">সেরা স্কোর</span></button>
-      <button class="nav-btn" data-tab="rules" type="button"><span class="ico">📖</span><span class="lbl">নিয়ম</span></button>
-      <button class="nav-btn" data-tab="settings" type="button"><span class="ico">⚙️</span><span class="lbl">সেটিংস</span></button>
-    </nav>
-  </div>
-
-  <div id="modal-backdrop" class="modal-backdrop hidden" role="presentation">
-    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <header class="modal-head">
-        <h3 id="modal-title">তথ্য</h3>
-        <button id="modal-close" class="modal-x" type="button" aria-label="বন্ধ করুন">✕</button>
-      </header>
-      <div id="modal-content"></div>
-    </section>
-  </div>
-  <canvas id="fx-overlay" aria-hidden="true"></canvas>
-  <script type="module" src="/src/main.js"></script>
+  <canvas id="fx-canvas"></canvas>
+  <div id="app"></div>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

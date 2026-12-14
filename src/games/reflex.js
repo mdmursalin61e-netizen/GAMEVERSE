@@ -1,102 +1,105 @@
-import { randomFloat } from "./random.js";
-import { background, rounded, text, drawWood, randInt, clamp } from "./draw.js";
+import { pickWeighted, bnNum } from './random.js';
+import { createHiDPICanvas, draw3DPlate } from './draw.js';
 
-export function createGame() {
-  let elapsed = 0, score = 0, active = randInt(0, 5), switchAt = 1.12, windowTime = 1.12;
-  let hits = 0, miss = 0, streak = 0, bestStreak = 0, flash = 0, hitPulse = 0;
-  const padCenters = Array.from({ length: 6 }, (_, i) => ({ x: 300 + (i % 3) * 180, y: 245 + Math.floor(i / 3) * 110 }));
+const SYMS = [
+  { id: 'BOXER', label: '🥊', sub: 'যোদ্ধা', weight: 2, pay: [2, 6, 20] },
+  { id: 'BELT', label: '🏆', sub: 'বেল্ট', weight: 3, pay: [1.5, 4, 12] },
+  { id: 'BELL', label: '🔔', sub: 'ঘণ্টা', weight: 2, pay: [0, 0, 0] },
+  { id: 'BOOTS', label: '👟', sub: 'জুতা', weight: 4, pay: [1, 2.5, 7] },
+  { id: 'TOWEL', label: '🧣', sub: 'তোয়ালে', weight: 5, pay: [0.5, 1.5, 4] },
+  { id: 'BOTTLE', label: '🧴', sub: 'বোতল', weight: 5, pay: [0.5, 1.5, 4] },
+  { id: 'GLOVE', label: '🧤', sub: 'ওয়াইল্ড', weight: 1, pay: [3, 10, 30] }
+];
 
-  function nextTarget() {
-    active = randInt(0, 5);
-    windowTime = Math.max(.40, 1.12 - hits * .009) + randomFloat() * .18;
-    switchAt = windowTime;
-  }
-  function tapPad(index) {
-    if (elapsed >= 30 || index < 0 || index >= 6) return;
-    if (index !== active) {
-      miss += 1; streak = 0; flash = .24; return;
+export function mountGame(stage, ctxApi) {
+  let alive = true, timer = null, freeSpins = 0;
+  stage.style.background = 'radial-gradient(circle at 50% 15%, #312E81, #090D16 80%)';
+
+  const status = document.createElement('div');
+  status.style.cssText = 'font-size:12px;font-weight:800;color:#FCA5A5;padding:6px;text-align:center;';
+  status.textContent = '৫×৩ রিং • ১০ লাইন • ৩ ঘণ্টায় ৮ ফ্রি স্পিন (×২ জয়)';
+  stage.appendChild(status);
+
+  const canvas = createHiDPICanvas(374, 345);
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let grid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickWeighted(SYMS)));
+
+  function render(shake = 0) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, 374, 345);
+    const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+    const sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 3; ctx.strokeRect(10, 14, 354, 276);
+    ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 2; ctx.strokeRect(14, 18, 346, 268);
+
+    const cw = 64, ch = 78, gap = 5, ox = 19, oy = 28;
+    for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) {
+      const s = grid[c][r];
+      draw3DPlate(ctx, ox + c * (cw + gap), oy + r * (ch + gap), cw, ch, 10, ['#312E81', '#1E1B4B', '#0F172A'], true);
+      ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(s.label, ox + c * (cw + gap) + cw / 2, oy + r * (ch + gap) + 42);
+      ctx.fillStyle = '#E2E8F0'; ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.fillText(s.sub, ox + c * (cw + gap) + cw / 2, oy + r * (ch + gap) + 64);
     }
-    const speedBonus = Math.round(28 * clamp(switchAt / Math.max(.01, windowTime), 0, 1));
-    const comboBonus = Math.min(48, streak * 6);
-    score += 45 + speedBonus + comboBonus;
-    hits += 1; streak += 1; bestStreak = Math.max(bestStreak, streak); hitPulse = .24;
-    nextTarget();
+    ctx.restore();
   }
+
+  render();
 
   return {
-    update(dt) {
-      elapsed += dt; switchAt -= dt;
-      flash = Math.max(0, flash - dt); hitPulse = Math.max(0, hitPulse - dt);
-      if (switchAt <= 0) { nextTarget(); streak = 0; }
+    startRound() {
+      if (!alive || ctxApi.isBusy()) return;
+      const bet = ctxApi.getBet();
+      if (freeSpins > 0) freeSpins -= 1;
+      else if (!ctxApi.trySpendBet()) return;
+
+      ctxApi.setBusy(true);
+      const scale = ctxApi.isTurbo() ? 0.5 : 1;
+      const stops = [800, 1000, 1200, 1400, 1600].map(t => t * scale);
+      const target = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickWeighted(SYMS)));
+      const t0 = performance.now();
+
+      const spin = (now) => {
+        if (!alive) return;
+        const el = now - t0;
+        for (let c = 0; c < 5; c++) {
+          if (el < stops[c]) for (let r = 0; r < 3; r++) grid[c][r] = pickWeighted(SYMS);
+          else for (let r = 0; r < 3; r++) grid[c][r] = target[c][r];
+        }
+        render();
+        if (el < stops[4]) requestAnimationFrame(spin);
+        else {
+          grid = target;
+          let bells = 0;
+          for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (grid[c][r].id === 'BELL') bells++;
+          if (bells >= 3) freeSpins += 8;
+
+          const fsMult = freeSpins > 0 ? 2 : 1;
+          let mult = 0;
+          for (let r = 0; r < 3; r++) {
+            const first = grid[0][r];
+            if (first.id === 'BELL') continue;
+            let streak = 1;
+            for (let c = 1; c < 5; c++) {
+              const cur = grid[c][r];
+              if (cur.id === first.id || cur.id === 'GLOVE' || first.id === 'GLOVE') streak++;
+              else break;
+            }
+            if (streak >= 3 && first.pay[streak - 3] > 0) mult += first.pay[streak - 3];
+          }
+          const win = Math.round(bet * mult * fsMult);
+          status.textContent = freeSpins > 0 ? `ফ্রি স্পিন বাকি: ${bnNum(freeSpins)} (২× জয়)` : '৫×৩ রিং • ১০ লাইন • ৩ ঘণ্টায় ৮ ফ্রি স্পিন';
+          render(win >= bet * 10 ? 10 : 0);
+          ctxApi.awardWin(win, mult * fsMult);
+          timer = setTimeout(() => alive && ctxApi.onRoundComplete(), 180 * scale);
+        }
+      };
+      requestAnimationFrame(spin);
     },
-    pointer(x, y) {
-      const pad = padCenters.findIndex((p) => Math.hypot(p.x - x, p.y - y) < 53);
-      if (pad >= 0) tapPad(pad);
-    },
-    action() {},
-    key(key) {
-      const idx = Number(key) - 1;
-      if (Number.isInteger(idx) && idx >= 0 && idx < 6) tapPad(idx);
-    },
-    draw(ctx) {
-      background(ctx, "রিং যোদ্ধা", "রিফ্লেক্স ট্রেনিং · আলো জ্বলা প্যাডে দ্রুত ট্যাপ করো", "#d6b78b");
-      const floor = ctx.createLinearGradient(0, 100, 0, 540);
-      floor.addColorStop(0, "#363b40"); floor.addColorStop(.5, "#252b31"); floor.addColorStop(1, "#111820");
-      ctx.fillStyle = floor; ctx.fillRect(0, 96, 960, 444);
-      drawWood(ctx, 70, 104, 820, 24);
-      ctx.strokeStyle = "#b9b7ac"; ctx.lineWidth = 7;
-      [140, 175, 210].forEach((y) => {
-        ctx.globalAlpha = .72; ctx.beginPath(); ctx.moveTo(95, y); ctx.lineTo(865, y); ctx.stroke();
-      });
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#202d36"; ctx.beginPath(); ctx.moveTo(205, 210); ctx.lineTo(755, 210);
-      ctx.lineTo(865, 520); ctx.lineTo(95, 520); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#d6c6a7"; ctx.lineWidth = 4; ctx.strokeRect(170, 215, 620, 292);
-      ctx.strokeStyle = "rgba(210,196,158,.7)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(480, 215); ctx.lineTo(480, 507); ctx.stroke();
-      rounded(ctx, 230, 190, 500, 290, 16, "#151a20", "#88939b", 3);
-      const metal = ctx.createLinearGradient(230, 190, 730, 480);
-      metal.addColorStop(0, "#5a6870"); metal.addColorStop(.2, "#202e37");
-      metal.addColorStop(.55, "#111d27"); metal.addColorStop(1, "#64747a");
-      rounded(ctx, 244, 202, 472, 264, 12, metal, "rgba(220,229,226,.4)", 2);
-      padCenters.forEach((p, i) => {
-        const on = i === active;
-        const glow = ctx.createRadialGradient(p.x, p.y, 6, p.x, p.y, 52);
-        glow.addColorStop(0, on ? "rgba(255,224,145,.75)" : "rgba(135,154,164,.08)");
-        glow.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(p.x, p.y, 54, 0, Math.PI * 2); ctx.fill();
-        const g = ctx.createRadialGradient(p.x - 10, p.y - 12, 2, p.x, p.y, 42);
-        g.addColorStop(0, on ? "#fff1cf" : "#8d999d"); g.addColorStop(.35, on ? "#d49d48" : "#53616a"); g.addColorStop(1, "#111820");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 37, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = on ? "#ffe0a0" : "#71838a"; ctx.lineWidth = on ? 5 : 3; ctx.stroke();
-        ctx.strokeStyle = "rgba(245,247,239,.46)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 25, -2.3, -.7); ctx.stroke();
-        if (on) { ctx.fillStyle = "#fff0c2"; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); }
-      });
-      rounded(ctx, 25, 25, 178, 40, 10, "rgba(6,13,20,.75)", "rgba(220,221,209,.25)", 1);
-      text(ctx, "স্কোর " + score, 42, 45, 15, "#f4d8a5");
-      text(ctx, "সময় " + Math.max(0, Math.ceil(30 - elapsed)) + "s", 915, 45, 15, "#f4d8a5", "right");
-      rounded(ctx, 352, 28, 256, 36, 10, "rgba(6,13,20,.72)", "rgba(220,221,209,.24)", 1);
-      text(ctx, "কম্বো ×" + streak + "  ·  সেরা ×" + bestStreak, 480, 46, 13, "#ffe4a8", "center", 700);
-      const timeRatio = clamp(switchAt / Math.max(.01, windowTime), 0, 1);
-      rounded(ctx, 340, 474, 280, 12, 6, "rgba(6,13,20,.8)", "rgba(255,255,255,.18)", 1);
-      rounded(ctx, 342, 476, 276 * timeRatio, 8, 4, hitPulse > 0 ? "#4ade80" : "#fbbf24", null);
-      text(ctx, "সঠিক " + hits + "   ভুল " + miss, 480, 515, 13, "#d1d8d8", "center", 600);
-      if (flash > 0) {
-        ctx.fillStyle = "rgba(239,68,68," + (flash * .18) + ")";
-        ctx.fillRect(230, 190, 500, 290);
-      }
-    },
-    get score() { return score; },
-    get complete() { return elapsed >= 30; },
-    get status() { return "সঠিক " + hits + " · ভুল " + miss + " · কম্বো ×" + streak; },
-    get summary() {
-      const total = hits + miss;
-      const accuracy = total ? Math.round((hits / total) * 100) : 0;
-      return "৩০ সেকেন্ডে " + hits + "টি সঠিক ও " + miss + "টি ভুল ট্যাপ; নির্ভুলতা " + accuracy + "% এবং সেরা কম্বো ×" + bestStreak + "।";
-    },
-    get bestStreak() { return bestStreak; },
-    get activePad() { return active; },
-    get padPositions() { return padCenters.map((pad) => ({ ...pad })); },
+    onExit() { alive = false; clearTimeout(timer); }
   };
 }

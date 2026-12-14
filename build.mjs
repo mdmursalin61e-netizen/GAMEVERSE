@@ -1,13 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
-const output = path.join(root, 'dist');
+const root = process.cwd();
+const dist = path.join(root, 'dist');
+fs.mkdirSync(dist, { recursive: true });
 
-fs.rmSync(output, { recursive: true, force: true });
-fs.mkdirSync(output, { recursive: true });
-for (const item of ['index.html', 'src', 'public']) {
-  fs.cpSync(path.join(root, item), path.join(output, item), { recursive: true });
+function copyDir(src, dest) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+
+copyDir(path.join(root, 'src'), path.join(dist, 'src'));
+copyDir(path.join(root, 'public'), path.join(dist, 'public'));
+if (fs.existsSync(path.join(root, 'index.html'))) {
+  fs.copyFileSync(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 }
 console.log('GAMEVERSE production files created in ./dist');

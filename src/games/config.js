@@ -1,76 +1,102 @@
-export const GAME_CONFIG = Object.freeze([
-  { id: "cards", title: "তাসের ঝড়", category: "Table", icon: "♠", art: "/games/cards.svg", tone: "green", description: "গাঢ় লাল মখমলের টেবিলে ৫×৪ কার্ড বোর্ড থেকে A, K, Q, J ও suit-এর ১০টি জোড়া মিলাও।", duration: "৫×৪ · ২০ কার্ড", difficulty: "Medium", featured: true },
-  { id: "flight", title: "আকাশ যাত্রা", category: "Simulation", icon: "✈", art: "/games/flight.svg", tone: "blue", description: "রাতের আকাশে রুপালি জেট চালাও; তিন স্তরের মেঘ পেরিয়ে ওয়েপয়েন্ট ও তারকা সংগ্রহ করো।", duration: "৪৫ সেকেন্ড · ৩ শিল্ড", difficulty: "Medium", featured: true },
-  { id: "gems", title: "রত্ন ভাণ্ডার", category: "Puzzle", icon: "◆", art: "/games/gems.svg", tone: "violet", description: "৩×৩ পাথরের বোর্ডে পাশাপাশি রত্ন বদলে তিনটি বা বেশি মিলাও।", duration: "৩×৩ বোর্ড", difficulty: "Medium", featured: true },
-  { id: "symbols", title: "ভাগ্য সাত", category: "Arcade", icon: "7", art: "/games/symbols.svg", tone: "orange", description: "তিনটি রেট্রো রিলের লক্ষ্য চিহ্ন সঠিক সময়ে থামাও।", duration: "৩ রিল", difficulty: "Easy", featured: true },
-  { id: "reflex", title: "রিং যোদ্ধা", category: "Sports", icon: "◉", art: "/games/reflex.svg", tone: "red", description: "অন্ধকার স্টেডিয়ামের প্রশিক্ষণ রিংয়ে আলো জ্বলা প্যাডে দ্রুত ট্যাপ করো।", duration: "৩০ সেকেন্ড", difficulty: "Medium", featured: true },
-  { id: "cards-pro", title: "তাসের ঝড় প্লাস", category: "Table", icon: "♣", art: "/games/cards-pro.svg", tone: "green", description: "পান্না-সবুজ টেবিলে উন্নত কার্ড প্যাটার্ন ও ক্রমের চ্যালেঞ্জ নাও।", duration: "৫×৪ কার্ড", difficulty: "Hard", featured: true },
-  { id: "maze", title: "খনি অনুসন্ধান", category: "Adventure", icon: "⌖", art: "/games/maze.svg", tone: "cyan", description: "৫×৫ গুহার পাথরের বাধা পেরিয়ে নীল স্ফটিকের গন্তব্যে পৌঁছাও।", duration: "৫×৫ গ্রিড", difficulty: "Hard", featured: true },
-  { id: "ball", title: "বল ঝরনা", category: "Arcade", icon: "●", art: "/games/ball.svg", tone: "blue", description: "ধাতব পিনবোর্ডে পাঁচটি বলের বাউন্স ও পদার্থবিদ্যার গতিপথ দেখো।", duration: "৮ সারি পিন", difficulty: "Medium", featured: true },
-  { id: "wheel", title: "ভাগ্য চাকা", category: "Arcade", icon: "◉", art: "/games/wheel.svg", tone: "violet", description: "সার্কাস-থিমের লক্ষ্য রঙে চাকাকে নির্ভুল সময়ে থামাও।", duration: "২০ খণ্ড", difficulty: "Medium", featured: true },
-  { id: "fishing", title: "মাছ শিকার", category: "Adventure", icon: "≈", art: "/games/fishing.svg", tone: "cyan", description: "গভীর সমুদ্রে মাছের গতিপথ বুঝে সময়মতো কাস্ট করে লক্ষ্যভেদ করো।", duration: "৫ কাস্ট", difficulty: "Medium", featured: true },
-]);
+export const START_POINTS = 10000;
+export const BET_VALUES = [10, 20, 50, 100];
+export const MAX_AUTO_ROUNDS = 20;
 
-export const ARCADE_CONFIG = Object.freeze({
-  canvas: Object.freeze({ width: 960, height: 540, maxDevicePixelRatio: 3, targetAspectRatio: 16 / 9 }),
-  session: Object.freeze({ scoreLimit: 999999, maxXpPerRound: 45, minXpPerCompletedRound: 4, xpPerHundredScore: 1 }),
-  freePlay: Object.freeze({ entryCost: 0, pointsCanBeLost: false, monetaryValue: false, transferable: false }),
-  palette: Object.freeze({
-    backgroundStart: "#120A2A",
-    backgroundEnd: "#1F1147",
-    goldLight: "#FFF3B0",
-    gold: "#FFC940",
-    goldDeep: "#B7791F",
-    green: "#22C55E",
-    red: "#EF4444",
-    blue: "#38BDF8",
-    white: "#FFFFFF",
-  }),
-  categories: Object.freeze(["All", "Table", "Simulation", "Puzzle", "Arcade", "Sports", "Adventure"]),
-});
+export const CATEGORIES = [
+  { id: 'hot', label: 'সেরা', icon: '🔥' },
+  { id: 'slot', label: 'স্লট', icon: '🎰' },
+  { id: 'mini', label: 'মিনি গেমস', icon: '💠' },
+  { id: 'card', label: 'তাস', icon: '🃏' },
+  { id: 'fish', label: 'মাছ ধরা', icon: '🦈' }
+];
 
-export const GAME_IDS = Object.freeze(GAME_CONFIG.map((game) => game.id));
+export const GAME_LIST = [
+  {
+    id: 'cards', title: 'তাসের ঝড়', cat: 'card', theme: '#0B6B3A', accent: '#FACC15',
+    desc: '৫×৪ গ্রিডে তাসের ভাঙন ও গুণক (×১, ×২, ×৩, ×৫; ৩ তারায় ১০ ফ্রি স্পিন ×২, ×৪, ×৬, ×১০)।',
+    rules: [
+      '৫×৪ গ্রিডে বাম থেকে পরপর ৩, ৪ বা ৫ রিলে একই সিম্বল এলে জয়। পথ = রিলে সিম্বলের সংখ্যার গুণফল।',
+      'প্রতি পথের গুণ (৩/৪/৫ রিল): A (.2/.5/1), K (.15/.4/.8), Q (.1/.3/.6), J (.1/.25/.5), ৪ চিহ্ন (.05/.15/.3)।',
+      'ভাঙন গুণক: ×১, ×২, ×৩, ×৫। ৩ তারায় ১০ ফ্রি স্পিন (×২, ×৪, ×৬, ×১০)।'
+    ]
+  },
+  {
+    id: 'flight', title: 'আকাশ যাত্রা', cat: 'mini', theme: '#064E3B', accent: '#38BDF8',
+    desc: 'রুপালি জেট উড়ে যাওয়ার সাথে গুণক e^(0.12×সেকেন্ড) বাড়ে; ক্র্যাশের আগে তুলে নিন।',
+    rules: [
+      '৫ সেকেন্ড অপেক্ষার পর উড্ডয়ন শুরু হয়। ক্র্যাশ বিন্দু max(1, 0.95/(1-r))।',
+      '১.০০× অবস্থায় তোলা যাবে না। অটো তোলার ঘর ও উপরে শেষ ১০ ফলাফল দেখানো হয়।'
+    ]
+  },
+  {
+    id: 'gems', title: 'রত্ন ভাণ্ডার', cat: 'slot', theme: '#065F46', accent: '#34D399',
+    desc: 'মন্দিরের ৩×৩ গ্রিড ও ডানে ৭০px গুণক রিল। ৫ পে-লাইন ও মূল্যবান রত্ন।',
+    rules: [
+      '৩টি মিললে গুণ: লাল চুনি ২×, নীল নীলা ৩×, সবুজ পান্না ৫×, সাদা হীরা ১০×, সোনার মুখোশ (ওয়াইল্ড) ২৫×।',
+      'ডান গুণক রিলে ×১, ×২, ×৩, ×৫, ×১০ আসে।'
+    ]
+  },
+  {
+    id: 'symbols', title: 'ভাগ্য সাত', cat: 'slot', theme: '#14532D', accent: '#FBBF24',
+    desc: 'লাল-ক্রোম পুরোনো মেশিন, জ্বলা-নেভা বাল্ব, লিভার ও ৩ রিলে মাঝের ১ লাইন।',
+    rules: [
+      'প্রতি রিলে ২০ ঘরের ওজন: ৭=২, BAR=৩, ঘণ্টা=৪, চেরি=৫, লেবু=৬।',
+      'তিনটি মিললে গুণ: ৭ (১৫০×), BAR (৬০×), ঘণ্টা (৩০×), চেরি (১৪×), লেবু (৫×)।'
+    ]
+  },
+  {
+    id: 'reflex', title: 'রিং যোদ্ধা', cat: 'hot', theme: '#064425', accent: '#F43F5E',
+    desc: 'অন্ধকার স্টেডিয়াম, স্পটলাইট ও লাল-নীল দড়িতে ৫×৩ গ্রিড ও ১০ পে-লাইন।',
+    rules: [
+      'সিম্বল: নতুন যোদ্ধা, সোনার বেল্ট, ঘণ্টা, জুতা, তোয়ালে, পানির বোতল, লাল গ্লাভস (ওয়াইল্ড)।',
+      '৩ ঘণ্টায় ৮ ফ্রি স্পিন, জয় ×২। বড় জয়ে ঘুষি, ঝলকানি ও পর্দা কাঁপা।'
+    ]
+  },
+  {
+    id: 'cards-pro', title: 'তাসের ঝড় প্লাস', cat: 'card', theme: '#047857', accent: '#FEF08A',
+    desc: 'পান্না-সবুজ থিম ও প্লাটিনাম ফ্রেম; রিল ২-৪-এ ১২% তাস সোনালি হয়ে মুকুট ওয়াইল্ড হয়।',
+    rules: [
+      'তাসের ঝড়ের সব নিয়ম প্রযোজ্য।',
+      'রিল ২–৪-এ ১২% তাস সোনালি; জয়ে অংশ নিলে না ভেঙে মুকুট ওয়াইল্ড হয়ে পরের জয়ে ভাঙবে।'
+    ]
+  },
+  {
+    id: 'maze', title: 'খনি অনুসন্ধান', cat: 'mini', theme: '#0F172A', accent: '#38BDF8',
+    desc: '৫×৫ পাথরের টাইল (৬৪px) ও নীল স্ফটিক; ৩, ৫ বা ১০ বোমা বেছে নিয়ে ঝুঁকি ও জয় সামলান।',
+    rules: [
+      'গুণ = 0.95 × ∏(25-i)/(25-বোমা-i)। যেকোনো সময় "তুলে নিন" চেপে জয় নিশ্চিত করুন।',
+      'বোমায় আগুন ও কাঁপুনি হবে এবং সব ঘর খুলে দেখাবে।'
+    ]
+  },
+  {
+    id: 'ball', title: 'বল ঝরনা', cat: 'mini', theme: '#065F46', accent: '#F472B6',
+    desc: 'নিয়ন গোলাপি-বেগুনি বোর্ডে ৮ সারি পিন ও ৯ ঘর (১০, ৩, ১.৩, ০.৭, ০.৩৫, ০.৭, ১.৩, ৩, ১০)।',
+    rules: [
+      'প্রতি পিনে ৫০:৫০ সম্ভাবনা নিয়ে বল বামে বা ডানে যায়।',
+      'কিনারা লাল এবং মাঝের দিকে হলুদ/নিয়ন ঘর।'
+    ]
+  },
+  {
+    id: 'wheel', title: 'ভাগ্য চাকা', cat: 'hot', theme: '#14532D', accent: '#FACC15',
+    desc: 'সার্কাস মঞ্চে ৩২০px চাকা ও সোনার রিম; ২০ ভাগে ৪ সেকেন্ড ঘুরে টিক শব্দে থামবে।',
+    rules: [
+      '২০ ভাগ: ০× (৯টি ধূসর), ০.৫× (৪টি নীল), ১× (২টি সবুজ), ২× (৩টি বেগুনি), ৩× (১টি কমলা), ৬× (১টি সোনালি)।'
+    ]
+  },
+  {
+    id: 'fishing', title: 'মাছ শিকার', cat: 'fish', theme: '#022B3A', accent: '#22D3EE',
+    desc: 'গভীর সমুদ্রে সোনার কামান; কমলা ২×, নীল ৫×, কচ্ছপ ১০×, সোনালি হাঙর ৩০×।',
+    rules: [
+      'আঙুল বা মাউসের দিকে কামান ঘুরবে; প্রতি গোলায় ১ বাজি-পয়েন্ট কাটবে।',
+      'ধরার সম্ভাবনা 0.95/গুণ; প্রথম মাছে লেগেই হিট চেক ও জাল/কয়েন অ্যানিমেশন।'
+    ]
+  }
+];
 
-export const OPTIONAL_PNG_ASSETS = Object.freeze([
-  "cards-table.png",
-  "card-back.png",
-  "card-ace-spades.png",
-  "card-king-hearts.png",
-  "card-queen-diamonds.png",
-  "card-jack-clubs.png",
-  "jet-silver.png",
-  "jet-flame.png",
-  "cloud-layer-back.png",
-  "cloud-layer-mid.png",
-  "cloud-layer-front.png",
-  "ruby.png",
-  "sapphire.png",
-  "emerald.png",
-  "diamond.png",
-  "gold-mask.png",
-  "slot-seven.png",
-  "slot-bar.png",
-  "slot-bell.png",
-  "slot-cherry.png",
-  "slot-lemon.png",
-  "fighter.png",
-  "championship-belt.png",
-  "boxing-bell.png",
-  "boxing-shoes.png",
-  "towel.png",
-  "water-bottle.png",
-  "red-glove.png",
-  "cave-wall.png",
-  "blue-crystal.png",
-  "wooden-beam.png",
-  "metal-ball.png",
-  "plinko-peg.png",
-  "wheel-rim.png",
-  "wheel-pointer.png",
-  "underwater-fish-orange.png",
-  "underwater-fish-blue.png",
-  "turtle.png",
-  "coral.png",
-  "bubble.png",
-  "golden-net.png",
-]);
+export const LUCKY7_WEIGHTS = [
+  { id: '7', label: '৭', weight: 2, mult: 150, color: '#EF4444' },
+  { id: 'BAR', label: 'BAR', weight: 3, mult: 60, color: '#F59E0B' },
+  { id: 'BELL', label: '🔔', weight: 4, mult: 30, color: '#FACC15' },
+  { id: 'CHERRY', label: '🍒', weight: 5, mult: 14, color: '#EC4899' },
+  { id: 'LEMON', label: '🍋', weight: 6, mult: 5, color: '#84CC16' }
+];

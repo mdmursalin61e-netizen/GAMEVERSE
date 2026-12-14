@@ -1,174 +1,111 @@
-import { ARCADE_CONFIG } from "./config.js";
+import { START_POINTS } from './config.js';
+import { CoinShower } from './draw.js';
 
+const KEY = 'GAMEVERSE_DEMO_STORE_V2';
+const shower = new CoinShower(document.getElementById('fx-canvas'));
 
-
-export function createCanvasRuntime(canvas, game, options = {}) {
-  if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("গেম ক্যানভাস পাওয়া যায়নি।");
-  if (!game || typeof game.draw !== "function" || typeof game.update !== "function") throw new TypeError("গেম মডিউলে draw ও update থাকা দরকার।");
-
-  const LOGICAL_WIDTH = Number(game.canvasSize?.width) || ARCADE_CONFIG.canvas.width;
-  const LOGICAL_HEIGHT = Number(game.canvasSize?.height) || ARCADE_CONFIG.canvas.height;
-  const maxDevicePixelRatio = ARCADE_CONFIG.canvas.maxDevicePixelRatio;
-  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
-  if (!ctx) throw new Error("এই ব্রাউজারে Canvas 2D চালু করা যায়নি।");
-
-  let active = true;
-  let paused = false;
-  let frameId = 0;
-  let previousTime = 0;
-  let elapsed = 0;
-  let pointerHeld = false;
-  let observer = null;
-  let width = 0;
-  let height = 0;
-
-  const listeners = [];
-  const listen = (target, event, handler, settings) => {
-    target.addEventListener(event, handler, settings);
-    listeners.push(() => target.removeEventListener(event, handler, settings));
-  };
-
-  function resize() {
-    if (!active) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(maxDevicePixelRatio, Math.max(1, Number(globalThis.devicePixelRatio) || 1));
-    width = Math.max(1, Math.round(rect.width * dpr));
-    height = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    ctx.setTransform(width / LOGICAL_WIDTH, 0, 0, height / LOGICAL_HEIGHT, 0, 0);
-    if (!paused) draw();
+class RuntimeStore {
+  constructor() {
+    this.state = this.load();
+    this.subs = new Set();
+    this.audioCtx = null;
   }
 
-  function pointFromEvent(event) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return { x: 0, y: 0 };
-    return {
-      x: Math.max(0, Math.min(LOGICAL_WIDTH, (event.clientX - rect.left) * LOGICAL_WIDTH / rect.width)),
-      y: Math.max(0, Math.min(LOGICAL_HEIGHT, (event.clientY - rect.top) * LOGICAL_HEIGHT / rect.height)),
-    };
-  }
-
-  function draw() {
-    if (!active || !width || !height) return;
-    try { game.draw(ctx); return true; }
-    catch (error) { options.onError?.(error); destroy(); return false; }
-  }
-
-  function frame(time) {
-    if (!active || paused) return;
-    const baseDt = previousTime ? Math.min(0.05, Math.max(0, (time - previousTime) / 1000)) : 1 / 60;
-    previousTime = time;
-    const requestedScale = Number(options.timeScale?.() ?? 1);
-    const dt = baseDt * Math.max(0.5, Math.min(2, Number.isFinite(requestedScale) ? requestedScale : 1));
-    elapsed += dt;
-
+  load() {
     try {
-      game.update(dt, elapsed);
-      if (!draw() || !active) return;
-      const snapshot = {
-        score: Math.max(0, Math.round(Number(game.score) || 0)),
-        elapsed,
-        status: String(game.status || ""),
-        complete: Boolean(game.complete),
-      };
-      options.onFrame?.(snapshot);
-
-      if (snapshot.complete) {
-        active = false;
-        options.onComplete?.({ ...snapshot, summary: String(game.summary || "রাউন্ড সম্পন্ন হয়েছে।") });
-        cleanup();
-        return;
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          points: typeof p.points === 'number' ? p.points : START_POINTS,
+          favorites: Array.isArray(p.favorites) ? p.favorites : ['cards', 'flight'],
+          best: p.best || {},
+          sound: p.sound !== false
+        };
       }
-    } catch (error) {
-      options.onError?.(error);
-      destroy();
-      return;
+    } catch (_) {}
+    return { points: START_POINTS, favorites: ['cards', 'flight'], best: {}, sound: true };
+  }
+
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (_) {}
+    this.subs.forEach(fn => fn(this.state));
+  }
+
+  onChange(fn) {
+    this.subs.add(fn);
+    return () => this.subs.delete(fn);
+  }
+
+  get points() { return this.state.points; }
+
+  spend(amt) {
+    if (amt <= 0) return true;
+    if (this.state.points < amt) return false;
+    this.state.points = Math.max(0, Math.round(this.state.points - amt));
+    this.save();
+    return true;
+  }
+
+  credit(amt, gameId = null, mult = 0) {
+    if (amt > 0) {
+      this.state.points = Math.round(this.state.points + amt);
+      if (gameId) {
+        this.state.best[gameId] = Math.max(this.state.best[gameId] || 0, Math.round(amt));
+      }
+      this.save();
     }
-    frameId = requestAnimationFrame(frame);
+    if (mult >= 50) {
+      this.beep(880, 0.22);
+      shower.launch(90, `মহাজয় ${Math.round(amt)} পয়েন্ট!`);
+    } else if (mult >= 10) {
+      this.beep(660, 0.16);
+      shower.launch(45);
+    } else if (amt > 0) {
+      this.beep(523, 0.09);
+    }
   }
 
-  function onPointerDown(event) {
-    if (!active || paused) return;
-    event.preventDefault();
-    pointerHeld = true;
-    try { canvas.setPointerCapture?.(event.pointerId); } catch {}
-    canvas.focus({ preventScroll: true });
-    const point = pointFromEvent(event);
-    game.pointer?.(point.x, point.y, event);
-    draw();
+  resetPoints() {
+    this.state.points = START_POINTS;
+    this.save();
   }
 
-  function onPointerMove(event) {
-    if (!active || paused || (!pointerHeld && event.pointerType !== "mouse")) return;
-    const point = pointFromEvent(event);
-    game.move?.(point.x, point.y, event);
+  toggleFav(id) {
+    const i = this.state.favorites.indexOf(id);
+    if (i >= 0) this.state.favorites.splice(i, 1);
+    else this.state.favorites.push(id);
+    this.save();
   }
 
-  function onPointerUp() { pointerHeld = false; }
+  isFav(id) { return this.state.favorites.includes(id); }
 
-  function onKeyDown(event) {
-    if (!active || paused) return;
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-    game.key?.(event.key, event);
+  toggleSound() {
+    this.state.sound = !this.state.sound;
+    this.save();
+    return this.state.sound;
   }
 
-  function cleanup() {
-    if (frameId) cancelAnimationFrame(frameId);
-    frameId = 0;
-    observer?.disconnect();
-    observer = null;
-    while (listeners.length) listeners.pop()();
-    pointerHeld = false;
+  beep(freq = 600, dur = 0.06, type = 'triangle') {
+    if (!this.state.sound) return;
+    try {
+      if (!this.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.audioCtx = new AC();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      if (!this.audioCtx) return;
+      const now = this.audioCtx.currentTime;
+      const o = this.audioCtx.createOscillator();
+      const g = this.audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(this.audioCtx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (_) {}
   }
-
-  function destroy() {
-    if (!active && !observer && listeners.length === 0) return;
-    active = false;
-    cleanup();
-  }
-
-  function pause() {
-    if (!active || paused) return;
-    paused = true;
-    if (frameId) cancelAnimationFrame(frameId);
-    frameId = 0;
-    previousTime = 0;
-    options.onPause?.(true);
-  }
-
-  function resume() {
-    if (!active || !paused) return;
-    paused = false;
-    previousTime = 0;
-    options.onPause?.(false);
-    frameId = requestAnimationFrame(frame);
-  }
-
-  listen(canvas, "pointerdown", onPointerDown);
-  listen(canvas, "pointermove", onPointerMove);
-  listen(canvas, "pointerup", onPointerUp);
-  listen(canvas, "pointercancel", onPointerUp);
-  listen(canvas, "keydown", onKeyDown);
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-  } else {
-    listen(globalThis, "resize", resize, { passive: true });
-  }
-
-  resize();
-  frameId = requestAnimationFrame(frame);
-
-  return {
-    pause,
-    resume,
-    destroy,
-    get isActive() { return active; },
-    get isPaused() { return paused; },
-    get elapsed() { return elapsed; },
-  };
 }
+
+export const runtime = new RuntimeStore();

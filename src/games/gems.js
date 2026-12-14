@@ -1,136 +1,90 @@
-import { background, panel, text, rounded, drawGem, randInt } from "./draw.js";
+import { pickWeighted, bnNum } from './random.js';
+import { createHiDPICanvas, draw3DPlate } from './draw.js';
 
-const COLORS = ["#EF476F", "#06D6A0", "#38BDF8", "#FFC940", "#A78BFA"];
-const LABELS = ["চুনি", "পান্না", "নীলা", "সোনা", "অ্যামেথিস্ট"];
-const SIZE = 3;
-const MAX_MOVES = 12;
+const SYMS = [
+  { id: 'RUBY', label: 'চুনি', mult: 2, weight: 8, c1: '#FCA5A5', c2: '#EF4444', c3: '#7F1D1D' },
+  { id: 'SAPPHIRE', label: 'নীলা', mult: 3, weight: 6, c1: '#93C5FD', c2: '#3B82F6', c3: '#1E3A8A' },
+  { id: 'EMERALD', label: 'পান্না', mult: 5, weight: 4, c1: '#6EE7B7', c2: '#10B981', c3: '#064E3B' },
+  { id: 'DIAMOND', label: 'হীরা', mult: 10, weight: 2, c1: '#FFFFFF', c2: '#E2E8F0', c3: '#64748B' },
+  { id: 'WILD', label: 'মুখোশ', mult: 25, weight: 1, c1: '#FFF3B0', c2: '#FFC940', c3: '#B7791F' }
+];
+const RIGHT_MULTS = [1, 1, 2, 2, 3, 5, 10];
+const LINES = [
+  [[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]],
+  [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]
+];
 
-export function createGame() {
-  let grid = Array.from({ length: SIZE * SIZE }, () => randInt(0, COLORS.length - 1));
-  let selected = -1, moves = 0, score = 0, elapsed = 0, matched = 0;
-  let feedback = "পাশাপাশি দুটি রত্ন বদলে তিনটি বা বেশি মিলাও।";
-  let done = false, pulse = 0, combo = 0, bestCombo = 0, lastMatches = [];
+export function mountGame(stage, ctxApi) {
+  let alive = true, timer = null;
+  stage.style.background = 'radial-gradient(circle at 50% 25%, #1E4633, #132A1E 80%)';
 
-  function findMatches() {
-    const found = new Set();
-    for (let row = 0; row < SIZE; row += 1) {
-      const a = row * SIZE;
-      if (grid[a] === grid[a + 1] && grid[a + 1] === grid[a + 2]) [a, a + 1, a + 2].forEach((index) => found.add(index));
-    }
-    for (let col = 0; col < SIZE; col += 1) {
-      if (grid[col] === grid[col + SIZE] && grid[col + SIZE] === grid[col + SIZE * 2]) [col, col + SIZE, col + SIZE * 2].forEach((index) => found.add(index));
-    }
-    if (grid[0] === grid[4] && grid[4] === grid[8]) [0, 4, 8].forEach((index) => found.add(index));
-    if (grid[2] === grid[4] && grid[4] === grid[6]) [2, 4, 6].forEach((index) => found.add(index));
-    return [...found];
+  const canvas = createHiDPICanvas(366, 360);
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  let board = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => pickWeighted(SYMS)));
+  let rMult = 1;
+
+  function drawGemSymbol(x, y, size, sym) {
+    draw3DPlate(ctx, x, y, size, size, 14, [sym.c1, sym.c2, sym.c3], true);
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(x + size / 2, y + 14); ctx.lineTo(x + size - 16, y + size / 2);
+    ctx.lineTo(x + size / 2, y + size - 14); ctx.lineTo(x + 16, y + size / 2);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = sym.id === 'DIAMOND' || sym.id === 'WILD' ? '#1E1000' : '#FFFFFF';
+    ctx.font = '900 16px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(sym.label, x + size / 2, y + size / 2 + 6);
   }
 
-  function resolveMatches() {
-    let chain = 0, totalMatched = 0, gained = 0;
-    let hits = findMatches();
-    lastMatches = [];
-    while (hits.length && chain < 4) {
-      chain += 1;
-      totalMatched += hits.length;
-      lastMatches = hits;
-      const base = hits.length * 55 + (hits.length >= 4 ? 70 : 0);
-      const bonus = base * chain;
-      gained += bonus;
-      score += bonus;
-      hits.forEach((index) => { grid[index] = randInt(0, COLORS.length - 1); });
-      hits = findMatches();
-    }
-    if (!totalMatched) { combo = 0; return false; }
-    matched += totalMatched;
-    combo = chain;
-    bestCombo = Math.max(bestCombo, chain);
-    feedback = chain > 1 ? "চেইন কম্বো ×" + chain + "! +" + gained + " স্কোর" : "দারুণ মিল! +" + gained + " স্কোর";
-    pulse = .55 + Math.min(.35, chain * .08);
-    return true;
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, 366, 360);
+
+    const cell = 86, gap = 6, gx = 10, gy = 48;
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) drawGemSymbol(gx + c * (cell + gap), gy + r * (cell + gap), cell, board[c][r]);
+
+    const rx = gx + 3 * (cell + gap) + 12;
+    draw3DPlate(ctx, rx, gy, 70, 3 * cell + 2 * gap, 14, ['#2A1661', '#180B3B', '#0D0624'], true);
+    ctx.fillStyle = '#FFF3B0'; ctx.font = '900 24px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`×${bnNum(rMult)}`, rx + 35, gy + (3 * cell + 2 * gap) / 2 + 8);
   }
 
-  function select(index) {
-    if (done || index < 0 || index >= 9) return;
-    if (selected < 0) { selected = index; return; }
-    const first = selected;
-    selected = -1;
-    if (first === index) return;
-    const rowA = Math.floor(first / SIZE), colA = first % SIZE;
-    const rowB = Math.floor(index / SIZE), colB = index % SIZE;
-    if (Math.abs(rowA - rowB) + Math.abs(colA - colB) !== 1) {
-      selected = index;
-      feedback = "পাশাপাশি থাকা রত্ন নির্বাচন করো.";
-      return;
-    }
-    [grid[first], grid[index]] = [grid[index], grid[first]];
-    moves += 1;
-    if (!resolveMatches()) {
-      [grid[first], grid[index]] = [grid[index], grid[first]];
-      feedback = "মিল হয়নি। অন্য রত্নের জোড়া চেষ্টা করো।";
-    }
-    if (moves >= MAX_MOVES) done = true;
-  }
+  render();
 
   return {
-    update(dt) { elapsed += dt; pulse = Math.max(0, pulse - dt); },
-    pointer(x, y) {
-      const col = Math.floor((x - 300) / 122), row = Math.floor((y - 145) / 112);
-      if (col < 0 || col >= 3 || row < 0 || row >= 3) return;
-      const localX = (x - 300) % 122, localY = (y - 145) % 112;
-      if (localX > 104 || localY > 96) return;
-      select(row * SIZE + col);
+    startRound() {
+      if (!alive || ctxApi.isBusy()) return;
+      if (!ctxApi.trySpendBet()) return;
+      ctxApi.setBusy(true);
+      const bet = ctxApi.getBet(), scale = ctxApi.isTurbo() ? 0.5 : 1;
+      const target = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => pickWeighted(SYMS)));
+      const targetMult = RIGHT_MULTS[Math.floor(Math.random() * RIGHT_MULTS.length)];
+      const t0 = performance.now(), dur = 950 * scale;
+
+      const spin = (now) => {
+        if (!alive) return;
+        const p = Math.min(1, (now - t0) / dur);
+        board = p < 1 ? Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => pickWeighted(SYMS))) : target;
+        rMult = p < 1 ? RIGHT_MULTS[Math.floor(Math.random() * RIGHT_MULTS.length)] : targetMult;
+        render();
+        if (p < 1) requestAnimationFrame(spin);
+        else {
+          let lineMultSum = 0;
+          for (const line of LINES) {
+            const syms = line.map(([c, r]) => board[c][r]);
+            const baseSym = syms.find(s => s.id !== 'WILD') || syms[0];
+            if (syms.every(s => s.id === baseSym.id || s.id === 'WILD')) lineMultSum += baseSym.mult;
+          }
+          const win = Math.round(bet * lineMultSum * rMult);
+          ctxApi.awardWin(win, lineMultSum * rMult);
+          timer = setTimeout(() => alive && ctxApi.onRoundComplete(), 180 * scale);
+        }
+      };
+      requestAnimationFrame(spin);
     },
-    action(command) { const index = Number(command); if (Number.isInteger(index)) select(index); },
-    key(key) { const index = Number(key) - 1; if (index >= 0 && index < 9) select(index); },
-    draw(ctx) {
-      background(ctx, "রত্ন ভাণ্ডার", "৩×৩ জেম পাজল · চেইন কম্বো তৈরি করে স্কোর বাড়াও", "#d8c7f5");
-      panel(ctx, 220, 102, 520, 400);
-      const temple = ctx.createLinearGradient(0, 110, 0, 490);
-      temple.addColorStop(0, "#294536"); temple.addColorStop(.55, "#132b22"); temple.addColorStop(1, "#081811");
-      rounded(ctx, 248, 126, 464, 346, 16, temple, "rgba(255,201,64,.5)", 3);
-      text(ctx, "স্কোর " + score, 270, 112, 15, "#d7ffe9");
-      text(ctx, "চাল " + moves + "/" + MAX_MOVES, 690, 112, 15, "#ffe1a0", "right");
-      text(ctx, "চেইন ×" + combo + " · সেরা ×" + bestCombo, 480, 145, 12, "#fff3b0", "center", 700);
-      grid.forEach((value, index) => {
-        const row = Math.floor(index / SIZE), col = index % SIZE;
-        const x = 300 + col * 122, y = 166 + row * 104, active = selected === index;
-        rounded(ctx, x, y, 104, 94, 13, "rgba(4,13,12,.74)", active ? "#fff3b0" : "rgba(255,201,64,.34)", active ? 4 : 1.5);
-        const shine = ctx.createRadialGradient(x + 35, y + 24, 3, x + 52, y + 46, 54);
-        shine.addColorStop(0, "rgba(255,255,255,.12)"); shine.addColorStop(1, "rgba(0,0,0,0)");
-        rounded(ctx, x + 4, y + 4, 96, 86, 10, shine);
-        drawGem(ctx, x + 52, y + 45, 27, COLORS[value], elapsed * .12 + index * .2);
-        text(ctx, LABELS[value], x + 52, y + 79, 10, "#f1e8d6", "center", 700);
-      });
-      rounded(ctx, 660, 186, 38, 232, 9, "#081a13", "rgba(255,201,64,.5)", 2);
-      text(ctx, "ম্যাচ", 679, 170, 10, "#fff3b0", "center", 800);
-      // ডান পাশের উল্লম্ব দক্ষতা-মিটার; এটি কেবল ম্যাচের অগ্রগতি দেখায়.
-      const progress = Math.min(1, matched / 30);
-      if (progress > 0) {
-        const fillHeight = progress * 190;
-        rounded(ctx, 670, 202 + (190 - fillHeight), 18, fillHeight, 7, "#22c55e", "#a7f3d0", 1);
-      }
-      for (let index = 0; index < 5; index += 1) {
-        const lit = matched >= (index + 1) * 6;
-        ctx.fillStyle = lit ? "#fff3b0" : "#3a4a3f";
-        ctx.shadowColor = lit ? "#ffc940" : "transparent";
-        ctx.shadowBlur = lit ? 10 : 0;
-        ctx.beginPath(); ctx.arc(679, 214 + index * 42, 4.5, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-      text(ctx, matched + "/30", 679, 432, 9, "#d7ffe9", "center", 700);
-      if (pulse > 0) {
-        ctx.fillStyle = "rgba(255,243,176," + (pulse * .12) + ")";
-        ctx.fillRect(248, 126, 464, 346);
-      }
-      text(ctx, feedback, 480, 489, 13, "#e6f5e9", "center", 600);
-    },
-    get score() { return score; },
-    get complete() { return done; },
-    get status() { return moves + "/" + MAX_MOVES + " চাল · কম্বো ×" + combo; },
-    get summary() { return MAX_MOVES + " চালের মধ্যে " + matched + "টি রত্ন মিলিয়ে " + score + " স্কোর পেয়েছ; সেরা চেইন ×" + bestCombo + "।"; },
-    get board() { return [...grid]; },
-    get moves() { return moves; },
-    get combo() { return combo; },
-    get bestCombo() { return bestCombo; },
+    onExit() { alive = false; clearTimeout(timer); }
   };
 }

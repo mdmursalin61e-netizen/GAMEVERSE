@@ -1,305 +1,249 @@
-import { drawPlayingCard, rounded, text, shuffle } from "./draw.js";
-import { randomFloat } from "./random.js";
-import { loadOptionalPNG, drawOptionalPNG } from "./assets.js";
+import { randFloat, pickWeighted, bnNum } from './random.js';
+import { createHiDPICanvas, draw3DPlate } from './draw.js';
+import { runtime } from './runtime.js';
 
-export const CARD_STORM_LAYOUT = Object.freeze({
-  width: 960, height: 1200, columns: 5, rows: 4,
-  cardWidth: 168, cardHeight: 216, gapX: 16, gapY: 15,
-  left: 28, top: 195,
-});
+const SYMS = [
+  { id: 'A', label: 'A', isFace: true, glow: null, weight: 2, pay: [0.2, 0.5, 1.0] },
+  { id: 'K', label: 'K', isFace: true, glow: '#FFC940', weight: 3, pay: [0.15, 0.4, 0.8] },
+  { id: 'Q', label: 'Q', isFace: true, glow: '#A855F7', weight: 3, pay: [0.1, 0.3, 0.6] },
+  { id: 'J', label: 'J', isFace: true, glow: '#3B82F6', weight: 4, pay: [0.1, 0.25, 0.5] },
+  { id: 'H', label: '♥', suit: true, red: true, weight: 4, pay: [0.05, 0.15, 0.3] },
+  { id: 'D', label: '♦', suit: true, red: true, weight: 4, pay: [0.05, 0.15, 0.3] },
+  { id: 'S', label: '♠', suit: true, red: false, weight: 4, pay: [0.05, 0.15, 0.3] },
+  { id: 'C', label: '♣', suit: true, red: false, weight: 4, pay: [0.05, 0.15, 0.3] },
+  { id: 'STAR', label: '★', scatter: true, weight: 1, pay: [0, 0, 0] }
+];
 
-const FACE_TYPES = Object.freeze([
-  { rank: "A", suit: "♠", asset: "card-ace-spades" },
-  { rank: "A", suit: "♥" },
-  { rank: "A", suit: "♦" },
-  { rank: "K", suit: "♣" },
-  { rank: "K", suit: "♥", asset: "card-king-hearts" },
-  { rank: "K", suit: "♦" },
-  { rank: "Q", suit: "♠" },
-  { rank: "Q", suit: "♥" },
-  { rank: "Q", suit: "♦", asset: "card-queen-diamonds" },
-  { rank: "J", suit: "♣", asset: "card-jack-clubs" },
-]);
-const OPTIONAL_ART = ["card-back", "card-ace-spades", "card-king-hearts", "card-queen-diamonds", "card-jack-clubs"];
+export function mountGame(stage, ctxApi, opts = {}) {
+  const isPlus = Boolean(opts.isPlus);
+  let alive = true;
+  let freeSpins = 0;
+  const infoText = isPlus ? 'রিল ২–৪-এ ১২% তাস সোনালি (মুকুট ওয়াইল্ড)' : '৫×৪ গ্রিড • ৩ তারায় ১০ ফ্রি স্পিন';
 
-export function createGame() {
-  const cards = shuffle(FACE_TYPES.flatMap((face, pairId) => [
-    { ...face, pairId, faceUp: false, matched: false, flip: 0, glow: 0 },
-    { ...face, pairId, faceUp: false, matched: false, flip: 0, glow: 0 },
-  ]));
-  const images = new Map();
-  OPTIONAL_ART.forEach((name) => loadOptionalPNG(name).then((image) => { if (image) images.set(name, image); }));
+  stage.style.background = isPlus
+    ? 'radial-gradient(circle at 50% 30%, #0D6E52, #063B2C 75%)'
+    : 'radial-gradient(circle at 50% 30%, #7A1830, #4A0E1C 75%)';
 
-  let firstIndex = -1, mismatchTimer = 0, elapsed = 0, moves = 0, mistakes = 0;
-  let matchedPairs = 0, streak = 0, score = 0, finishTimer = 0, finished = false;
-  let feedback = "দুটি কার্ড খুলে একই র‍্যাঙ্ক ও suit মেলাও।";
-  const particles = [];
-  const flashes = [];
+  const topInfo = document.createElement('div');
+  topInfo.style.cssText = 'font-size:12px;font-weight:800;color:#FFF3B0;padding:6px 10px;text-align:center;';
+  topInfo.textContent = infoText;
+  stage.appendChild(topInfo);
 
-  function cardPosition(index) {
-    const col = index % CARD_STORM_LAYOUT.columns;
-    const row = Math.floor(index / CARD_STORM_LAYOUT.columns);
-    return {
-      x: CARD_STORM_LAYOUT.left + col * (CARD_STORM_LAYOUT.cardWidth + CARD_STORM_LAYOUT.gapX),
-      y: CARD_STORM_LAYOUT.top + row * (CARD_STORM_LAYOUT.cardHeight + CARD_STORM_LAYOUT.gapY),
-    };
+  const canvas = createHiDPICanvas(376, 368);
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  let grid = Array.from({ length: 5 }, () =>
+    Array.from({ length: 4 }, () => ({ sym: pickWeighted(SYMS), gold: false, crownWild: false }))
+  );
+
+  function rollGrid() {
+    return Array.from({ length: 5 }, (_, c) =>
+      Array.from({ length: 4 }, () => {
+        const sym = pickWeighted(SYMS);
+        const gold = isPlus && c >= 1 && c <= 3 && !sym.scatter && randFloat() < 0.12;
+        return { sym, gold, crownWild: false };
+      })
+    );
   }
 
-  function burstAt(x, y, color) {
-    for (let i = 0; i < 13; i += 1) {
-      const angle = randomFloat() * Math.PI * 2;
-      const speed = 48 + randomFloat() * 185;
-      const life = .55 + randomFloat() * .55;
-      particles.push({
-        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 45,
-        size: 2 + randomFloat() * 5, life, maxLife: life, color, spin: randomFloat() * Math.PI,
-      });
+  function render(highlightSet = new Set()) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, 376, 368);
+
+    const cw = 68, ch = 84, gapX = 6, gapY = 6;
+    const startX = (376 - (cw * 5 + gapX * 4)) / 2;
+    const startY = 8;
+
+    for (let c = 0; c < 5; c++) {
+      for (let r = 0; r < 4; r++) {
+        const cell = grid[c][r];
+        const x = startX + c * (cw + gapX);
+        const y = startY + r * (ch + gapY);
+        const key = `${c},${r}`;
+        const stops = cell.crownWild
+          ? ['#FFF3B0', '#FFC940', '#B7791F']
+          : cell.gold
+          ? ['#FEF08A', '#F59E0B', '#B45309']
+          : ['#FFF8E7', '#F5E8C7', '#D8C393'];
+
+        draw3DPlate(ctx, x, y, cw, ch, 8, stops, !isPlus);
+        if (isPlus) {
+          const pGrad = ctx.createLinearGradient(x, y, x + cw, y + ch);
+          pGrad.addColorStop(0, '#F8FAFC'); pGrad.addColorStop(0.5, '#94A3B8'); pGrad.addColorStop(1, '#475569');
+          ctx.lineWidth = 2; ctx.strokeStyle = pGrad; ctx.strokeRect(x + 1, y + 1, cw - 2, ch - 2);
+        }
+
+        if (highlightSet.has(key)) {
+          ctx.strokeStyle = '#4ADE80';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x - 1, y - 1, cw + 2, ch + 2);
+        }
+
+        ctx.save();
+        if (cell.crownWild) {
+          ctx.fillStyle = '#1E1000'; ctx.font = '900 22px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('👑', x + cw / 2, y + ch / 2 + 6);
+          ctx.font = '800 10px "Hind Siliguri", sans-serif';
+          ctx.fillText('WILD', x + cw / 2, y + ch - 8);
+        } else if (cell.sym.scatter) {
+          ctx.fillStyle = '#D97706'; ctx.font = '900 28px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('★', x + cw / 2, y + ch / 2 + 10);
+        } else if (cell.sym.isFace) {
+          const col = cell.sym.glow || '#111827';
+          ctx.shadowColor = cell.sym.glow || 'transparent';
+          ctx.shadowBlur = cell.sym.glow ? 8 : 0;
+          ctx.fillStyle = col; ctx.font = 'bold 11px Georgia, serif';
+          ctx.fillText(cell.sym.label, x + 7, y + 16);
+          ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'center';
+          ctx.fillText(cell.sym.label, x + cw / 2, y + ch / 2 + 10);
+        } else {
+          const col = cell.sym.red ? '#D62839' : '#111827';
+          ctx.fillStyle = col; ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(cell.sym.label, x + 7, y + 16);
+          ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(cell.sym.label, x + cw / 2, y + ch / 2 + 10);
+        }
+        ctx.restore();
+      }
     }
   }
 
-  function revealPair(first, second) {
-    first.faceUp = true;
-    second.faceUp = true;
-    first.glow = .9;
-    second.glow = .9;
-    first.matched = true;
-    second.matched = true;
-    matchedPairs += 1;
-    streak += 1;
-    const gained = 100 + Math.min(80, (streak - 1) * 20);
-    score += gained;
-    feedback = streak >= 3 ? "দারুণ! " + streak + "টি জোড়া ধারাবাহিকভাবে মিলেছে!" : "মিলেছে! +" + gained + " স্কোর";
-    [cards.indexOf(first), cards.indexOf(second)].forEach((index) => {
-      const pos = cardPosition(index);
-      burstAt(pos.x + CARD_STORM_LAYOUT.cardWidth / 2, pos.y + CARD_STORM_LAYOUT.cardHeight / 2, "#FFE08A");
-      flashes.push({ x: pos.x + CARD_STORM_LAYOUT.cardWidth / 2, y: pos.y + CARD_STORM_LAYOUT.cardHeight / 2, life: .55 });
-    });
-    if (matchedPairs === FACE_TYPES.length) {
-      finishTimer = .72;
-      feedback = "সব ১০টি জোড়া পেয়েছ! চমৎকার খেলেছ।";
+  function evalWays(bet, cascadeStep) {
+    const mults = freeSpins > 0 ? [2, 4, 6, 10] : [1, 2, 3, 5];
+    const cMult = mults[Math.min(cascadeStep, mults.length - 1)];
+    let totalWin = 0;
+    const winCells = new Set();
+
+    for (const sym of SYMS) {
+      if (sym.scatter) continue;
+      const counts = [];
+      for (let c = 0; c < 5; c++) {
+        let cnt = 0;
+        for (let r = 0; r < 4; r++) {
+          const cell = grid[c][r];
+          if (cell.sym.id === sym.id || cell.crownWild) cnt++;
+        }
+        if (cnt > 0) counts.push(cnt);
+        else break;
+      }
+      if (counts.length >= 3) {
+        const ways = counts.reduce((a, b) => a * b, 1);
+        const basePay = sym.pay[counts.length - 3];
+        totalWin += bet * ways * basePay * cMult;
+        for (let c = 0; c < counts.length; c++) {
+          for (let r = 0; r < 4; r++) {
+            if (grid[c][r].sym.id === sym.id || grid[c][r].crownWild) {
+              winCells.add(`${c},${r}`);
+            }
+          }
+        }
+      }
+    }
+    return { totalWin, winCells };
+  }
+
+  function applyCascade(winCells) {
+    for (let c = 0; c < 5; c++) {
+      const survivors = [];
+      for (let r = 0; r < 4; r++) {
+        const cell = grid[c][r];
+        const key = `${c},${r}`;
+        if (!winCells.has(key)) {
+          survivors.push(cell);
+        } else if (isPlus && cell.gold && !cell.crownWild) {
+          survivors.push({ sym: { id: 'WILD', label: 'WILD', isFace: true, pay: [0,0,0] }, gold: false, crownWild: true });
+        }
+      }
+      while (survivors.length < 4) {
+        survivors.unshift({ sym: pickWeighted(SYMS), gold: isPlus && c >= 1 && c <= 3 && randFloat() < 0.12, crownWild: false });
+      }
+      grid[c] = survivors;
     }
   }
 
-  function selectCard(index) {
-    if (finished || mismatchTimer > 0 || finishTimer > 0) return;
-    const card = cards[index];
-    if (!card || card.faceUp || card.matched) return;
-    card.faceUp = true;
-    card.glow = .35;
-    if (firstIndex < 0) {
-      firstIndex = index;
-      feedback = "এবার একই কার্ডের জোড়াটি খুঁজে বের করো।";
-      return;
-    }
-    const first = cards[firstIndex];
-    firstIndex = -1;
-    moves += 1;
-    if (first.pairId === card.pairId) {
-      revealPair(first, card);
-      return;
-    }
-    mistakes += 1;
-    streak = 0;
-    mismatchTimer = .92;
-    feedback = "মিল হয়নি—কার্ড দুটি বন্ধ হবে, আবার চেষ্টা করো।";
-  }
+  const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+  render();
 
   return {
-    canvasSize: Object.freeze({ width: CARD_STORM_LAYOUT.width, height: CARD_STORM_LAYOUT.height }),
-    update(dt) {
-      elapsed += dt;
-      cards.forEach((card) => {
-        const target = card.faceUp || card.matched ? 1 : 0;
-        card.flip += (target - card.flip) * Math.min(1, dt * 9);
-        card.glow = Math.max(0, card.glow - dt * .9);
+    async startRound() {
+      if (!alive || ctxApi.isBusy()) return;
+      const bet = ctxApi.getBet();
+      if (freeSpins > 0) freeSpins -= 1;
+      else if (!ctxApi.trySpendBet()) return;
+
+      ctxApi.setBusy(true);
+      const scale = ctxApi.isTurbo() ? 0.5 : 1;
+      const spinStart = performance.now();
+      const stopTimes = [800, 1000, 1200, 1400, 1600].map(t => t * scale);
+      const target = rollGrid();
+
+      await new Promise(resolve => {
+        function anim(now) {
+          if (!alive) return resolve();
+          const el = now - spinStart;
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, 376, 368);
+
+          const cw = 68, ch = 84, gapX = 6, gapY = 6;
+          const startX = (376 - (cw * 5 + gapX * 4)) / 2;
+          const startY = 8;
+
+          let allStopped = true;
+          for (let c = 0; c < 5; c++) {
+            const stopped = el >= stopTimes[c];
+            if (!stopped) allStopped = false;
+            const bounce = stopped ? Math.sin(Math.min(1, (el - stopTimes[c]) / 120) * Math.PI) * 5 : 0;
+            for (let r = 0; r < 4; r++) {
+              const s = stopped ? target[c][r].sym : pickWeighted(SYMS);
+              const x = startX + c * (cw + gapX);
+              const y = startY + r * (ch + gapY) + bounce;
+              draw3DPlate(ctx, x, y, cw, ch, 8, ['#FFF8E7', '#F5E8C7', '#D8C393'], true);
+              ctx.fillStyle = s.red ? '#D62839' : '#111827';
+              ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(s.label, x + cw / 2, y + ch / 2 + 8);
+            }
+          }
+          if (!allStopped) requestAnimationFrame(anim);
+          else {
+            grid = target;
+            runtime.beep(220, 0.06, 'sine');
+            resolve();
+          }
+        }
+        requestAnimationFrame(anim);
       });
-      if (mismatchTimer > 0) {
-        mismatchTimer -= dt;
-        if (mismatchTimer <= 0) cards.forEach((card) => { if (!card.matched && card.faceUp) card.faceUp = false; });
+
+      if (!alive) return;
+
+      let stars = 0;
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) if (grid[c][r].sym.scatter) stars++;
+      if (stars >= 3) {
+        freeSpins += 10;
+        topInfo.textContent = `★ ৩+ তারায় ১০ ফ্রি স্পিন! বাকি: ${bnNum(freeSpins)}`;
+      } else {
+        topInfo.textContent = freeSpins > 0 ? `ফ্রি স্পিন বাকি: ${bnNum(freeSpins)} (গুণক ×২–×১০)` : infoText;
       }
-      if (finishTimer > 0) {
-        finishTimer -= dt;
-        if (finishTimer <= 0) finished = true;
+
+      let step = 0, roundWin = 0;
+      while (alive && step < 4) {
+        const res = evalWays(bet, step);
+        if (res.totalWin <= 0) break;
+        roundWin += res.totalWin;
+        render(res.winCells);
+        await sleep(360 * scale);
+        applyCascade(res.winCells);
+        step++;
+        render();
+        await sleep(220 * scale);
       }
-      for (let i = particles.length - 1; i >= 0; i -= 1) {
-        const p = particles[i];
-        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 255 * dt;
-        p.vx *= Math.max(0, 1 - dt * 1.8); p.spin += dt * 7;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      for (let i = flashes.length - 1; i >= 0; i -= 1) {
-        flashes[i].life -= dt;
-        if (flashes[i].life <= 0) flashes.splice(i, 1);
-      }
+
+      render();
+      ctxApi.awardWin(roundWin, roundWin > 0 ? roundWin / bet : 0);
+      ctxApi.onRoundComplete();
     },
-    pointer(x, y) {
-      if (x < CARD_STORM_LAYOUT.left || y < CARD_STORM_LAYOUT.top) return;
-      const stepX = CARD_STORM_LAYOUT.cardWidth + CARD_STORM_LAYOUT.gapX;
-      const stepY = CARD_STORM_LAYOUT.cardHeight + CARD_STORM_LAYOUT.gapY;
-      const col = Math.floor((x - CARD_STORM_LAYOUT.left) / stepX);
-      const row = Math.floor((y - CARD_STORM_LAYOUT.top) / stepY);
-      if (col < 0 || col >= 5 || row < 0 || row >= 4) return;
-      const localX = (x - CARD_STORM_LAYOUT.left) % stepX;
-      const localY = (y - CARD_STORM_LAYOUT.top) % stepY;
-      if (localX > CARD_STORM_LAYOUT.cardWidth || localY > CARD_STORM_LAYOUT.cardHeight) return;
-      selectCard(row * 5 + col);
-    },
-    move() {},
-    action() {},
-    key(key) {
-      const index = Number(key) - 1;
-      if (Number.isInteger(index) && index >= 0 && index < cards.length) selectCard(index);
-    },
-    draw(ctx) {
-      drawVelvetTable(ctx, elapsed);
-      drawHud(ctx, { moves, mistakes, matchedPairs, score, elapsed, feedback, streak });
-      cards.forEach((card, index) => {
-        const pos = cardPosition(index);
-        drawCard(ctx, card, pos.x, pos.y, images);
-      });
-      drawParticles(ctx, particles);
-      drawMatchFlashes(ctx, flashes);
-      drawBottomRail(ctx, matchedPairs, mistakes, elapsed);
-    },
-    get score() { return score; },
-    get complete() { return finished; },
-    get status() { return matchedPairs + "/10 জোড়া · " + mistakes + " ভুল"; },
-    get summary() {
-      return "১০টির মধ্যে " + matchedPairs + "টি জোড়া মিলিয়েছ, " + moves + " চাল ও " + mistakes +
-        " ভুলে। " + Math.floor(elapsed) + " সেকেন্ডে " + this.stars + "টি দক্ষতা-তারকা পেয়েছ।";
-    },
-    get stars() {
-      if (matchedPairs < 10) return 0;
-      if (mistakes <= 2 && elapsed <= 75) return 3;
-      if (mistakes <= 5 && elapsed <= 120) return 2;
-      return 1;
-    },
-    get moves() { return moves; },
-    get mistakes() { return mistakes; },
-    get matchedPairs() { return matchedPairs; },
-    get board() {
-      return cards.map((card) => ({ pairId: card.pairId, rank: card.rank, suit: card.suit, faceUp: card.faceUp, matched: card.matched }));
-    },
+    onExit() { alive = false; }
   };
-}
-
-function drawVelvetTable(ctx, elapsed) {
-  const W = CARD_STORM_LAYOUT.width, H = CARD_STORM_LAYOUT.height;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#23070E"); bg.addColorStop(.23, "#4A0E1C");
-  bg.addColorStop(.65, "#350A16"); bg.addColorStop(1, "#16050C");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(480, 390, 20, 480, 390, 680);
-  glow.addColorStop(0, "rgba(255,108,118,.24)");
-  glow.addColorStop(.58, "rgba(159,33,47,.09)");
-  glow.addColorStop(1, "rgba(20,3,9,0)");
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.globalAlpha = .09; ctx.strokeStyle = "#E8B878"; ctx.lineWidth = 1;
-  for (let y = 110; y < H; y += 19) {
-    ctx.beginPath(); ctx.moveTo(0, y + Math.sin(y * .03 + elapsed) * 2);
-    ctx.lineTo(W, y + Math.cos(y * .02 + elapsed) * 2); ctx.stroke();
-  }
-  ctx.restore();
-  rounded(ctx, 11, 102, 938, 1082, 32, "#10050B", "rgba(10,3,8,.9)", 5);
-  const gold = ctx.createLinearGradient(0, 100, 0, 1190);
-  gold.addColorStop(0, "#FFF3B0"); gold.addColorStop(.18, "#FFC940");
-  gold.addColorStop(.5, "#B7791F"); gold.addColorStop(.78, "#F7D875"); gold.addColorStop(1, "#6F3D0C");
-  rounded(ctx, 17, 106, 926, 1074, 27, gold, "#FFF3B0", 2);
-  rounded(ctx, 29, 118, 902, 1050, 22, "#4A0E1C", "rgba(255,243,176,.62)", 2);
-  const felt = ctx.createRadialGradient(480, 490, 70, 480, 600, 720);
-  felt.addColorStop(0, "#671728"); felt.addColorStop(.5, "#4A0E1C"); felt.addColorStop(1, "#270711");
-  rounded(ctx, 39, 129, 882, 1028, 18, felt, "rgba(255,226,163,.18)", 1);
-  text(ctx, "তাসের ঝড়", 480, 59, 29, "#FFF3B0", "center", 900);
-  text(ctx, "CARD MEMORY CHALLENGE · ২০টি কার্ড · ১০টি জোড়া", 480, 91, 12, "#EAC8A9", "center", 700);
-}
-
-function drawHud(ctx, stats) {
-  const { moves, mistakes, matchedPairs, score, elapsed, feedback, streak } = stats;
-  drawGlassPanel(ctx, 49, 140, 862, 40);
-  text(ctx, "মিলেছে " + matchedPairs + "/10", 68, 160, 16, "#FFF0C7", "left", 900);
-  text(ctx, "চাল " + moves, 485, 160, 16, "#FFF0C7", "center", 800);
-  text(ctx, "ভুল " + mistakes, 891, 160, 16, "#FFC6C8", "right", 800);
-  text(ctx, feedback, 480, 184, 13, "#F6D9C8", "center", 700);
-  drawGlassPanel(ctx, 49, 1130, 862, 28);
-  text(ctx, "স্কোর " + score.toLocaleString("bn-BD"), 68, 1144, 14, "#FFF3B0", "left", 900);
-  text(ctx, "সময় " + Math.floor(elapsed) + " সেকেন্ড", 480, 1144, 13, "#EAD4BC", "center", 700);
-  text(ctx, "স্ট্রিক " + streak, 892, 1144, 13, "#FFE4A0", "right", 800);
-}
-
-function drawGlassPanel(ctx, x, y, w, h) {
-  const g = ctx.createLinearGradient(x, y, x, y + h);
-  g.addColorStop(0, "rgba(255,243,206,.18)");
-  g.addColorStop(.45, "rgba(32,5,13,.54)");
-  g.addColorStop(1, "rgba(7,2,5,.68)");
-  rounded(ctx, x, y, w, h, 12, g, "rgba(255,220,147,.48)", 1);
-  ctx.save(); ctx.beginPath(); rounded(ctx, x + 2, y + 2, w - 4, Math.max(3, h * .34), 10, null); ctx.clip();
-  const highlight = ctx.createLinearGradient(x, y, x, y + h * .4);
-  highlight.addColorStop(0, "rgba(255,255,255,.22)"); highlight.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = highlight; ctx.fillRect(x, y, w, h * .4); ctx.restore();
-}
-
-function drawCard(ctx, card, x, y, images) {
-  const w = CARD_STORM_LAYOUT.cardWidth, h = CARD_STORM_LAYOUT.cardHeight;
-  const sx = Math.max(.035, Math.abs(Math.cos(card.flip * Math.PI)));
-  const showFace = card.matched || (card.faceUp && card.flip >= .5);
-  const imageName = showFace ? card.asset : "card-back";
-  const image = imageName ? images.get(imageName) : null;
-  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(sx, 1);
-  const dx = -w / 2, dy = -h / 2;
-  const selected = card.glow > 0 || card.matched;
-  const fallback = () => drawPlayingCard(ctx, dx, dy, w, h, card.rank, card.suit, showFace, selected);
-  drawOptionalPNG(ctx, image, dx, dy, w, h, fallback);
-  if (card.matched) {
-    ctx.save(); ctx.shadowColor = "#FFE08A"; ctx.shadowBlur = 22 * card.glow + 5;
-    rounded(ctx, dx + 2, dy + 2, w - 4, h - 4, 9, "rgba(35,133,82,.12)", "rgba(255,231,156,.96)", 4); ctx.restore();
-    text(ctx, "✓", dx + w - 24, dy + 25, 25, "#14744A", "center", 900);
-  } else if (selected) rounded(ctx, dx - 2, dy - 2, w + 4, h + 4, 11, null, "rgba(255,232,167,.95)", 4);
-  ctx.restore();
-}
-
-function drawParticles(ctx, particles) {
-  for (const p of particles) {
-    const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(p.spin);
-    const g = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
-    g.addColorStop(0, "#FFF8D4"); g.addColorStop(.5, p.color); g.addColorStop(1, "#B7791F");
-    ctx.fillStyle = g; ctx.shadowColor = p.color; ctx.shadowBlur = 9;
-    rounded(ctx, -p.size, -p.size * .45, p.size * 2, p.size * .9, 2, g);
-    ctx.restore();
-  }
-}
-
-function drawMatchFlashes(ctx, flashes) {
-  for (const flash of flashes) {
-    const alpha = Math.max(0, flash.life / .55);
-    const radius = 28 + (1 - alpha) * 72;
-    const glow = ctx.createRadialGradient(flash.x, flash.y, 2, flash.x, flash.y, radius);
-    glow.addColorStop(0, "rgba(255,243,176," + (alpha * .48) + ")");
-    glow.addColorStop(1, "rgba(255,201,64,0)");
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(flash.x, flash.y, radius, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-function drawBottomRail(ctx, matchedPairs, mistakes, elapsed) {
-  const stars = matchedPairs >= 10
-    ? (mistakes <= 2 && elapsed <= 75 ? 3 : mistakes <= 5 && elapsed <= 120 ? 2 : 1)
-    : 0;
-  text(ctx, "দক্ষতা-তারকা", 430, 121, 11, "#DDBE81", "right", 700);
-  for (let i = 0; i < 3; i += 1) drawStar(ctx, 472 + i * 34, 121, 11, i < stars);
-}
-
-function drawStar(ctx, x, y, radius, active) {
-  const gradient = ctx.createLinearGradient(x, y - radius, x, y + radius);
-  gradient.addColorStop(0, active ? "#FFF3B0" : "#8E8174");
-  gradient.addColorStop(.5, active ? "#FFC940" : "#5D5148");
-  gradient.addColorStop(1, active ? "#B7791F" : "#332A28");
-  ctx.save(); ctx.shadowColor = active ? "#FFC940" : "transparent"; ctx.shadowBlur = active ? 11 : 0;
-  ctx.fillStyle = gradient; ctx.beginPath();
-  for (let i = 0; i < 10; i += 1) {
-    const angle = -Math.PI / 2 + i * Math.PI / 5;
-    const r = i % 2 === 0 ? radius : radius * .44;
-    const px = x + Math.cos(angle) * r, py = y + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-  }
-  ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.42)"; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
 }
