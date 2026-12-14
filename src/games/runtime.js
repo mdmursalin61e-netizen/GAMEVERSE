@@ -60,8 +60,10 @@ export function createCanvasRuntime(canvas, game, options = {}) {
 
   function frame(time) {
     if (!active || paused) return;
-    const dt = previousTime ? Math.min(0.05, Math.max(0, (time - previousTime) / 1000)) : 1 / 60;
+    const baseDt = previousTime ? Math.min(0.05, Math.max(0, (time - previousTime) / 1000)) : 1 / 60;
     previousTime = time;
+    const requestedScale = Number(options.timeScale?.() ?? 1);
+    const dt = baseDt * Math.max(0.5, Math.min(2, Number.isFinite(requestedScale) ? requestedScale : 1));
     elapsed += dt;
 
     try {
