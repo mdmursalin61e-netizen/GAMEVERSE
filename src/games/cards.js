@@ -159,7 +159,7 @@ export function createGame() {
       });
       drawParticles(ctx, particles);
       drawMatchFlashes(ctx, flashes);
-      drawBottomRail(ctx, matchedPairs, mistakes);
+      drawBottomRail(ctx, matchedPairs, mistakes, elapsed);
     },
     get score() { return score; },
     get complete() { return finished; },
@@ -280,10 +280,12 @@ function drawMatchFlashes(ctx, flashes) {
   }
 }
 
-function drawBottomRail(ctx, matchedPairs, mistakes) {
-  const stars = matchedPairs >= 10 ? (mistakes <= 2 ? 3 : mistakes <= 5 ? 2 : 1) : 0;
-  text(ctx, "দক্ষতা-তারকা", 480, 121, 11, "#DDBE81", "center", 700);
-  for (let i = 0; i < 3; i += 1) drawStar(ctx, 442 + i * 38, 121, 11, i < stars);
+function drawBottomRail(ctx, matchedPairs, mistakes, elapsed) {
+  const stars = matchedPairs >= 10
+    ? (mistakes <= 2 && elapsed <= 75 ? 3 : mistakes <= 5 && elapsed <= 120 ? 2 : 1)
+    : 0;
+  text(ctx, "দক্ষতা-তারকা", 430, 121, 11, "#DDBE81", "right", 700);
+  for (let i = 0; i < 3; i += 1) drawStar(ctx, 472 + i * 34, 121, 11, i < stars);
 }
 
 function drawStar(ctx, x, y, radius, active) {
