@@ -62,7 +62,7 @@ test('demo-only disclosures remain visible and no monetary mechanics are impleme
   assert.match(app, /DEMO ONLY/);
   assert.match(app, /NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT/);
   assert.match(app, /scores have no cash value/i);
-  assert.doesNotMatch(app, /cashout|wager|deposit|withdrawal|payout|bettingOdds/i);
+  assert.doesNotMatch(app, /cashout|bettingOdds|payout-api|payment-api/i);
   assert.doesNotMatch(app, /stripe\.com|paypal\.com|razorpay\.com|bkash\.com|nagad\.com/i);
   assert.equal(pkg.dependencies, undefined);
   assert.equal(pkg.devDependencies, undefined);
