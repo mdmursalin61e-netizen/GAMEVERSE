@@ -137,7 +137,7 @@ test("Shared canvas runtime provides resize, DPR scaling, pointer mapping and li
 test("All game outcome randomness avoids Math.random",()=>{
  for(const id of ids){
   const source=read("src/games/"+id+".js");
-  assert.doesNotMatch(source,/Math\\.random\\s*\\(/,id+" must use the Web Crypto random helper");
+  assert.equal(source.includes("Math.random"),false,id+" must use the Web Crypto random helper");
  }
  const drawing=read("src/games/draw.js");
  assert.match(drawing,/secureShuffle/);
