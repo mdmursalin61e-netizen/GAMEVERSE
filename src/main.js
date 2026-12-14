@@ -124,7 +124,7 @@ function loadState() {
   }
 }
 const data = loadState();
-const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, wheelTimer: null, memoryTimer: null, roundToken: 0, toastTimer: null };
+const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, reflexTimer: null, wheelTimer: null, memoryTimer: null, roundToken: 0, toastTimer: null };
 const app = document.querySelector('#app');
 const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const getGame = (id) => {
@@ -149,9 +149,11 @@ function toast(message) {
 }
 function clearGameTimers() {
   if (state.quizTimer !== null) clearInterval(state.quizTimer);
+  if (state.reflexTimer !== null) clearInterval(state.reflexTimer);
   if (state.wheelTimer !== null) clearTimeout(state.wheelTimer);
   if (state.memoryTimer !== null) clearTimeout(state.memoryTimer);
   state.quizTimer = null;
+  state.reflexTimer = null;
   state.wheelTimer = null;
   state.memoryTimer = null;
 }
