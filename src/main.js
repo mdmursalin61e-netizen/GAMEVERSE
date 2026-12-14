@@ -170,9 +170,9 @@ function startBackgroundParticles() {
 
 function appHeader() {
   return `<header class="da-header">
-    <button class="da-brand" data-action="go-home" aria-label="GAMEVERSE হোম">
+    <button class="da-brand" data-action="go-home" aria-label="ডেমো আর্কেড হোম">
       <span class="da-brand-emblem">✦</span>
-      <span class="da-brand-copy"><b>GAMEVERSE</b><small>ফ্রি আর্কেড · DEMO ONLY</small></span>
+      <span class="da-brand-copy"><b>ডেমো আর্কেড</b><small>ফ্রি পয়েন্ট সিমুলেশন</small></span>
     </button>
     <div class="da-header-right">
       <div class="da-points-pill" title="অর্জিত ফ্রি ডেমো পয়েন্ট"><span>◆</span><b id="header-points">${bn(data.points)}</b></div>
@@ -200,7 +200,7 @@ function gameCard(game) {
         <img src="${safe(game.art)}" alt="" loading="lazy" decoding="async"/>
         <span class="da-art-glow"></span><span class="da-art-tag">FREE PLAY</span>
       </span>
-      <span class="da-card-ribbon"><b>${safe(game.title)}</b><span>${safe(game.duration)}</span></span>
+      <span class="da-card-ribbon"><b class="da-card-title">${safe(game.title)}</b></span>
     </button>
     <button class="da-favorite ${favorite ? "active" : ""}" data-action="favorite" data-game="${safe(game.id)}" aria-label="${favorite ? "প্রিয় থেকে সরাও" : "প্রিয়তে যোগ করো"}">${favorite ? "★" : "☆"}</button>
   </article>`;
@@ -212,17 +212,13 @@ function gameGrid(items) {
 }
 
 function homeTab() {
-  return `<section class="da-main-view">
-    <div class="da-section-head"><div><span>GAMEVERSE PLAY ZONE</span><h1>🎮 ফ্রি আর্কেড</h1></div><small>১০টি গেম</small></div>
-    <div class="da-hero-banner">
-      <div class="da-hero-copy"><span>✦ PLAY · EXPLORE · ENJOY</span><h2>আজ কোন চ্যালেঞ্জ<br/><em>খেলবে?</em></h2><p>১০টি আলাদা স্কিল গেম, এক জায়গায়। সব খেলা ফ্রি।</p><button data-action="open-game" data-game="flight">আকাশ যাত্রা খেলো ↗</button></div>
-      <img src="/public/games/flight.svg" alt="রাতের আকাশে রুপালি জেট" loading="eager"/>
-      <span class="da-hero-orbit orbit-one"></span><span class="da-hero-orbit orbit-two"></span>
+  return `<section class="da-main-view da-reference-home">
+    <div class="da-section-head">
+      <div><span>ফ্রি আর্কেড · DEMO ONLY</span><h1>🎮 ডেমো আর্কেড (১০ গেম)</h1></div>
+      <small>${bn(GAME_CONFIG.length)}টি</small>
     </div>
-    <div class="da-notice"><span>ⓘ</span><p>ফ্রি ডেমো বিনোদন · কোনো টাকা, বাজি, পেমেন্ট বা নগদ পুরস্কার নেই।</p><b>DEMO</b></div>
-    <div class="da-section-head da-games-title"><div><span>CHOOSE YOUR GAME</span><h2>সব গেম</h2></div><small>${bn(GAME_CONFIG.length)}টি</small></div>
     ${gameGrid(GAME_CONFIG.map((game) => gameDetails(game.id)))}
-    <div class="da-footer">GAMEVERSE ✦ PLAY. EXPLORE. ENJOY.<small>সব স্কোর ও পয়েন্ট কাল্পনিক · শুধু বিনোদনের জন্য</small></div>
+    <footer class="da-legal-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
   </section>`;
 }
 

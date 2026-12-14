@@ -16,7 +16,7 @@ const ids=["cards","flight","gems","symbols","reflex","cards-pro","maze","ball",
 test("GAMEVERSE uses the unified purple and gold mobile arcade shell",()=>{
  for(const token of ["da-header","da-points-pill","da-bottom-nav","da-games-grid","da-favorite","da-score-list","da-info-panel","da-gameplay","da-start-circle","da-modal-backdrop"])assert.ok(app.includes(token),"missing UI system "+token);
  for(const token of [".da-app-shell",".da-header",".da-game-card",".da-bottom-nav",".da-game-stage",".da-modal",".da-celebration"])assert.ok(css.includes(token),"missing arcade style "+token);
- assert.match(html,/<title>GAMEVERSE — Play\. Explore\. Enjoy\.<\/title>/);
+ assert.match(html,/<title>ডেমো আর্কেড — ফ্রি আর্কেড গেম<\/title>/);
  assert.match(html,/Hind\+Siliguri/);
 });
 
@@ -189,4 +189,15 @@ test("Production build and Render static publishing remain configured",()=>{
  assert.equal(pkg.scripts.test,"node --test");
  assert.match(read("render.yaml"),/runtime:\s*static/);
  assert.match(read("render.yaml"),/staticPublishPath:\s*\.\/dist|staticPublishPath:\s*dist/);
+});
+
+test("Home screen matches the compact Demo Arcade reference grid",async()=>{
+ assert.match(app,/ডেমো আর্কেড \(১০ গেম\)/);
+ assert.match(app,/ফ্রি পয়েন্ট সিমুলেশন/);
+ assert.match(app,/da-card-title/);
+ assert.doesNotMatch(app,/da-hero-banner/);
+ assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,171px\)\)/);
+ assert.match(css,/height:228px/);
+ const {GAME_CONFIG}=await import("../src/games/config.js");
+ assert.ok(GAME_CONFIG.every((game)=>game.art.startsWith("/games/")));
 });

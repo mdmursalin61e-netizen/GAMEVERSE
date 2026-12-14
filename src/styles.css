@@ -818,3 +818,43 @@ body{padding:0!important;font-family:"Hind Siliguri","DM Sans",system-ui,sans-se
  .da-game-card,.da-toast,.da-hero-orbit{transition:none;animation:none}
  .da-celebration{display:none}
 }
+
+
+/* Reference-aligned Demo Arcade home layout */
+.da-brand-copy b{
+  font:700 17px/1.15 "Hind Siliguri","DM Sans",sans-serif;
+  letter-spacing:0;
+}
+.da-brand-copy small{font-size:10px;letter-spacing:.2px}
+.da-main-view.da-reference-home{padding:12px 14px 92px}
+.da-reference-home .da-section-head{margin:2px 0 11px}
+.da-reference-home .da-section-head>div>span{font:700 10px/1.2 "Hind Siliguri",sans-serif;letter-spacing:.15px;color:#c4b5fd}
+.da-reference-home .da-section-head h1{font-size:17px;line-height:1.25;color:#fff3b0}
+.da-reference-home .da-games-grid,
+.da-games-grid{grid-template-columns:repeat(2,minmax(0,171px));justify-content:center;gap:12px}
+.da-reference-home .da-game-card,
+.da-game-card{width:100%;height:228px;border-radius:18px}
+.da-reference-home .da-card-art,
+.da-card-art{flex:1;min-height:0}
+.da-reference-home .da-card-art img,
+.da-card-art img{padding:7px;object-fit:contain}
+.da-reference-home .da-card-ribbon,
+.da-card-ribbon{
+  height:48px;min-height:48px;padding:0 39px 0 9px;
+  flex-direction:row;align-items:center;justify-content:flex-start;
+  background:linear-gradient(180deg,#2a1661 0%,#12082e 100%);
+}
+.da-card-ribbon .da-card-title{
+  display:block;min-width:0;max-width:100%;font-size:14px;font-weight:800;
+  line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#fffbeb;
+}
+.da-favorite{right:6px;bottom:8px;width:30px;height:30px;border-radius:9px;font-size:17px}
+.da-reference-home .da-legal-footer{margin-top:14px}
+.da-game-preview{height:min(42dvh,340px);min-height:220px}
+@media(max-width:380px){
+  .da-main-view.da-reference-home{padding-left:10px;padding-right:10px}
+  .da-reference-home .da-games-grid,.da-games-grid{gap:9px}
+  .da-reference-home .da-game-card,.da-game-card{height:215px}
+  .da-card-ribbon .da-card-title{font-size:13px}
+}
