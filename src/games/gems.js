@@ -108,6 +108,23 @@ export function createGame() {
         drawGem(ctx, x + 52, y + 45, 27, COLORS[value], elapsed * .12 + index * .2);
         text(ctx, LABELS[value], x + 52, y + 79, 10, "#f1e8d6", "center", 700);
       });
+      // ডান পাশের উল্লম্ব দক্ষতা-মিটার; এটি কেবল ম্যাচের অগ্রগতি দেখায়।
+      rounded(ctx, 660, 186, 38, 232, 9, "#081a13", "rgba(255,201,64,.5)", 2);
+      text(ctx, "ম্যাচ", 679, 170, 10, "#fff3b0", "center", 800);
+      const progress = Math.min(1, matched / 30);
+      if (progress > 0) {
+        const fillHeight = progress * 190;
+        rounded(ctx, 670, 202 + (190 - fillHeight), 18, fillHeight, 7, "#22c55e", "#a7f3d0", 1);
+      }
+      for (let index = 0; index < 5; index += 1) {
+        const lit = matched >= (index + 1) * 6;
+        ctx.fillStyle = lit ? "#fff3b0" : "#3a4a3f";
+        ctx.shadowColor = lit ? "#ffc940" : "transparent";
+        ctx.shadowBlur = lit ? 10 : 0;
+        ctx.beginPath(); ctx.arc(679, 214 + index * 42, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      text(ctx, matched + "/30", 679, 432, 9, "#d7ffe9", "center", 700);
       if (pulse > 0) {
         ctx.fillStyle = "rgba(255,243,176," + (pulse * .12) + ")";
         ctx.fillRect(248, 126, 464, 346);
