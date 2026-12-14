@@ -14,11 +14,13 @@ export function createGame() {
   let score = 0;
   let correct = 0;
   let stoppedCount = 0;
+  let leverPull = 0;
   let feedback = "উপরে দেখানো লক্ষ্য চিহ্নের সঙ্গে রিল মেলাও।";
 
   function stopReel(index) {
     if (index < 0 || index > 2 || stopped[index]) return;
     stopped[index] = true;
+    leverPull = 1;
     stoppedCount += 1;
     stopElapsed[index] = elapsed;
     if (reelIndex[index] === target[index]) {
@@ -39,6 +41,7 @@ export function createGame() {
   return {
     update(dt) {
       elapsed += dt;
+      leverPull = Math.max(0, leverPull - dt * 2.8);
       if (stoppedCount === 3) return;
       for (let index = 0; index < 3; index += 1) {
         if (!stopped[index]) reelIndex[index] = Math.floor((elapsed * (8.6 + index * 1.1) + index * 1.7) % SYMBOLS.length);
@@ -53,6 +56,8 @@ export function createGame() {
       if (command === "stop") {
         const next = stopped.findIndex((value) => !value);
         if (next >= 0) stopReel(next);
+      } else if (["stop-1", "stop-2", "stop-3"].includes(command)) {
+        stopReel(Number(command.at(-1)) - 1);
       }
     },
     key(key) {
@@ -99,7 +104,24 @@ export function createGame() {
         text(ctx, symbol, x + REEL_W / 2, y + 76, symbol === "BAR" ? 20 : 34, "#5c1421", "center", 900);
         text(ctx, frozen ? (reelIndex[index] === target[index] ? "মিলেছে ✓" : "থামানো") : "ঘুরছে", x + REEL_W / 2, y + 128, 10, frozen && reelIndex[index] === target[index] ? "#15803d" : "#7c2d12", "center", 800);
       }
-      text(ctx, "ঠিক চিহ্নে রিল থামাতে ক্যানভাসের রিল অথবা নিচের বোতাম চাপো", 480, 430, 12, "#fff0c2", "center", 600);
+      rounded(ctx, 774, 205, 92, 210, 18, "#210b18", "#ffc940", 4);
+      const leverBase = ctx.createLinearGradient(784, 210, 856, 405);
+      leverBase.addColorStop(0, "#fff3b0"); leverBase.addColorStop(.45, "#b7791f"); leverBase.addColorStop(1, "#3b1d18");
+      rounded(ctx, 792, 220, 56, 174, 13, leverBase, "#ffe7a0", 2);
+      ctx.save();
+      ctx.lineCap = "round"; ctx.strokeStyle = "#d7dde5"; ctx.lineWidth = 13;
+      ctx.beginPath(); ctx.moveTo(820, 285); ctx.lineTo(820 + leverPull * 23, 220 + leverPull * 55); ctx.stroke();
+      const knob = ctx.createRadialGradient(808 + leverPull * 23, 208 + leverPull * 55, 2, 820 + leverPull * 23, 220 + leverPull * 55, 22);
+      knob.addColorStop(0, "#fff3b0"); knob.addColorStop(.48, "#ffc940"); knob.addColorStop(1, "#8b4b10");
+      ctx.fillStyle = knob; ctx.beginPath(); ctx.arc(820 + leverPull * 23, 220 + leverPull * 55, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+      for (let index = 0; index < 3; index += 1) {
+        ctx.fillStyle = stopped[index] ? "#4ade80" : "#fbbf24";
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = stopped[index] ? 10 : 4;
+        ctx.beginPath(); ctx.arc(820, 432 + index * 18, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      text(ctx, "প্রতিটি রিলের নিচের বোতাম বা রিলের ওপর ট্যাপ করে থামাও", 480, 458, 12, "#fff0c2", "center", 600);
       text(ctx, feedback, 480, 515, 13, "#ffe3a0", "center", 800);
       text(ctx, "সঠিক " + correct + "/3", 480, 486, 13, "#c8f7d8", "center", 700);
     },
