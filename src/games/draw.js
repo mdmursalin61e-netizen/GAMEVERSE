@@ -1,9 +1,10 @@
+import { randomFloat, randomInt, randomChoice, secureShuffle } from "./random.js";
 export const W=960,H=540;
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-export const rand=(min,max)=>min+Math.random()*(max-min);
-export const randInt=(min,max)=>Math.floor(rand(min,max+1));
-export const pick=(items)=>items[Math.floor(Math.random()*items.length)];
-export function shuffle(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+export const rand=(min,max)=>min+randomFloat()*(max-min);
+export const randInt=(min,max)=>randomInt(min,max);
+export const pick=(items)=>randomChoice(items);
+export function shuffle(items){return secureShuffle(items);}
 export function rounded(ctx,x,y,w,h,r,fill,stroke=null,lineWidth=2){
  const q=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+q,y);ctx.arcTo(x+w,y,x+w,y+h,q);ctx.arcTo(x+w,y+h,x,y+h,q);ctx.arcTo(x,y+h,x,y,q);ctx.arcTo(x,y,x+w,y,q);ctx.closePath();
  if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
