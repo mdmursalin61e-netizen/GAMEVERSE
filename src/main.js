@@ -1,10 +1,15 @@
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = [
-  { id: 'color', title: 'Lucky Color Challenge', category: 'Puzzle', icon: '◉', tone: 'violet', description: 'Pick a color, reveal the random result, and build your streak. Just a lighthearted color puzzle.', duration: '1–2 min', difficulty: 'Easy', featured: true },
-  { id: 'number', title: 'Number Puzzle', category: 'Logic', icon: '⌗', tone: 'blue', description: 'Use clues to find the hidden number before your attempts run out.', duration: '2–3 min', difficulty: 'Medium', featured: true },
-  { id: 'wheel', title: 'Spin the Wheel', category: 'Casual', icon: '✳', tone: 'pink', description: 'A playful spinning animation that unlocks a fictional badge or demo XP.', duration: 'Under 1 min', difficulty: 'Easy', featured: true },
+  { id: 'color', title: 'Color Match Lab', category: 'Puzzle', icon: '◉', tone: 'violet', description: 'Read the target color and match it from a bright set of swatches.', duration: '1 min', difficulty: 'Easy', featured: true },
+  { id: 'number', title: 'Number Puzzle', category: 'Logic', icon: '⌗', tone: 'blue', description: 'Use higher-or-lower clues to solve a hidden number in five guesses.', duration: '2–3 min', difficulty: 'Medium', featured: true },
+  { id: 'reflex', title: 'Reflex Rush', category: 'Arcade', icon: '⚡', tone: 'pink', description: 'Tap the moving target before the short round timer runs out.', duration: '15 sec', difficulty: 'Easy', featured: true },
   { id: 'memory', title: 'Memory Match', category: 'Brain', icon: '▦', tone: 'cyan', description: 'Flip cards, find matching pairs, and train your visual memory.', duration: '2–4 min', difficulty: 'Medium', featured: true },
-  { id: 'quiz', title: 'Quick Quiz', category: 'Trivia', icon: '✦', tone: 'orange', description: 'Answer five quick general-knowledge questions and collect a score.', duration: '2 min', difficulty: 'Easy', featured: true },
+  { id: 'quiz', title: 'Quick Quiz', category: 'Trivia', icon: '✦', tone: 'orange', description: 'Answer five quick general-knowledge questions and review explanations.', duration: '2 min', difficulty: 'Easy', featured: true },
+  { id: 'word', title: 'Word Scramble', category: 'Words', icon: 'Aa', tone: 'blue', description: 'Unscramble a useful word using a short clue.', duration: '1–2 min', difficulty: 'Easy', featured: false },
+  { id: 'pattern', title: 'Pattern Recall', category: 'Brain', icon: '◇', tone: 'violet', description: 'Remember a sequence of shapes and repeat it in the right order.', duration: '1 min', difficulty: 'Medium', featured: false },
+  { id: 'maze', title: 'Maze Escape', category: 'Adventure', icon: '⌘', tone: 'cyan', description: 'Find a clear route through a small maze using directional controls.', duration: '2 min', difficulty: 'Medium', featured: false },
+  { id: 'bubble', title: 'Number Bubbles', category: 'Arcade', icon: '◎', tone: 'orange', description: 'Tap numbered bubbles in ascending order with as few mistakes as possible.', duration: '1 min', difficulty: 'Easy', featured: false },
+  { id: 'shape', title: 'Shape Logic', category: 'Logic', icon: '△', tone: 'pink', description: 'Solve three short visual and number-pattern questions.', duration: '2 min', difficulty: 'Medium', featured: false },
 ];
 const QUIZ_QUESTIONS = [
   { q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], answer: 1, note: 'Mars looks reddish because of iron-rich dust on its surface.' },
@@ -14,6 +19,26 @@ const QUIZ_QUESTIONS = [
   { q: 'Which instrument measures temperature?', options: ['Barometer', 'Thermometer', 'Compass', 'Ruler'], answer: 1, note: 'A thermometer measures how hot or cold something is.' },
 ];
 const AVATARS = ['🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🐙', '🦄'];
+const COLOR_CHOICES = [
+  { name: 'Violet', value: '#9b7cff' },
+  { name: 'Aqua', value: '#39c9e8' },
+  { name: 'Coral', value: '#ff8a78' },
+  { name: 'Lime', value: '#b5df69' },
+];
+const PATTERN_SYMBOLS = ['●', '▲', '■', '◆'];
+const WORD_BANK = [
+  { word: 'PLANET', hint: 'A world that travels around a star.' },
+  { word: 'GARDEN', hint: 'A place where flowers and vegetables grow.' },
+  { word: 'PUZZLE', hint: 'A problem that needs thought to solve.' },
+  { word: 'BRIDGE', hint: 'A structure built to cross a river or road.' },
+  { word: 'POCKET', hint: 'A small fabric space in clothing.' },
+];
+const SHAPE_PUZZLES = [
+  { prompt: '▲   ●   ▲   ●   ?', options: ['▲', '●', '■', '◆'], answer: 0, note: 'The triangle and circle alternate.' },
+  { prompt: '2   →   4   →   8   →   ?', options: ['10', '12', '14', '16'], answer: 3, note: 'Each number is doubled.' },
+  { prompt: 'A   C   E   G   ?', options: ['H', 'I', 'J', 'K'], answer: 1, note: 'The sequence skips one letter each time.' },
+];
+const MAZE_WALLS = new Set([1, 6, 8, 13, 17, 18, 21]);
 const DEFAULT_STATE = {
   profile: { username: 'NovaPlayer', avatar: '🧑‍🚀', xp: 245, createdAt: Date.now() },
   history: [
@@ -176,7 +201,7 @@ function sidebar() {
   const mainNav = [['home', '⌂', 'Home'], ['games', '▣', 'Games'], ['profile', '◉', 'My profile'], ['history', '◷', 'Game history'], ['leaderboard', '♜', 'Leaderboard']];
   const infoNav = [['about', '✧', 'About GAMEVERSE'], ['help', '?', 'Help & FAQ'], ['admin', '⚙', 'Demo admin']];
   const active = (route) => state.route === route || (route === 'games' && state.route.startsWith('game/'));
-  return `<aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark">G<span>✦</span></span><span class="brand-copy">GAME<span>VERSE</span><small>PLAY. EXPLORE. ENJOY.</small></span></a><div class="sidebar-label">MENU</div><nav class="side-nav">${mainNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span>${route === 'games' ? '<span class="nav-count">05</span>' : ''}</button>`).join('')}</nav><div class="sidebar-label secondary-label">DISCOVER</div><nav class="side-nav">${infoNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav><div class="sidebar-spacer"></div><div class="sidebar-demo"><div class="demo-orb">✦</div><strong>Free to play.<br/>Made for fun.</strong><p>Every score is fictional. No money, no payments, ever.</p><span class="demo-tag">100% DEMO EXPERIENCE</span></div><div class="sidebar-footer"><span>© 2026 GAMEVERSE</span><span class="status-dot"></span><span>All systems playful</span></div></aside>`;
+  return `<aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark">G<span>✦</span></span><span class="brand-copy">GAME<span>VERSE</span><small>PLAY. EXPLORE. ENJOY.</small></span></a><div class="sidebar-label">MENU</div><nav class="side-nav">${mainNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span>${route === 'games' ? '<span class="nav-count">10</span>' : ''}</button>`).join('')}</nav><div class="sidebar-label secondary-label">DISCOVER</div><nav class="side-nav">${infoNav.map(([route, icon, label]) => `<button class="nav-link ${active(route) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav><div class="sidebar-spacer"></div><div class="sidebar-demo"><div class="demo-orb">✦</div><strong>Free to play.<br/>Made for fun.</strong><p>Every score is fictional. No money, no payments, ever.</p><span class="demo-tag">100% DEMO EXPERIENCE</span></div><div class="sidebar-footer"><span>© 2026 GAMEVERSE</span><span class="status-dot"></span><span>All systems playful</span></div></aside>`;
 }
 function mobileNav() {
   const items = [['home', '⌂', 'Home'], ['games', '▣', 'Games'], ['leaderboard', '♜', 'Ranks'], ['profile', '◉', 'Profile']];
@@ -199,7 +224,7 @@ function xpCard() {
 function homePage() {
   const recent = data.history.slice(0, 3);
   const featured = GAME_CATALOG.filter((game) => getGame(game.id).featured).slice(0, 3).map((game) => getGame(game.id));
-  return `<section class="hero"><div class="hero-noise"></div><div class="hero-copy"><div class="hero-kicker"><span class="sparkle">✦</span> YOUR NEXT PLAYGROUND <span class="kicker-line"></span></div><h1>Play beyond<br/><span>the ordinary.</span></h1><p>Jump into quick challenges, sharpen your mind, and make every little win count. Your fun zone starts here.</p><div class="hero-actions"><button class="primary-button" data-action="navigate" data-route="games">Explore games <span>↗</span></button><button class="text-button" data-action="navigate" data-route="about">Discover GAMEVERSE <span>→</span></button></div><div class="hero-trust"><span><i>✓</i> Always free</span><span><i>✓</i> No payments</span><span><i>✓</i> Just for fun</span></div></div><div class="hero-visual"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-core"><span class="core-star">✦</span><span class="core-word">GAME<br/>VERSE</span></div><div class="floating-chip chip-top"><span>⚡</span><div><b>LEVEL UP</b><small>One game at a time</small></div></div><div class="floating-chip chip-bottom"><span>🎮</span><div><b>5 MINI GAMES</b><small>Pick your next challenge</small></div></div><div class="hero-spark spark-a">✧</div><div class="hero-spark spark-b">✦</div></div><div class="hero-bottomline"><span>01 / 05</span><span class="hero-scroll">SCROLL TO EXPLORE <i>↓</i></span><span>DEMO WORLD</span></div></section><div class="demo-banner"><span class="banner-shield">ⓘ</span><div><strong>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</strong><small>GAMEVERSE is a demo-only experience. Scores and points are fictional and cannot be exchanged for anything.</small></div><span class="banner-demo">DEMO ONLY</span></div><section class="dashboard-grid"><div class="section-main"><div class="section-title-row"><div><div class="eyebrow">PICK YOUR EXPERIENCE</div><h2>Featured games <span class="title-dot">.</span></h2></div><button class="view-link" data-action="navigate" data-route="games">View all games <span>→</span></button></div><div class="featured-grid">${featured.map((game) => gameCard(game, true)).join('')}</div><div class="section-title-row popular-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recently played</h2></div><button class="view-link" data-action="navigate" data-route="history">See history <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(historyRow).join('')}</div>` : emptyState('◷', 'No games played yet', 'Your game sessions will appear here.')}</div><aside class="dashboard-aside">${xpCard()}<div class="daily-card"><div class="daily-top"><span class="daily-icon">✦</span><span class="daily-tag">DAILY CHALLENGE</span></div><h3>A little fun<br/>goes a long way.</h3><p>Play any mini game today and collect a bonus demo badge.</p><div class="daily-reward"><span>🏅</span><div><b>Daily Explorer</b><small>+10 demo XP · Fictional</small></div></div><button class="daily-button" data-action="daily-challenge" ${isDailyClaimed() ? 'disabled' : ''}>${isDailyClaimed() ? 'Completed today ✓' : 'Start a game'} <span>↗</span></button></div><div class="mini-leader-card"><div class="mini-title"><b>Top explorers</b><button data-action="navigate" data-route="leaderboard">All ranks →</button></div>${leaderboardEntries().slice(0, 3).map((entry, i) => `<div class="mini-rank"><span class="rank-number">0${i + 1}</span><span class="mini-avatar">${safe(entry.avatar)}</span><span class="mini-player">${safe(entry.name)}</span><b>${entry.score.toLocaleString()} <small>PTS</small></b></div>`).join('')}</div></aside></section><section class="category-strip"><div><div class="eyebrow">FIND YOUR FLOW</div><h2>Every mood, a new game.</h2></div><div class="category-pills"><button data-action="set-category" data-category="Puzzle">◉ Puzzle</button><button data-action="set-category" data-category="Logic">⌗ Logic</button><button data-action="set-category" data-category="Brain">▦ Brain</button><button data-action="set-category" data-category="Trivia">✦ Trivia</button><button data-action="set-category" data-category="Casual">✳ Casual</button></div></section><footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><span>Free demo entertainment · No monetary features</span><button data-action="navigate" data-route="terms">Terms & privacy</button></footer>`;
+  return `<section class="hero"><div class="hero-noise"></div><div class="hero-copy"><div class="hero-kicker"><span class="sparkle">✦</span> YOUR NEXT PLAYGROUND <span class="kicker-line"></span></div><h1>Play beyond<br/><span>the ordinary.</span></h1><p>Jump into quick challenges, sharpen your mind, and make every little win count. Your fun zone starts here.</p><div class="hero-actions"><button class="primary-button" data-action="navigate" data-route="games">Explore games <span>↗</span></button><button class="text-button" data-action="navigate" data-route="about">Discover GAMEVERSE <span>→</span></button></div><div class="hero-trust"><span><i>✓</i> Always free</span><span><i>✓</i> No payments</span><span><i>✓</i> Just for fun</span></div></div><div class="hero-visual"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-core"><span class="core-star">✦</span><span class="core-word">GAME<br/>VERSE</span></div><div class="floating-chip chip-top"><span>⚡</span><div><b>LEVEL UP</b><small>One game at a time</small></div></div><div class="floating-chip chip-bottom"><span>🎮</span><div><b>5 MINI GAMES</b><small>Pick your next challenge</small></div></div><div class="hero-spark spark-a">✧</div><div class="hero-spark spark-b">✦</div></div><div class="hero-bottomline"><span>01 / 10</span><span class="hero-scroll">SCROLL TO EXPLORE <i>↓</i></span><span>DEMO WORLD</span></div></section><div class="demo-banner"><span class="banner-shield">ⓘ</span><div><strong>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</strong><small>GAMEVERSE is a demo-only experience. Scores and points are fictional and cannot be exchanged for anything.</small></div><span class="banner-demo">DEMO ONLY</span></div><section class="dashboard-grid"><div class="section-main"><div class="section-title-row"><div><div class="eyebrow">PICK YOUR EXPERIENCE</div><h2>Featured games <span class="title-dot">.</span></h2></div><button class="view-link" data-action="navigate" data-route="games">View all games <span>→</span></button></div><div class="featured-grid">${featured.map((game) => gameCard(game, true)).join('')}</div><div class="section-title-row popular-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recently played</h2></div><button class="view-link" data-action="navigate" data-route="history">See history <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(historyRow).join('')}</div>` : emptyState('◷', 'No games played yet', 'Your game sessions will appear here.')}</div><aside class="dashboard-aside">${xpCard()}<div class="daily-card"><div class="daily-top"><span class="daily-icon">✦</span><span class="daily-tag">DAILY CHALLENGE</span></div><h3>A little fun<br/>goes a long way.</h3><p>Play any mini game today and collect a bonus demo badge.</p><div class="daily-reward"><span>🏅</span><div><b>Daily Explorer</b><small>+10 demo XP · Fictional</small></div></div><button class="daily-button" data-action="daily-challenge" ${isDailyClaimed() ? 'disabled' : ''}>${isDailyClaimed() ? 'Completed today ✓' : 'Start a game'} <span>↗</span></button></div><div class="mini-leader-card"><div class="mini-title"><b>Top explorers</b><button data-action="navigate" data-route="leaderboard">All ranks →</button></div>${leaderboardEntries().slice(0, 3).map((entry, i) => `<div class="mini-rank"><span class="rank-number">0${i + 1}</span><span class="mini-avatar">${safe(entry.avatar)}</span><span class="mini-player">${safe(entry.name)}</span><b>${entry.score.toLocaleString()} <small>PTS</small></b></div>`).join('')}</div></aside></section><section class="category-strip"><div><div class="eyebrow">FIND YOUR FLOW</div><h2>Every mood, a new game.</h2></div><div class="category-pills"><button data-action="set-category" data-category="Puzzle">◉ Puzzle</button><button data-action="set-category" data-category="Logic">⌗ Logic</button><button data-action="set-category" data-category="Brain">▦ Brain</button><button data-action="set-category" data-category="Trivia">✦ Trivia</button><button data-action="set-category" data-category="Casual">✳ Casual</button></div></section><footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><span>Free demo entertainment · No monetary features</span><button data-action="navigate" data-route="terms">Terms & privacy</button></footer>`;
 }
 function leaderboardEntries() {
   const entries = [
@@ -220,9 +245,9 @@ function historyRow(item) {
 }
 function emptyState(icon, title, text) { return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${text}</p></div>`; }
 function gamesPage() {
-  const categories = ['All', 'Puzzle', 'Logic', 'Casual', 'Brain', 'Trivia'];
+  const categories = ['All', 'Puzzle', 'Logic', 'Arcade', 'Brain', 'Trivia', 'Words', 'Adventure'];
   const filtered = GAME_CATALOG.map((game) => getGame(game.id)).filter((game) => (state.category === 'All' || game.category === state.category) && `${game.title} ${game.description} ${game.category}`.toLowerCase().includes(state.search.toLowerCase()));
-  return `${pageHeading('THE GAME LIBRARY', 'Find your next <span>challenge.</span>', 'Five original mini games. One place to explore, learn, and enjoy.', '<span class="heading-counter">05 <small>GAMES</small></span>')}<div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="Search games..." value="${safe(state.search)}" aria-label="Search games"/><kbd>⌘ K</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category}</button>`).join('')}</div></div><div class="library-intro"><span>SHOWING <b>${filtered.length.toString().padStart(2, '0')}</b> GAMES</span><span>ALL GAMES ARE FREE · DEMO ONLY</span></div>${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'No games found', 'Try another search or choose a different category.')}<div class="library-footnote">✦ Your progress is saved locally in this browser. Demo XP has no cash value.</div>`;
+  return `${pageHeading('THE GAME LIBRARY', 'Find your next <span>challenge.</span>', 'Five original mini games. One place to explore, learn, and enjoy.', '<span class="heading-counter">10 <small>GAMES</small></span>')}<div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="Search games..." value="${safe(state.search)}" aria-label="Search games"/><kbd>⌘ K</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category}</button>`).join('')}</div></div><div class="library-intro"><span>SHOWING <b>${filtered.length.toString().padStart(2, '0')}</b> GAMES</span><span>ALL GAMES ARE FREE · DEMO ONLY</span></div>${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'No games found', 'Try another search or choose a different category.')}<div class="library-footnote">✦ Your progress is saved locally in this browser. Demo XP has no cash value.</div>`;
 }
 function profilePage() {
   const achievements = [
@@ -279,12 +304,17 @@ function adminPage() {
 }
 function gameInstructions(game) {
   const tips = {
-    color: ['Choose one of the four colors below.', 'A random color will be revealed.', 'Match the result to earn a small demo XP bonus.'],
-    number: ['A secret number between 1 and 20 is waiting.', 'Enter a guess and use the higher/lower hints.', 'Find it within five attempts to earn more demo XP.'],
-    wheel: ['Press the spin button to start the visual animation.', 'The wheel lands on a fictional badge or demo XP.', 'There are no prizes, purchases, or monetary rewards.'],
+    color: ['Read the target color name.', 'Choose the matching color swatch.', 'Review your answer and try again.'],
+    number: ['A secret number between 1 and 20 is waiting.', 'Enter a guess and use the higher/lower hints.', 'Find it within five attempts.'],
+    reflex: ['Tap the bright target as quickly as you can.', 'The round lasts for 15 seconds.', 'Your score is based only on successful taps.'],
     memory: ['Flip two cards at a time to find matching symbols.', 'Matched pairs stay open; mismatches flip back.', 'Match all six pairs with as few moves as you can.'],
-    quiz: ['Answer five general-knowledge questions.', 'Each question has a short countdown.', 'Earn points for correct answers and review the explanations.'],
-  }[game.id];
+    quiz: ['Answer five general-knowledge questions.', 'Each question has a short countdown.', 'Review the explanations after the quiz.'],
+    word: ['Look at the scrambled letters.', 'Read the clue and enter your answer.', 'Submit one answer to finish the round.'],
+    pattern: ['Study the four-symbol sequence.', 'Hide the pattern when you are ready.', 'Repeat the symbols in the same order.'],
+    maze: ['Start in the top-left corner.', 'Use the arrow controls to move around walls.', 'Reach the star at the bottom-right corner.'],
+    bubble: ['Find the number 1 first.', 'Continue in ascending order up to 9.', 'Try to finish with fewer mistakes.'],
+    shape: ['Read the visual or number pattern.', 'Choose the option that comes next.', 'Solve all three short logic puzzles.'],
+  }[game.id] || [];
   return `<div class="instruction-list">${tips.map((tip, i) => `<div><span>0${i + 1}</span><p>${tip}</p></div>`).join('')}</div>`;
 }
 function gameIntro(game) {
@@ -294,17 +324,14 @@ function gameHeader(game, label = 'GAME IN PROGRESS') {
   return `<div class="game-play-head"><div><span class="eyebrow">${label}</span><h2>${safe(game.title)}</h2></div><span class="demo-pill">DEMO ONLY</span></div>`;
 }
 function colorGame() {
-  const colors = [{ name: 'Violet', value: '#9b7cff' }, { name: 'Aqua', value: '#39c9e8' }, { name: 'Coral', value: '#ff8a78' }, { name: 'Lime', value: '#b5df69' }];
-  return `${gameHeader(getGame('color'))}<div class="play-panel color-panel"><div class="play-instruction"><span class="step-count">01 / 01</span><h3>Which color will appear?</h3><p>Pick one color. The game will reveal a random result—no stakes, just a playful challenge.</p></div><div class="color-options">${colors.map((c) => `<button class="color-choice" data-action="choose-color" data-color="${c.name}" style="--swatch:${c.value}" ${state.game.choice ? 'disabled' : ''}><span></span><b>${c.name}</b></button>`).join('')}</div>${state.game.choice ? `<div class="color-result"><div class="result-swatch" style="--swatch:${colors.find((c) => c.name === state.game.resultColor)?.value}"></div><div><span class="eyebrow">RANDOM RESULT</span><h3>${safe(state.game.resultColor)}</h3><p>${state.game.match ? 'Nice match! You picked the color correctly.' : `You picked ${safe(state.game.choice)}. Try another round for fun!`}</p></div></div><button class="primary-button" data-action="finish-color">See my result →</button>` : '<div class="game-tip">✦ You get one pick per round. Every result is randomly generated.</div>'}</div>`;
+  const target = state.game.targetColor || COLOR_CHOICES[0].name;
+  const chosen = state.game.choice;
+  return `${gameHeader(getGame('color'))}<div class="play-panel color-panel"><div class="play-instruction"><span class="step-count">COLOR RECOGNITION · 1 ROUND</span><h3>Find this color: <span class="color-target-name">${safe(target)}</span></h3><p>Choose the matching swatch. This is a simple visual-learning challenge with no prizes or random rewards.</p></div><div class="color-options">${COLOR_CHOICES.map((c) => `<button class="color-choice" data-action="choose-color" data-color="${c.name}" style="--swatch:${c.value}" ${chosen ? 'disabled' : ''}><span></span><b>${c.name}</b></button>`).join('')}</div>${chosen ? `<div class="color-result"><div class="result-swatch" style="--swatch:${COLOR_CHOICES.find((c) => c.name === target)?.value}"></div><div><span class="eyebrow">YOUR ANSWER</span><h3>${safe(chosen)}</h3><p>${state.game.match ? 'Correct match! Great color recognition.' : `The target was ${safe(target)}. You can practise again.`}</p></div></div><button class="primary-button" data-action="finish-color">See my result →</button>` : '<div class="game-tip">✦ Read the color name and select the same color swatch.</div>'}</div>`;
 }
 function numberGame() {
   const attempts = state.game.attempts || [];
   const done = state.game.done;
   return `${gameHeader(getGame('number'))}<div class="play-panel number-panel"><div class="number-topline"><span class="step-count">FIND THE NUMBER · 1–20</span><span class="attempt-counter">${Math.max(0, 5 - attempts.length)} guesses left</span></div><div class="number-secret">${done ? state.game.secret : '?'}<small>${done ? 'SECRET NUMBER' : 'HIDDEN NUMBER'}</small></div><p class="number-prompt">${done ? (state.game.won ? 'You found it!' : 'Round complete!') : 'Enter your guess and follow the hints.'}</p>${!done ? `<form id="number-form" class="number-input-row"><input name="guess" type="number" min="1" max="20" placeholder="1 – 20" required aria-label="Your number guess"/><button class="primary-button" type="submit">Guess <span>→</span></button></form>` : `<div class="number-final-note">${state.game.won ? '✦ Brilliant logic! You solved the puzzle.' : `The hidden number was ${state.game.secret}. Give it another try!`}</div><div class="number-done-actions"><button class="primary-button" data-action="finish-number">See my result →</button><button class="outline-button" data-action="restart-game" data-game="number">Play again ↻</button></div>`}<div class="guess-history">${attempts.map((entry) => `<span class="guess-chip ${entry.hint}">${entry.value} <small>${entry.hint === 'higher' ? '↑' : entry.hint === 'lower' ? '↓' : '✓'}</small></span>`).join('') || '<span class="guess-placeholder">Your guesses will appear here</span>'}</div><div class="game-tip">↑ Higher · ↓ Lower · ✓ Correct. Five attempts available.</div></div>`;
-}
-function wheelGame() {
-  const segments = ['+8 XP', '+6 XP', '+10 XP', '+12 XP', '+5 XP', '+9 XP'];
-  return `${gameHeader(getGame('wheel'))}<div class="play-panel wheel-panel"><div class="play-instruction"><span class="step-count">A LITTLE RANDOM FUN</span><h3>${state.game.spinning ? 'The wheel is spinning…' : state.game.reward ? 'A little something for your profile!' : 'Give it a spin.'}</h3><p>${state.game.reward ? `You unlocked ${safe(state.game.reward.label)}. ${state.game.reward.xp} fictional demo XP added to your profile.` : 'Spin the decorative wheel to reveal a fictional badge or demo XP. No prizes or monetary rewards.'}</p></div><div class="wheel-stage"><div class="wheel-pointer">▼</div><div class="wheel-wheel ${state.game.spinning ? 'spinning' : ''} ${state.game.reward ? 'landed' : ''}" style="--wheel-rotation:${state.game.rotation || 0}deg"><div class="wheel-center">✦</div>${segments.map((item, i) => `<span class="wheel-label label-${i}">${safe(item)}</span>`).join('')}</div></div>${state.game.reward ? `<div class="wheel-reward"><span>${state.game.reward.icon}</span><div><b>${safe(state.game.reward.label)}</b><small>Fictional demo reward · No cash value</small></div></div><button class="primary-button" data-action="finish-wheel">Collect demo result →</button>` : `<button class="primary-button wheel-spin-button" data-action="spin-wheel" ${state.game.spinning ? 'disabled' : ''}>${state.game.spinning ? 'Spinning…' : 'Spin the wheel ↻'}</button>`}<div class="game-tip">The wheel is decorative. It only awards fictional badges or demo XP.</div></div>`;
 }
 const MEMORY_SYMBOLS = ['☀', '☾', '✿', '♢', '⚡', '☁'];
 function memoryGame() {
@@ -320,6 +347,47 @@ function quizGame() {
   }
   return `${gameHeader(getGame('quiz'))}<div class="play-panel quiz-panel"><div class="quiz-progress"><div><span>QUESTION ${index + 1} OF 5</span><b>${state.game.correct || 0} correct</b></div><div class="quiz-progress-track"><span style="width:${(index / 5) * 100}%"></span></div></div><div class="quiz-timer"><span>⏱</span> ${state.game.seconds ?? 12}s</div><div class="quiz-question"><div class="eyebrow">QUICK KNOWLEDGE CHECK</div><h3>${safe(question.q)}</h3><div class="quiz-options">${question.options.map((option, i) => `<button class="quiz-option" data-action="answer-quiz" data-answer="${i}"><span>${String.fromCharCode(65 + i)}</span>${safe(option)}<i>↗</i></button>`).join('')}</div></div><div class="game-tip">One point for each correct answer. A fresh timer starts for each question.</div></div>`;
 }
+function reflexGame() {
+  return `${gameHeader(getGame('reflex'))}<div class="play-panel reflex-panel"><div class="play-instruction"><span class="step-count">15 SECOND CHALLENGE</span><h3>Tap the bright target!</h3><p>Tap the target as many times as you can before the clock reaches zero. No purchases, prizes, or random rewards.</p></div><div class="reflex-score-row"><div><b>${state.game.taps || 0}</b><small>SUCCESSFUL TAPS</small></div><div><b class="reflex-time">${state.game.seconds ?? 15}s</b><small>TIME LEFT</small></div></div><div class="reflex-play-area"><button class="reflex-target" data-action="tap-reflex" aria-label="Tap the target" ${state.game.seconds <= 0 ? 'disabled' : ''}>✦</button></div><div class="game-tip">Every tap adds a score point. This is only a reaction-time exercise.</div></div>`;
+}
+function scrambleLetters(word) {
+  const letters = word.split('');
+  let mixed = letters.slice().sort(() => Math.random() - 0.5).join('');
+  if (mixed === word) mixed = letters.slice(1).join('') + letters[0];
+  return mixed;
+}
+function wordGame() {
+  const done = state.game.done;
+  return `${gameHeader(getGame('word'))}<div class="play-panel word-panel"><div class="play-instruction"><span class="step-count">WORD CHALLENGE</span><h3>Put the letters in order</h3><p>Use the clue to solve the scrambled word.</p></div><div class="word-scramble">${(state.game.scrambled || '').split('').map((letter) => `<span>${safe(letter)}</span>`).join('')}</div><div class="word-hint"><span>CLUE</span><b>${safe(state.game.hint || '')}</b></div>${done ? `<div class="word-feedback ${state.game.won ? 'correct' : 'try-again'}">${state.game.won ? 'Correct! Nicely solved.' : `Good try. The word was ${safe(state.game.word)}.`}</div><button class="primary-button" data-action="finish-word">See my result →</button>` : '<form id="word-form" class="word-answer-row"><label for="word-answer">Your answer</label><div><input id="word-answer" name="answer" maxlength="12" autocomplete="off" placeholder="Type the word" required/><button class="primary-button" type="submit">Check →</button></div></form>'}<div class="game-tip">Words are randomly selected from a small educational practice list.</div></div>`;
+}
+function patternGame() {
+  const sequence = state.game.sequence || [];
+  const done = state.game.done;
+  return `${gameHeader(getGame('pattern'))}<div class="play-panel pattern-panel"><div class="play-instruction"><span class="step-count">SEQUENCE MEMORY</span><h3>${state.game.showing ? 'Remember this pattern' : done ? (state.game.won ? 'Pattern completed!' : 'Round complete') : 'Repeat the pattern'}</h3><p>${state.game.showing ? 'Study the symbols from left to right, then hide them and repeat the order.' : 'Select the symbols in the exact same order.'}</p></div><div class="pattern-preview ${state.game.showing ? '' : 'hidden-pattern'}">${sequence.map((symbol) => `<span>${state.game.showing ? symbol : '?'}</span>`).join('')}</div>${state.game.showing ? '<button class="primary-button" data-action="hide-pattern">I am ready →</button>' : done ? `<div class="word-feedback ${state.game.won ? 'correct' : 'try-again'}">${state.game.won ? 'Excellent memory!' : 'The sequence did not match this time.'}</div><button class="primary-button" data-action="finish-pattern">See my result →</button>` : `<div class="pattern-progress">Your sequence: ${(state.game.input || []).length} / ${sequence.length}</div><div class="pattern-keys">${PATTERN_SYMBOLS.map((symbol) => `<button data-action="pattern-key" data-symbol="${symbol}" aria-label="Choose ${symbol}">${symbol}</button>`).join('')}</div>`}<div class="game-tip">A short memory exercise using simple shapes and symbols.</div></div>`;
+}
+function mazeGame() {
+  const position = state.game.position ?? 0;
+  const done = state.game.done;
+  const cells = Array.from({ length: 25 }, (_, index) => {
+    const classes = ['maze-cell'];
+    if (MAZE_WALLS.has(index)) classes.push('wall');
+    if (index === position) classes.push('player');
+    if (index === 24) classes.push('goal');
+    return `<span class="${classes.join(' ')}" ${index === position ? 'aria-label="Your position"' : ''}>${index === position ? '●' : index === 24 ? '★' : MAZE_WALLS.has(index) ? '' : ''}</span>`;
+  }).join('');
+  return `${gameHeader(getGame('maze'))}<div class="play-panel maze-panel"><div class="play-instruction"><span class="step-count">5 × 5 MAZE</span><h3>${done ? 'Exit reached!' : 'Find the star'}</h3><p>Move from the green start marker to the star. Dark blocks are walls.</p></div><div class="maze-grid" role="img" aria-label="Maze board">${cells}</div><div class="maze-controls"><button data-action="maze-move" data-dir="up" aria-label="Move up">↑</button><div><button data-action="maze-move" data-dir="left" aria-label="Move left">←</button><button data-action="maze-move" data-dir="down" aria-label="Move down">↓</button><button data-action="maze-move" data-dir="right" aria-label="Move right">→</button></div></div><div class="maze-status">Moves: <b>${state.game.moves || 0}</b></div>${done ? '<button class="primary-button" data-action="finish-maze">See my result →</button>' : ''}<div class="game-tip">Use the arrow controls. You cannot move through walls or outside the board.</div></div>`;
+}
+function bubbleGame() {
+  const selected = state.game.selected || [];
+  const done = selected.length === 9;
+  return `${gameHeader(getGame('bubble'))}<div class="play-panel bubble-panel"><div class="play-instruction"><span class="step-count">NUMBER ORDER</span><h3>Pop the numbers in order</h3><p>Tap 1, then 2, then 3, all the way to 9. Try to avoid mistakes.</p></div><div class="bubble-grid">${(state.game.bubbles || []).map((number) => `<button class="number-bubble ${selected.includes(number) ? 'popped' : ''}" data-action="bubble-pop" data-number="${number}" ${selected.includes(number) || done ? 'disabled' : ''}>${selected.includes(number) ? '✓' : number}</button>`).join('')}</div><div class="bubble-progress">Next number: <b>${done ? 'Complete' : state.game.nextNumber}</b> · Mistakes: <b>${state.game.mistakes || 0}</b></div>${done ? '<button class="primary-button" data-action="finish-bubble">See my result →</button>' : ''}<div class="game-tip">This is a number-order and attention exercise. No random rewards are given.</div></div>`;
+}
+function shapeGame() {
+  const index = state.game.index || 0;
+  const done = state.game.done;
+  const puzzle = SHAPE_PUZZLES[Math.min(index, SHAPE_PUZZLES.length - 1)];
+  return `${gameHeader(getGame('shape'))}<div class="play-panel shape-panel"><div class="shape-progress"><span>PUZZLE ${Math.min(index + 1, 3)} OF 3</span><b>${state.game.correct || 0} correct</b></div><div class="play-instruction"><span class="step-count">LOGIC PRACTICE</span><h3>${done ? 'All puzzles complete!' : 'What comes next?'}</h3><p>${done ? 'Review your result and play again to practise.' : 'Choose the answer that completes the pattern.'}</p></div>${done ? `<div class="word-feedback correct">You solved ${state.game.correct} of 3 puzzles.</div><button class="primary-button" data-action="finish-shape">See my result →</button>` : `<div class="shape-pattern">${safe(puzzle.prompt)}</div><div class="shape-options">${puzzle.options.map((option, i) => `<button data-action="shape-answer" data-answer="${i}">${safe(option)}</button>`).join('')}</div><div class="game-tip">Hint: ${safe(puzzle.note)}</div>`}</div>`;
+}
 function gameResult(game) {
   const result = state.game.result || { score: 0, xp: 0, summary: 'Round completed.' };
   return `${gameHeader(game, 'ROUND COMPLETE')}<div class="result-panel"><div class="result-confetti">✦</div><span class="eyebrow">NICE PLAYING, ${safe(data.profile.username.toUpperCase())}</span><h2>Round <span>complete.</span></h2><p>${safe(result.summary)}</p><div class="result-score-grid"><div><span>${Number(result.score).toLocaleString()}</span><small>DEMO SCORE</small></div><div><span>+${result.xp}</span><small>DEMO XP EARNED</small></div><div><span>LV ${xpLevel()}</span><small>YOUR LEVEL</small></div></div>${result.newAchievements?.length ? `<div class="new-badges"><b>✦ New achievement unlocked</b><span>${result.newAchievements.map(safe).join(' · ')}</span></div>` : ''}<div class="result-disclaimer">ⓘ All points and scores are fictional and have no monetary value.</div><div class="result-actions"><button class="primary-button" data-action="restart-game" data-game="${game.id}">Play again ↻</button><button class="outline-button" data-action="navigate" data-route="games">Explore other games</button></div></div>`;
@@ -330,7 +398,7 @@ function gamePage(id) {
   state.gameId = id;
   let content;
   if (state.phase === 'intro') content = gameIntro(game);
-  else if (state.phase === 'playing') content = id === 'color' ? colorGame() : id === 'number' ? numberGame() : id === 'wheel' ? wheelGame() : id === 'memory' ? memoryGame() : quizGame();
+  else if (state.phase === 'playing') content = id === 'color' ? colorGame() : id === 'number' ? numberGame() : id === 'reflex' ? reflexGame() : id === 'memory' ? memoryGame() : id === 'quiz' ? quizGame() : id === 'word' ? wordGame() : id === 'pattern' ? patternGame() : id === 'maze' ? mazeGame() : id === 'bubble' ? bubbleGame() : shapeGame();
   else content = gameResult(game);
   return content;
 }
@@ -348,13 +416,50 @@ function startGame(id) {
   state.gameId = id;
   state.phase = 'playing';
   state.game = {};
+  if (id === 'color') state.game.targetColor = COLOR_CHOICES[Math.floor(Math.random() * COLOR_CHOICES.length)].name;
   if (id === 'number') state.game.secret = Math.floor(Math.random() * 20) + 1;
+  if (id === 'reflex') { state.game.taps = 0; state.game.seconds = 15; startReflexTimer(); }
+  if (id === 'word') {
+    const entry = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
+    state.game.word = entry.word;
+    state.game.hint = entry.hint;
+    state.game.scrambled = scrambleLetters(entry.word);
+  }
+  if (id === 'pattern') {
+    state.game.sequence = Array.from({ length: 4 }, () => PATTERN_SYMBOLS[Math.floor(Math.random() * PATTERN_SYMBOLS.length)]);
+    state.game.input = [];
+    state.game.showing = true;
+  }
+  if (id === 'maze') { state.game.position = 0; state.game.moves = 0; }
+  if (id === 'bubble') {
+    state.game.bubbles = Array.from({ length: 9 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    state.game.selected = [];
+    state.game.nextNumber = 1;
+    state.game.mistakes = 0;
+  }
+  if (id === 'shape') { state.game.index = 0; state.game.correct = 0; }
   if (id === 'memory') {
     state.game.cards = [...MEMORY_SYMBOLS, ...MEMORY_SYMBOLS].map((symbol, i) => ({ symbol, key: `${i}-${Math.random()}` })).sort(() => Math.random() - 0.5).map((card) => ({ ...card, open: false, matched: false }));
     state.game.moves = 0; state.game.matches = 0; state.game.locked = false;
   }
   if (id === 'quiz') { state.game.index = 0; state.game.correct = 0; state.game.seconds = 12; state.game.answers = []; startQuizTimer(); }
   render();
+}
+function startReflexTimer() {
+  if (state.reflexTimer !== null) clearInterval(state.reflexTimer);
+  state.reflexTimer = setInterval(() => {
+    if (state.route !== 'game/reflex' || state.phase !== 'playing') {
+      clearGameTimers();
+      return;
+    }
+    state.game.seconds = Math.max(0, (state.game.seconds || 0) - 1);
+    const timer = document.querySelector('.reflex-time');
+    if (timer) timer.textContent = `${state.game.seconds}s`;
+    if (state.game.seconds <= 0) {
+      const taps = state.game.taps || 0;
+      completeGame('reflex', taps * 100, Math.max(2, Math.floor(taps / 2)), `Tapped the target ${taps} times in 15 seconds`);
+    }
+  }, 1000);
 }
 function startQuizTimer() {
   clearGameTimers();
@@ -400,21 +505,76 @@ function handleClick(event) {
   if (action === 'restart-game') startGame(button.dataset.game);
   if (action === 'choose-color') {
     const resultColor = ['Violet', 'Aqua', 'Coral', 'Lime'][Math.floor(Math.random() * 4)];
-    state.game.choice = button.dataset.color; state.game.resultColor = resultColor; state.game.match = state.game.choice === resultColor; render();
+    state.game.choice = button.dataset.color; state.game.resultColor = state.game.targetColor; state.game.match = state.game.choice === state.game.targetColor; render();
   }
   if (action === 'finish-number') { const tries = state.game.attempts.length; const score = state.game.won ? Math.max(400, 1000 - (tries - 1) * 120) : 100; const xp = state.game.won ? Math.max(8, 22 - tries * 2) : 4; completeGame('number', score, xp, state.game.won ? `Found the secret number in ${tries} ${tries === 1 ? 'try' : 'tries'}` : `Used all five attempts; the number was ${state.game.secret}`); }
   if (action === 'finish-color') completeGame('color', state.game.match ? 100 : 35, state.game.match ? 12 : 5, state.game.match ? `Matched the random ${state.game.resultColor} result` : `Picked ${state.game.choice}; random result was ${state.game.resultColor}`);
-  if (action === 'spin-wheel') {
-    state.game.spinning = true; state.game.rotation = 1440 + Math.floor(Math.random() * 720); render();
-    const roundToken = state.roundToken;
-    state.wheelTimer = setTimeout(() => {
-      if (state.roundToken !== roundToken || state.route !== 'game/wheel' || state.phase !== 'playing') return;
-      state.wheelTimer = null;
-      const rewards = [{ label: 'Nova XP Bonus', icon: '🌟', xp: 8 }, { label: 'Star XP Boost', icon: '⭐', xp: 10 }, { label: 'Comet XP', icon: '☄️', xp: 12 }, { label: 'Demo XP Bonus', icon: '✦', xp: 6 }];
-      state.game.spinning = false; state.game.reward = rewards[Math.floor(Math.random() * rewards.length)]; render();
-    }, 1800);
+  if (action === 'tap-reflex') {
+    if (state.game.seconds > 0) {
+      state.game.taps = (state.game.taps || 0) + 1;
+      if (state.game.taps >= 20) {
+        completeGame('reflex', 2000, 15, 'Reached 20 successful taps');
+      } else {
+        const counter = document.querySelector('.reflex-score-row > div:first-child b');
+        if (counter) counter.textContent = String(state.game.taps);
+      }
+    }
   }
-  if (action === 'finish-wheel') completeGame('wheel', state.game.reward.xp * 10, state.game.reward.xp, `Unlocked ${state.game.reward.label} in the decorative wheel`);
+  if (action === 'hide-pattern') { state.game.showing = false; render(); }
+  if (action === 'pattern-key') {
+    if (!state.game.done && !state.game.showing) {
+      const expected = state.game.sequence[state.game.input.length];
+      state.game.input.push(button.dataset.symbol);
+      if (button.dataset.symbol !== expected) state.game.done = true, state.game.won = false;
+      else if (state.game.input.length === state.game.sequence.length) state.game.done = true, state.game.won = true;
+      render();
+    }
+  }
+  if (action === 'maze-move') {
+    if (!state.game.done) {
+      const current = state.game.position ?? 0;
+      const direction = button.dataset.dir;
+      const offsets = { up: -5, down: 5, left: -1, right: 1 };
+      const next = current + (offsets[direction] || 0);
+      const sameRow = direction !== 'left' && direction !== 'right' || Math.floor(next / 5) === Math.floor(current / 5);
+      if (sameRow && next >= 0 && next < 25 && !MAZE_WALLS.has(next)) {
+        state.game.position = next;
+        state.game.moves += 1;
+        if (next === 24) state.game.done = true;
+        render();
+      }
+    }
+  }
+  if (action === 'bubble-pop') {
+    if (!state.game.done) {
+      const number = Number(button.dataset.number);
+      if (number === state.game.nextNumber) {
+        state.game.selected.push(number);
+        state.game.nextNumber += 1;
+        render();
+      } else {
+        state.game.mistakes += 1;
+        toast(`Find ${state.game.nextNumber} next.`);
+        const mistakes = document.querySelector('.bubble-progress');
+        if (mistakes) mistakes.innerHTML = `Next number: <b>${state.game.nextNumber}</b> · Mistakes: <b>${state.game.mistakes}</b>`;
+      }
+    }
+  }
+  if (action === 'shape-answer') {
+    const puzzle = SHAPE_PUZZLES[state.game.index];
+    if (puzzle) {
+      if (Number(button.dataset.answer) === puzzle.answer) state.game.correct += 1;
+      state.game.index += 1;
+      if (state.game.index >= SHAPE_PUZZLES.length) state.game.done = true;
+      render();
+    }
+  }
+  if (action === 'finish-reflex') completeGame('reflex', (state.game.taps || 0) * 100, Math.max(2, Math.floor((state.game.taps || 0) / 2)), `Tapped the target ${state.game.taps || 0} times`);
+  if (action === 'finish-word') completeGame('word', state.game.won ? 800 : 100, state.game.won ? 18 : 4, state.game.won ? `Solved the word ${state.game.word}` : `Practised the word ${state.game.word}`);
+  if (action === 'finish-pattern') completeGame('pattern', state.game.won ? 900 : 150, state.game.won ? 18 : 5, state.game.won ? 'Repeated the full four-symbol pattern' : 'Practised a four-symbol memory pattern');
+  if (action === 'finish-maze') completeGame('maze', Math.max(100, 1200 - (state.game.moves || 0) * 25), Math.max(5, 24 - Math.floor((state.game.moves || 0) / 2)), `Reached the maze exit in ${state.game.moves} moves`);
+  if (action === 'finish-bubble') completeGame('bubble', Math.max(100, 1000 - (state.game.mistakes || 0) * 100), Math.max(5, 18 - (state.game.mistakes || 0) * 2), `Popped all nine numbers with ${state.game.mistakes || 0} mistakes`);
+  if (action === 'finish-shape') completeGame('shape', (state.game.correct || 0) * 300, 5 + (state.game.correct || 0) * 4, `Solved ${state.game.correct || 0} of three logic patterns`);
   if (action === 'flip-card') flipCard(Number(button.dataset.index));
   if (action === 'finish-memory') {
     const moves = state.game.moves;
@@ -454,6 +614,16 @@ function flipCard(index) {
 }
 function handleSubmit(event) {
   const form = event.target;
+  if (form.id === 'word-form') {
+    event.preventDefault();
+    if (state.game.done) return;
+    const answer = String(new FormData(form).get('answer') || '').trim().toUpperCase();
+    if (!/^[A-Z]{3,12}$/.test(answer)) return toast('Enter a word using letters only.');
+    state.game.done = true;
+    state.game.won = answer === state.game.word;
+    render();
+    return;
+  }
   if (form.id === 'number-form') {
     event.preventDefault();
     const guess = Number(new FormData(form).get('guess'));
