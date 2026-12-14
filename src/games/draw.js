@@ -30,23 +30,154 @@ export function drawProgress(ctx,x,y,w,p,color="#22C55E"){
  rounded(ctx,x,y,w,9,5,"rgba(255,255,255,.15)");rounded(ctx,x,y,w*clamp(p,0,1),9,5,color);
 }
 export function drawPlayingCard(ctx,x,y,w,h,rank,suit,face=true,selected=false){
- ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=15;ctx.shadowOffsetY=8;
- const paper=ctx.createLinearGradient(x,y,x+w,y+h);paper.addColorStop(0,"#fffdf5");paper.addColorStop(.55,"#eee9da");paper.addColorStop(1,"#d4d1c8");
- rounded(ctx,x,y,w,h,10,face?paper:"#162d48",selected?"#f9d77c":"rgba(220,229,233,.36)",selected?4:1.5);
- ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ const radius=Math.min(10,w*.07);
+ ctx.save();
+
+ // Drop shadow and three-dimensional card edge.
+ ctx.shadowColor="rgba(0,0,0,.62)";
+ ctx.shadowBlur=20;
+ ctx.shadowOffsetX=0;
+ ctx.shadowOffsetY=11;
+ rounded(ctx,x+1,y+2,w,h,radius+2,"#171016");
+ ctx.shadowBlur=0;
+ ctx.shadowOffsetY=0;
+
+ const frame=ctx.createLinearGradient(x,y,x+w,y+h);
+ frame.addColorStop(0,"#FFF3B0");
+ frame.addColorStop(.22,"#FFC940");
+ frame.addColorStop(.55,"#B7791F");
+ frame.addColorStop(.82,"#F4D477");
+ frame.addColorStop(1,"#62400F");
+ rounded(ctx,x,y,w,h,radius+2,frame,"rgba(255,245,204,.88)",1.5);
+
  if(face){
-  const red=suit==="♥"||suit==="♦";const color=red?"#a92c36":"#152538";
-  text(ctx,rank,x+11,y+17,Math.max(14,w*.18),color,"left",900);text(ctx,suit,x+11,y+34,Math.max(12,w*.14),color,"left",800);
-  text(ctx,suit,x+w/2,y+h/2,Math.max(24,w*.42),color,"center",800);
-  ctx.save();ctx.translate(x+w,y+h);ctx.rotate(Math.PI);text(ctx,rank,11,17,Math.max(14,w*.18),color,"left",900);text(ctx,suit,11,34,Math.max(12,w*.14),color,"left",800);ctx.restore();
-  ctx.strokeStyle="rgba(40,45,52,.16)";ctx.lineWidth=1;ctx.strokeRect(x+5,y+5,w-10,h-10);
+  const paper=ctx.createLinearGradient(x+5,y+4,x+w-5,y+h-4);
+  paper.addColorStop(0,"#FFFDF3");
+  paper.addColorStop(.22,"#FFF8E7");
+  paper.addColorStop(.68,"#F1E8D4");
+  paper.addColorStop(1,"#D5CCBA");
+  rounded(ctx,x+4,y+4,w-8,h-8,radius,paper,"rgba(78,53,32,.72)",1);
+  ctx.save();
+  ctx.beginPath();
+  rounded(ctx,x+5,y+5,w-10,h-10,radius-1,null);
+  ctx.clip();
+
+  const sheen=ctx.createLinearGradient(x,y,x,y+h*.48);
+  sheen.addColorStop(0,"rgba(255,255,255,.78)");
+  sheen.addColorStop(.42,"rgba(255,255,255,.19)");
+  sheen.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=sheen;
+  ctx.fillRect(x+4,y+4,w-8,h*.5);
+
+  const lower=ctx.createLinearGradient(x,y+h*.68,x,y+h);
+  lower.addColorStop(0,"rgba(77,48,20,0)");
+  lower.addColorStop(1,"rgba(75,51,27,.18)");
+  ctx.fillStyle=lower;
+  ctx.fillRect(x+4,y+h*.68,w-8,h*.29);
+  ctx.restore();
+
+  rounded(ctx,x+9,y+9,w-18,h-18,Math.max(3,radius-3),null,"rgba(115,84,47,.22)",1);
+
+  const red=suit==="♥"||suit==="♦";
+  const ink=red?"#D62839":"#111827";
+  const accent=rank==="J"?"#2479C8":rank==="Q"?"#7541B6":rank==="K"?"#A86E12":ink;
+  const glow=rank==="J"?"rgba(56,145,245,.65)":rank==="Q"?"rgba(164,111,255,.62)":rank==="K"?"rgba(255,190,61,.7)":"transparent";
+
+  cardSerif(ctx,rank,x+15,y+31,Math.max(26,w*.22),accent,"left");
+  cardSerif(ctx,suit,x+17,y+58,Math.max(19,w*.16),ink,"left");
+  ctx.save();
+  ctx.shadowColor=glow;
+  ctx.shadowBlur=rank==="A"?0:14;
+  cardSerif(ctx,suit,x+w/2,y+h*.56,Math.max(62,w*.48),ink,"center");
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(x+w,y+h);
+  ctx.rotate(Math.PI);
+  cardSerif(ctx,rank,15,31,Math.max(26,w*.22),accent,"left");
+  cardSerif(ctx,suit,17,58,Math.max(19,w*.16),ink,"left");
+  ctx.restore();
+
+  if(rank==="K"||rank==="Q"||rank==="J"){
+   ctx.save();
+   ctx.globalAlpha=.16;
+   ctx.strokeStyle=accent;
+   ctx.lineWidth=2;
+   ctx.beginPath();
+   ctx.arc(x+w/2,y+h/2,w*.31,-Math.PI*.8,Math.PI*.8);
+   ctx.stroke();
+   ctx.restore();
+  }
  }else{
-  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#244a65");g.addColorStop(.5,"#10263b");g.addColorStop(1,"#091b2c");rounded(ctx,x+3,y+3,w-6,h-6,8,g,"rgba(239,202,126,.65)",1.3);
-  ctx.save();ctx.beginPath();rounded(ctx,x+9,y+9,w-18,h-18,5,null,"rgba(231,204,146,.42)",1);ctx.clip();
-  ctx.strokeStyle="rgba(221,207,168,.24)";ctx.lineWidth=1;
-  for(let n=-h;n<w+h;n+=12){ctx.beginPath();ctx.moveTo(x+n,y+8);ctx.lineTo(x+n+h-16,y+h-8);ctx.stroke();}
-  ctx.restore();text(ctx,"✦",x+w/2,y+h/2,Math.max(18,w*.22),"#d7bd82","center",700);
+  const back=ctx.createLinearGradient(x,y,x+w,y+h);
+  back.addColorStop(0,"#294966");
+  back.addColorStop(.28,"#122C45");
+  back.addColorStop(.68,"#0A1C31");
+  back.addColorStop(1,"#050F1E");
+  rounded(ctx,x+4,y+4,w-8,h-8,radius,back,"rgba(255,231,170,.85)",1.4);
+
+  ctx.save();
+  ctx.beginPath();
+  rounded(ctx,x+11,y+11,w-22,h-22,Math.max(3,radius-2),null);
+  ctx.clip();
+  const sheen=ctx.createLinearGradient(x,y,x+w*.65,y+h*.28);
+  sheen.addColorStop(0,"rgba(255,255,255,.32)");
+  sheen.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=sheen;
+  ctx.fillRect(x+4,y+4,w-8,h*.5);
+
+  ctx.strokeStyle="rgba(231,202,135,.28)";
+  ctx.lineWidth=1.2;
+  for(let yy=y+12;yy<y+h-12;yy+=17){
+   for(let xx=x+12;xx<x+w-12;xx+=17){
+    ctx.beginPath();
+    ctx.moveTo(xx,yy-5);
+    ctx.lineTo(xx+5,yy);
+    ctx.lineTo(xx,yy+5);
+    ctx.lineTo(xx-5,yy);
+    ctx.closePath();
+    ctx.stroke();
+   }
+  }
+  ctx.restore();
+
+  const medallion=ctx.createRadialGradient(x+w/2-6,y+h/2-8,3,x+w/2,y+h/2,Math.min(w,h)*.3);
+  medallion.addColorStop(0,"#FFF3B0");
+  medallion.addColorStop(.35,"#FFC940");
+  medallion.addColorStop(.7,"#B7791F");
+  medallion.addColorStop(1,"#422B16");
+  ctx.shadowColor="rgba(255,201,64,.42)";
+  ctx.shadowBlur=14;
+  ctx.fillStyle=medallion;
+  ctx.beginPath();
+  ctx.arc(x+w/2,y+h/2,Math.min(w,h)*.22,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(255,247,207,.88)";
+  ctx.lineWidth=2;
+  ctx.stroke();
+  cardSerif(ctx,"✦",x+w/2,y+h/2+2,Math.min(w,h)*.3,"#4A0E1C","center");
  }
+
+ if(selected){
+  ctx.save();
+  ctx.shadowColor="#FFF3B0";
+  ctx.shadowBlur=18;
+  rounded(ctx,x+2,y+2,w-4,h-4,radius,null,"#FFF3B0",3);
+  ctx.restore();
+ }
+ ctx.restore();
+}
+
+function cardSerif(ctx,value,x,y,size,color,align="center"){
+ ctx.save();
+ ctx.fillStyle=color;
+ ctx.font="bold "+size+"px Georgia, 'Times New Roman', serif";
+ ctx.textAlign=align;
+ ctx.textBaseline="middle";
+ ctx.shadowColor="rgba(0,0,0,.18)";
+ ctx.shadowBlur=1.5;
+ ctx.fillText(String(value),x,y);
  ctx.restore();
 }
 export function card(ctx,x,y,w,h,value,{face=false,selected=false,color="#182b40"}={}){
