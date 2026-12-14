@@ -432,7 +432,7 @@ function showModal(title, content) {
   const overlay = document.createElement("div");
   overlay.className = "da-modal-backdrop";
   overlay.innerHTML = `<section class="da-modal" role="dialog" aria-modal="true"><header><h3>${safe(title)}</h3><button data-action="close-modal" aria-label="বন্ধ করুন">✕</button></header><div>${content}</div></section>`;
-  document.body.append(overlay);
+  app.append(overlay);
 }
 
 function hideModal() {
