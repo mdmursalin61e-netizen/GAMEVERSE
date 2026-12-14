@@ -191,7 +191,7 @@ test("Production build and Render static publishing remain configured",()=>{
  assert.match(read("render.yaml"),/staticPublishPath:\s*\.\/dist|staticPublishPath:\s*dist/);
 });
 
-test("Home screen matches the compact Demo Arcade reference grid",()=>{
+test("Home screen matches the compact Demo Arcade reference grid",async()=>{
  assert.match(app,/ডেমো আর্কেড \(১০ গেম\)/);
  assert.match(app,/ফ্রি পয়েন্ট সিমুলেশন/);
  assert.match(app,/da-card-title/);
