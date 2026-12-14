@@ -34,6 +34,15 @@ To create a production build locally:
 npm run build
 ```
 
+To run the automated project checks:
+
+```powershell
+npm test
+node --check src/main.js
+```
+
+GitHub Actions runs the build, syntax check, and tests for every push to `main` and every pull request.
+
 The ready-to-publish website files will be created inside the `dist` folder. This build also uses built-in Node.js modules only.
 
 ## Publish on Render (static site)
