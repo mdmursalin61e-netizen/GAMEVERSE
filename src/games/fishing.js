@@ -5,6 +5,7 @@ export function createGame(){
  return {
   update(dt){elapsed+=dt;fish.forEach(f=>{if(!f.caught){f.x+=f.speed*dt;if(f.x<85||f.x>875)f.speed*=-1;}});if(bobber){bobber.y+=260*dt;if(bobber.y>500){bobber=null;casts++;}}},
   pointer(x,y){aimX=clamp(x,80,880);},
+  move(x,y){aimX=clamp(x,80,880);},
   action(a){if(a==="cast"&&casts<5&&!bobber){const target=fish.filter(f=>!f.caught).sort((a,b)=>Math.abs(a.x-aimX)-Math.abs(b.x-aimX))[0];if(target&&Math.abs(target.x-aimX)<100){target.caught=true;score+=Math.round(180-Math.abs(target.x-aimX));lastCatch=true;}else lastCatch=false;bobber={x:aimX,y:120};}},
   key(k){if(k==="ArrowLeft")aimX=clamp(aimX-25,80,880);if(k==="ArrowRight")aimX=clamp(aimX+25,80,880);if(k===" " )this.action("cast");},
   draw(ctx){
