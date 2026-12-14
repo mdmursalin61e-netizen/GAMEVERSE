@@ -23,8 +23,9 @@ jobs:
         run: npm run build
       - name: Check syntax for all ES modules
         run: |
+          shopt -s nullglob
           for file in src/main.js src/games/*.js tests/*.mjs tests/*.js; do
-            [ -f "$file" ] && node --check "$file"
+            node --check "$file"
           done
       - name: Run project and game tests
         run: npm test
