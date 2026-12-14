@@ -99,3 +99,37 @@ test("Production build and Render static hosting stay configured",()=>{
  assert.match(read("render.yaml"),/runtime:\s*static/);
  assert.match(read("render.yaml"),/staticPublishPath:\s*\.\/dist|staticPublishPath:\s*dist/);
 });
+
+
+test("Step 1 config has the requested ten-game home catalog", async()=>{
+ const { GAME_CONFIG, ARCADE_CONFIG, OPTIONAL_PNG_ASSETS } = await import("../src/games/config.js");
+ assert.equal(GAME_CONFIG.length,10);
+ assert.deepEqual(GAME_CONFIG.map((item)=>item.id),ids);
+ assert.equal(ARCADE_CONFIG.canvas.width,960);
+ assert.equal(ARCADE_CONFIG.canvas.height,540);
+ assert.equal(ARCADE_CONFIG.freePlay.entryCost,0);
+ assert.equal(ARCADE_CONFIG.freePlay.pointsCanBeLost,false);
+ assert.ok(OPTIONAL_PNG_ASSETS.includes("jet-silver.png"));
+});
+
+test("Secure random helpers use Web Crypto and return bounded values", async()=>{
+ const { randomUint32, randomFloat, randomInt, randomChoice, secureShuffle } = await import("../src/games/random.js");
+ assert.ok(Number.isInteger(randomUint32()));
+ assert.ok(randomFloat()>=0 && randomFloat()<1);
+ for(let i=0;i<100;i++){const n=randomInt(3,7);assert.ok(n>=3&&n<=7);}
+ assert.ok(["a","b","c"].includes(randomChoice(["a","b","c"])));
+ assert.deepEqual([...secureShuffle([1,2,3,4])].sort(),[1,2,3,4]);
+});
+
+test("Shared canvas runtime provides resize, DPR scaling, pointer mapping and lifecycle", async()=>{
+ const runtime = await import("../src/games/runtime.js");
+ assert.equal(typeof runtime.createCanvasRuntime,"function");
+ const source=read("src/games/runtime.js");
+ assert.match(source,/devicePixelRatio/);
+ assert.match(source,/ResizeObserver/);
+ assert.match(source,/setTransform/);
+ assert.match(source,/pointerdown/);
+ assert.match(source,/function pause/);
+ assert.match(source,/function resume/);
+ assert.match(source,/function destroy/);
+});
