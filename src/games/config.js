@@ -26,7 +26,7 @@ export const ARCADE_CONFIG = Object.freeze({
     blue: "#38BDF8",
     white: "#FFFFFF",
   }),
-  categories: Object.freeze(["All", "Arcade", "Racing", "Sports", "Table", "Simulation", "Puzzle", "Adventure"]),
+  categories: Object.freeze(["All", "Table", "Simulation", "Puzzle", "Arcade", "Sports", "Adventure"]),
 });
 
 export const GAME_IDS = Object.freeze(GAME_CONFIG.map((game) => game.id));
