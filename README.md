@@ -53,7 +53,7 @@ npm run build
 npm run dev
 ```
 
-5. Terminal-এ দেখানো Local URL ব্রাউজারে খোলো (সাধারণত `http://localhost:4173`)।
+5. Terminal-এ দেখানো Local URL ব্রাউজারে খোলো (সাধারণত `http://localhost:5173`)।
 
 ## পরীক্ষা
 
