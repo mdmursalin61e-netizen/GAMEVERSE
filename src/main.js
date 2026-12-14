@@ -485,6 +485,600 @@ function gameResult(game) {
   const result = state.game.result || { score: 0, xp: 0, summary: 'Round completed.' };
   return `${gameHeader(game, 'ROUND COMPLETE')}<div class="result-panel"><div class="result-confetti">✦</div><span class="eyebrow">NICE PLAYING, ${safe(data.profile.username.toUpperCase())}</span><h2>Round <span>complete.</span></h2><p>${safe(result.summary)}</p><div class="result-score-grid"><div><span>${Number(result.score).toLocaleString()}</span><small>DEMO SCORE</small></div><div><span>+${result.xp}</span><small>DEMO XP EARNED</small></div><div><span>LV ${xpLevel()}</span><small>YOUR LEVEL</small></div></div>${result.newAchievements?.length ? `<div class="new-badges"><b>✦ New achievement unlocked</b><span>${result.newAchievements.map(safe).join(' · ')}</span></div>` : ''}<div class="result-disclaimer">ⓘ All points and scores are fictional and have no monetary value.</div><div class="result-actions"><button class="primary-button" data-action="restart-game" data-game="${game.id}">Play again ↻</button><button class="outline-button" data-action="navigate" data-route="games">Explore other games</button></div></div>`;
 }
+
+const ARCADE_IDS = new Set(['flight','landing','racing','football','basketball','pool','bubble','brick','gem','space']);
+const ARCADE_COLORS = ['#4ed6b2','#46a7f7','#f3bd52','#e86d98','#a28aff'];
+function createArcadeEngine(id) {
+  const engine = {
+    id, running: false, rafId: 0, startedAt: performance.now(), lastFrame: 0, elapsed: 0,
+    score: 0, lives: 3, shots: 0, hits: 0, aimX: 480, aimY: 145, targetX: 480, targetY: 270,
+    lane: 1, spawnClock: 0, objects: [], rings: [], selected: -1, moves: 0,
+    shot: null, bricks: [], bubbles: [], grid: [], mistakes: 0, savedSummary: ''
+  };
+  if (id === 'brick') {
+    for (let row = 0; row < 4; row += 1) for (let col = 0; col < 8; col += 1) {
+      engine.bricks.push({ x: 62 + col * 105, y: 66 + row * 42, w: 91, h: 27, color: ARCADE_COLORS[(row + col) % ARCADE_COLORS.length], alive: true });
+    }
+    engine.ball = { x: 480, y: 395, vx: 235, vy: -270, r: 10 };
+    engine.paddleX = 480;
+  }
+  if (id === 'bubble') {
+    for (let row = 0; row < 5; row += 1) for (let col = 0; col < 9; col += 1) {
+      engine.bubbles.push({ x: 115 + col * 92, y: 72 + row * 48, color: ARCADE_COLORS[(row * 2 + col) % ARCADE_COLORS.length], alive: true });
+    }
+    engine.bubbleColor = ARCADE_COLORS[0];
+  }
+  if (id === 'gem') {
+    engine.grid = Array.from({ length: 64 }, () => Math.floor(Math.random() * ARCADE_COLORS.length));
+    engine.moves = 0;
+  }
+  if (id === 'space') {
+    engine.stars = Array.from({ length: 60 }, () => ({ x: Math.random() * 960, y: Math.random() * 540, size: 1 + Math.random() * 2 }));
+    engine.shipX = 480;
+    engine.meteors = [];
+  }
+  if (id === 'flight') engine.planeY = 270;
+  if (id === 'landing') { engine.planeX = 480; engine.planeY = 65; engine.targetX = 480; }
+  if (id === 'racing') engine.traffic = [];
+  if (id === 'football') engine.keeperX = 480;
+  if (id === 'basketball') { engine.aimX = 790; engine.aimY = 170; }
+  if (id === 'pool') { engine.poolBall = { x: 600, y: 275 }; engine.cueBall = { x: 300, y: 275 }; }
+  return engine;
+}
+function canvasGame(game) {
+  const shoot = ['football','basketball','pool','bubble'].includes(game.id);
+  const vertical = ['flight','space'].includes(game.id);
+  const controls = shoot
+    ? '<button class="arcade-control shoot-control" data-action="arcade-shoot">SHOT <span>↗</span></button>'
+    : vertical
+      ? '<button class="arcade-control" data-action="arcade-up">▲ <small>উপরে</small></button><button class="arcade-control" data-action="arcade-down">▼ <small>নিচে</small></button>'
+      : '<button class="arcade-control" data-action="arcade-left">◀ <small>বামে</small></button><button class="arcade-control" data-action="arcade-right">▶ <small>ডানে</small></button>';
+  const hint = ({
+    flight:'স্ক্রিনের ওপর-নিচে টাচ/ড্র্যাগ করে বিমান চালাও। উড়ন্ত রিং সংগ্রহ করো।',
+    landing:'বাম-ডান নিয়ন্ত্রণে বিমানকে রানওয়ের মাঝখানে রাখো।',
+    racing:'লেন বদলাও, ট্রাফিক এড়াও। কিবোর্ডের ← → বোতামও কাজ করবে।',
+    football:'গোলপোস্টে লক্ষ্য ঠিক করতে মাঠে ট্যাপ করো, তারপর SHOT চাপো।',
+    basketball:'হুপের দিকে লক্ষ্য ঠিক করতে কোর্টে ট্যাপ করো, তারপর SHOT চাপো।',
+    pool:'কিউয়ের দিক ঠিক করতে টেবিলে ট্যাপ করো, তারপর SHOT চাপো।',
+    bubble:'বোর্ডে লক্ষ্য ঠিক করতে ট্যাপ করো, তারপর SHOT চাপো।',
+    brick:'মাউস বা আঙুল দিয়ে প্যাডেল ডানে-বামে সরাও।',
+    gem:'পাশাপাশি দুটি রত্নে ট্যাপ করে অদলবদল করো।',
+    space:'আঙুল/মাউস দিয়ে জাহাজ চালাও; গ্রহাণু এড়িয়ে এনার্জি রিং নাও।'
+  })[game.id] || 'কন্ট্রোল ব্যবহার করে খেলো।';
+  return `${gameHeader(game)}<div class="arcade-shell">
+    <div class="arcade-hud">
+      <div><small>DEMO SCORE</small><b id="arcade-score">0</b></div>
+      <div><small>${shoot ? 'SHOTS' : 'TIME'}</small><b id="arcade-time">${shoot ? '0 / 5' : '45s'}</b></div>
+      <div><small>${['racing','space','brick'].includes(game.id) ? 'LIVES' : 'BEST'}</small><b id="arcade-status">${['racing','space','brick'].includes(game.id) ? '♥ ♥ ♥' : '—'}</b></div>
+    </div>
+    <div class="arcade-canvas-frame"><canvas id="arcade-canvas" width="960" height="540" tabindex="0" aria-label="${safe(game.title)} game area"></canvas><span class="canvas-demo-tag">DEMO ONLY</span></div>
+    <p class="arcade-hint"><span>ⓘ</span>${hint}</p>
+    <div class="arcade-controls">${controls}<button class="arcade-control exit-control" data-action="arcade-exit">ROUND END</button></div>
+    <div class="arcade-disclaimer">FREE SKILL GAME · NO BETS · NO CASH PRIZES · SCORES HAVE NO CASH VALUE</div>
+  </div>`;
+}
+function arcadePoint(canvas, event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: Math.max(0, Math.min(960, (event.clientX - rect.left) * 960 / rect.width)), y: Math.max(0, Math.min(540, (event.clientY - rect.top) * 540 / rect.height)) };
+}
+function arcadePointer(engine, canvas, event, isDown = false) {
+  const point = arcadePoint(canvas, event);
+  if (engine.id === 'flight') engine.targetY = point.y;
+  if (engine.id === 'landing') engine.targetX = point.x;
+  if (engine.id === 'racing') engine.lane = point.x < 340 ? 0 : point.x > 620 ? 2 : 1;
+  if (engine.id === 'football') engine.aimX = point.x;
+  if (engine.id === 'basketball') { engine.aimX = point.x; engine.aimY = point.y; }
+  if (engine.id === 'pool') { engine.aimX = point.x; engine.aimY = point.y; }
+  if (engine.id === 'bubble') engine.aimX = point.x;
+  if (engine.id === 'brick') engine.paddleX = point.x;
+  if (engine.id === 'space') engine.shipX = point.x;
+  if (engine.id === 'gem' && isDown) selectGemTile(engine, point);
+}
+function mountArcadeCanvas() {
+  const canvas = document.querySelector('#arcade-canvas');
+  const engine = state.game?.engine;
+  if (!canvas || !engine || engine.running) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { toast('এই ব্রাউজারে গেম ক্যানভাস চালু করা যায়নি।'); return; }
+  engine.canvas = canvas;
+  engine.ctx = ctx;
+  engine.running = true;
+  canvas.addEventListener('pointermove', (event) => {
+    if (state.game?.engine !== engine || !engine.running) return;
+    arcadePointer(engine, canvas, event, false);
+  });
+  canvas.addEventListener('pointerdown', (event) => {
+    if (state.game?.engine !== engine || !engine.running) return;
+    event.preventDefault();
+    canvas.focus();
+    arcadePointer(engine, canvas, event, true);
+    if (engine.id === 'football' || engine.id === 'basketball' || engine.id === 'pool' || engine.id === 'bubble') {
+      const aim = document.querySelector('.arcade-hint');
+      if (aim) aim.dataset.aimed = 'true';
+    }
+  });
+  engine.rafId = requestAnimationFrame((time) => arcadeFrame(time, engine));
+}
+function arcadeFinish(engine, summary) {
+  if (!engine.running) return;
+  engine.running = false;
+  const xp = Math.max(4, Math.min(40, Math.floor(engine.score / 110) + 4));
+  completeGame(engine.id, Math.max(0, Math.round(engine.score)), xp, summary);
+}
+function arcadeShoot(engine) {
+  if (!engine.running || engine.shot) return;
+  if (engine.id === 'football' && engine.shots < 5) {
+    engine.shots += 1;
+    engine.shot = { progress: 0, targetX: engine.aimX, keeperX: 480 + Math.sin(engine.elapsed * 2.4 + engine.shots) * 145 };
+  } else if (engine.id === 'basketball' && engine.shots < 5) {
+    engine.shots += 1;
+    engine.shot = { progress: 0, targetX: engine.aimX, targetY: engine.aimY };
+  } else if (engine.id === 'pool' && engine.shots < 5) {
+    engine.shots += 1;
+    const angle = Math.atan2(engine.aimY - engine.cueBall.y, engine.aimX - engine.cueBall.x);
+    const targetAngle = Math.atan2(engine.poolBall.y - engine.cueBall.y, engine.poolBall.x - engine.cueBall.x);
+    engine.shot = { progress: 0, angle, pocketed: Math.abs(angle - targetAngle) < 0.19 };
+  } else if (engine.id === 'bubble' && engine.shots < 10) {
+    engine.shots += 1;
+    const nearest = engine.bubbles.filter((b) => b.alive).sort((a, b) => Math.abs(a.x - engine.aimX) - Math.abs(b.x - engine.aimX))[0];
+    const hit = nearest && Math.abs(nearest.x - engine.aimX) < 125 && nearest.color === engine.bubbleColor;
+    engine.shot = { progress: 0, targetX: engine.aimX, targetY: nearest?.y || 100, hit, color: engine.bubbleColor };
+  }
+}
+function arcadeButton(action) {
+  const engine = state.game?.engine;
+  if (!engine || !engine.running) return;
+  if (action === 'arcade-left') {
+    if (engine.id === 'racing') engine.lane = Math.max(0, engine.lane - 1);
+    else if (engine.id === 'landing') engine.targetX = Math.max(170, engine.targetX - 55);
+    else if (engine.id === 'flight') engine.targetY = Math.max(65, engine.targetY - 55);
+    else if (engine.id === 'space') engine.shipX = Math.max(80, engine.shipX - 55);
+  }
+  if (action === 'arcade-right') {
+    if (engine.id === 'racing') engine.lane = Math.min(2, engine.lane + 1);
+    else if (engine.id === 'landing') engine.targetX = Math.min(790, engine.targetX + 55);
+    else if (engine.id === 'flight') engine.targetY = Math.min(475, engine.targetY + 55);
+    else if (engine.id === 'space') engine.shipX = Math.min(880, engine.shipX + 55);
+  }
+  if (action === 'arcade-up') {
+    if (engine.id === 'flight') engine.targetY = Math.max(65, engine.targetY - 50);
+    if (engine.id === 'space') engine.shipX = Math.max(75, engine.shipX - 40);
+  }
+  if (action === 'arcade-down') {
+    if (engine.id === 'flight') engine.targetY = Math.min(475, engine.targetY + 50);
+    if (engine.id === 'space') engine.shipX = Math.min(885, engine.shipX + 40);
+  }
+  if (action === 'arcade-shoot') arcadeShoot(engine);
+}
+function selectGemTile(engine, point) {
+  const left = 160, top = 54, cell = 80;
+  const col = Math.floor((point.x - left) / cell), row = Math.floor((point.y - top) / cell);
+  if (row < 0 || row >= 8 || col < 0 || col >= 8) return;
+  const index = row * 8 + col;
+  if (engine.selected < 0) { engine.selected = index; return; }
+  const previous = engine.selected;
+  engine.selected = -1;
+  if (previous === index) return;
+  const pr = Math.floor(previous / 8), pc = previous % 8;
+  if (Math.abs(pr - row) + Math.abs(pc - col) !== 1) { engine.selected = index; return; }
+  [engine.grid[previous], engine.grid[index]] = [engine.grid[index], engine.grid[previous]];
+  const matches = new Set();
+  for (let r = 0; r < 8; r += 1) for (let colIndex = 0; colIndex < 8; colIndex += 1) {
+    const k = r * 8 + colIndex, color = engine.grid[k];
+    let run = [k];
+    for (let x = colIndex + 1; x < 8 && engine.grid[r * 8 + x] === color; x += 1) run.push(r * 8 + x);
+    if (run.length >= 3) run.forEach((v) => matches.add(v));
+    run = [k];
+    for (let y = r + 1; y < 8 && engine.grid[y * 8 + colIndex] === color; y += 1) run.push(y * 8 + colIndex);
+    if (run.length >= 3) run.forEach((v) => matches.add(v));
+  }
+  if (!matches.size) [engine.grid[previous], engine.grid[index]] = [engine.grid[index], engine.grid[previous]];
+  else {
+    engine.score += matches.size * 40;
+    const changedCols = new Set();
+    matches.forEach((k) => { engine.grid[k] = -1; changedCols.add(k % 8); });
+    for (const colIndex of changedCols) {
+      const values = [];
+      for (let rowIndex = 7; rowIndex >= 0; rowIndex -= 1) {
+        const value = engine.grid[rowIndex * 8 + colIndex];
+        if (value >= 0) values.push(value);
+      }
+      while (values.length < 8) values.push(Math.floor(Math.random() * ARCADE_COLORS.length));
+      for (let rowIndex = 7; rowIndex >= 0; rowIndex -= 1) engine.grid[rowIndex * 8 + colIndex] = values[7 - rowIndex];
+    }
+  }
+  engine.moves += 1;
+  if (engine.moves >= 15) arcadeFinish(engine, '১৫টি মুভে রত্ন মিলিয়ে স্কোর ' + engine.score + ' পেয়েছ।');
+}
+function arcadeFrame(time, engine) {
+  if (!engine.running || state.game?.engine !== engine) return;
+  const dt = engine.lastFrame ? Math.min(0.04, (time - engine.lastFrame) / 1000) : 0.016;
+  engine.lastFrame = time;
+  engine.elapsed += dt;
+  const done = updateArcade(engine, dt);
+  drawArcade(engine);
+  if (!engine.running || done) return;
+  const score = document.querySelector('#arcade-score');
+  const timeValue = document.querySelector('#arcade-time');
+  const status = document.querySelector('#arcade-status');
+  if (score) score.textContent = Math.round(engine.score).toLocaleString();
+  if (timeValue) timeValue.textContent = ['football','basketball','pool'].includes(engine.id) ? engine.shots + ' / 5' : engine.id === 'bubble' ? engine.shots + ' / 10' : Math.max(0, Math.ceil((engine.id === 'landing' ? 30 : engine.id === 'racing' || engine.id === 'space' ? 40 : engine.id === 'brick' ? 60 : 45) - engine.elapsed)) + 's';
+  if (status) status.textContent = ['racing','space','brick'].includes(engine.id) ? '♥ '.repeat(Math.max(0, engine.lives)).trim() || '0' : engine.id === 'gem' ? engine.moves + ' / 15' : engine.id === 'football' ? engine.hits + ' GOALS' : engine.id === 'basketball' ? engine.hits + ' BASKETS' : engine.id === 'pool' ? engine.hits + ' POCKETS' : engine.id === 'bubble' ? engine.hits + ' CLEARED' : engine.id === 'flight' ? engine.hits + ' RINGS' : 'LIVE';
+  engine.rafId = requestAnimationFrame((next) => arcadeFrame(next, engine));
+}
+function updateArcade(e, dt) {
+  if (e.id === 'flight') {
+    e.planeY += (e.targetY - e.planeY) * Math.min(1, dt * 4.5);
+    e.spawnClock += dt;
+    if (e.spawnClock > 1.15) { e.spawnClock = 0; e.rings.push({ x: 1020, y: 85 + Math.random() * 370, passed: false }); }
+    e.rings.forEach((ring) => {
+      ring.x -= (330 + e.hits * 9) * dt;
+      if (!ring.passed && Math.abs(ring.x - 205) < 24 && Math.abs(ring.y - e.planeY) < 52) { ring.passed = true; e.hits += 1; e.score += 100; }
+    });
+    e.rings = e.rings.filter((ring) => ring.x > -55);
+    if (e.hits >= 12 || e.elapsed >= 45) { arcadeFinish(e, 'ফ্লাইট রুটে ' + e.hits + 'টি চেকপয়েন্ট পেরিয়ে ' + e.score + ' স্কোর করেছ।'); return true; }
+  }
+  if (e.id === 'landing') {
+    e.planeX += (e.targetX - e.planeX) * Math.min(1, dt * 2.7);
+    e.planeY += 37 * dt;
+    if (e.planeY >= 452 || e.elapsed >= 30) {
+      const good = Math.abs(e.planeX - 480) < 82;
+      e.score = good ? 1000 : 250;
+      e.hits = good ? 1 : 0;
+      arcadeFinish(e, good ? 'বিমানটি রানওয়ের কেন্দ্রে সফলভাবে অবতরণ করেছে।' : 'রানওয়ের বাইরে অবতরণ হয়েছে। আবার চেষ্টা করো।');
+      return true;
+    }
+  }
+  if (e.id === 'racing') {
+    e.spawnClock += dt;
+    if (e.spawnClock > 0.82) { e.spawnClock = 0; e.traffic.push({ lane: Math.floor(Math.random() * 3), y: -75, hit: false }); }
+    e.traffic.forEach((car) => {
+      car.y += 290 * dt;
+      if (!car.hit && car.y > 355 && car.y < 490 && car.lane === e.lane) { car.hit = true; e.lives -= 1; }
+    });
+    e.traffic = e.traffic.filter((car) => car.y < 620);
+    e.score = Math.max(e.score, Math.floor(e.elapsed * 14));
+    if (e.lives <= 0 || e.elapsed >= 40) { arcadeFinish(e, 'রেসিং রাউন্ড শেষ। ' + Math.floor(e.elapsed) + ' সেকেন্ড রাস্তায় ছিলে।'); return true; }
+  }
+  if (e.id === 'football' || e.id === 'basketball') {
+    if (e.id === 'football') e.keeperX = 480 + Math.sin(e.elapsed * 2.1) * 145;
+    if (e.shot) {
+      e.shot.progress += dt * 1.25;
+      if (e.shot.progress >= 1) {
+        if (e.id === 'football') {
+          const goal = e.shot.targetX > 260 && e.shot.targetX < 700 && Math.abs(e.shot.targetX - e.shot.keeperX) > 62;
+          if (goal) { e.hits += 1; e.score += 200; }
+        } else {
+          const accurate = Math.abs(e.shot.targetX - 785) < 62 && Math.abs(e.shot.targetY - 165) < 86;
+          if (accurate) { e.hits += 1; e.score += 200; }
+        }
+        e.shot = null;
+        if (e.shots >= 5) { arcadeFinish(e, (e.id === 'football' ? 'পাঁচটি পেনাল্টিতে ' : 'পাঁচটি শটে ') + e.hits + 'টি সফল শট।'); return true; }
+      }
+    }
+  }
+  if (e.id === 'pool') {
+    if (e.shot) {
+      e.shot.progress += dt * 1.4;
+      if (e.shot.progress >= 1) {
+        if (e.shot.pocketed) { e.hits += 1; e.score += 200; e.poolBall = { x: 600 + Math.random() * 80 - 40, y: 220 + Math.random() * 100 }; }
+        e.shot = null;
+        if (e.shots >= 5) { arcadeFinish(e, 'পাঁচটি বিলিয়ার্ড শটে ' + e.hits + 'টি পকেট সফল হয়েছে।'); return true; }
+      }
+    }
+  }
+  if (e.id === 'bubble') {
+    if (e.shot) {
+      e.shot.progress += dt * 1.4;
+      if (e.shot.progress >= 1) {
+        if (e.shot.hit) {
+          const target = e.bubbles.filter((b) => b.alive && b.color === e.shot.color).sort((a, b) => Math.abs(a.x - e.shot.targetX) - Math.abs(b.x - e.shot.targetX))[0];
+          if (target) { target.alive = false; e.hits += 1; e.score += 80; }
+        }
+        e.bubbleColor = ARCADE_COLORS[e.shots % ARCADE_COLORS.length];
+        e.shot = null;
+        if (e.shots >= 10 || e.bubbles.every((b) => !b.alive)) { arcadeFinish(e, 'নিয়ন বাবল বোর্ডে ' + e.hits + 'টি বুদবুদ পরিষ্কার করেছ।'); return true; }
+      }
+    }
+  }
+  if (e.id === 'brick') {
+    const b = e.ball;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < 20 || b.x > 940) b.vx *= -1;
+    if (b.y < 18) b.vy *= -1;
+    if (b.y > 500 && b.y < 525 && Math.abs(b.x - e.paddleX) < 100) { b.vy = -Math.abs(b.vy); b.vx += (b.x - e.paddleX) * 1.4; }
+    if (b.y > 555) {
+      e.lives -= 1;
+      b.x = e.paddleX; b.y = 410; b.vx = 210; b.vy = -260;
+    }
+    for (const brick of e.bricks) {
+      if (brick.alive && b.x > brick.x - 10 && b.x < brick.x + brick.w + 10 && b.y > brick.y - 10 && b.y < brick.y + brick.h + 10) {
+        brick.alive = false; b.vy *= -1; e.score += 50; break;
+      }
+    }
+    if (e.lives <= 0 || e.bricks.every((brick) => !brick.alive) || e.elapsed >= 60) {
+      arcadeFinish(e, 'নিয়ন ব্রেকারে ' + e.score + ' স্কোর এবং ' + e.bricks.filter((brick) => !brick.alive).length + 'টি ইট ভেঙেছ।'); return true;
+    }
+  }
+  if (e.id === 'gem') {
+    if (e.moves >= 15 || e.elapsed >= 90) { arcadeFinish(e, 'জেম ম্যাচে ' + e.score + ' স্কোর পেয়েছ।'); return true; }
+  }
+  if (e.id === 'space') {
+    e.shipX += (e.targetX - e.shipX) * Math.min(1, dt * 4);
+    e.spawnClock += dt;
+    if (e.spawnClock > 0.75) {
+      e.spawnClock = 0;
+      e.meteors.push({ x: 70 + Math.random() * 820, y: -30, type: Math.random() < 0.68 ? 'rock' : 'ring', size: 15 + Math.random() * 13 });
+    }
+    e.meteors.forEach((m) => {
+      m.y += 220 * dt;
+      if (m.type === 'ring' && m.y > 390 && m.y < 455 && Math.abs(m.x - e.shipX) < 32) { m.collected = true; e.hits += 1; e.score += 100; }
+      if (m.type === 'rock' && !m.hit && m.y > 400 && m.y < 455 && Math.abs(m.x - e.shipX) < 35) { m.hit = true; e.lives -= 1; }
+    });
+    e.meteors = e.meteors.filter((m) => m.y < 600 && !m.collected);
+    if (e.lives <= 0 || e.elapsed >= 40) { arcadeFinish(e, 'স্পেস ড্রিফটে ' + e.hits + 'টি এনার্জি রিং সংগ্রহ করেছ।'); return true; }
+  }
+  return false;
+}
+function drawPlane(ctx, x, y, scale = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18;
+  ctx.fillStyle = '#f2f7f2'; ctx.strokeStyle = '#2f5662'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(66,0); ctx.lineTo(-38,-9); ctx.lineTo(-10,-27); ctx.lineTo(-24,-31); ctx.lineTo(-63,-13); ctx.lineTo(-88,-19); ctx.lineTo(-92,-9); ctx.lineTo(-45,0); ctx.lineTo(-92,9); ctx.lineTo(-88,19); ctx.lineTo(-63,13); ctx.lineTo(-24,31); ctx.lineTo(-10,27); ctx.lineTo(-38,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#79bad0'; ctx.fillRect(-14,-7,38,14); ctx.restore();
+}
+function drawCar(ctx,x,y,color='#f3b849',scale=1) {
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,17,48,31,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-34,25);ctx.lineTo(-28,-14);ctx.quadraticCurveTo(-22,-30,0,-30);ctx.quadraticCurveTo(24,-30,29,-12);ctx.lineTo(37,25);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#173744';ctx.beginPath();ctx.moveTo(-20,-9);ctx.quadraticCurveTo(0,-25,20,-9);ctx.lineTo(24,3);ctx.lineTo(-24,3);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#18222a';ctx.fillRect(-37,1,8,25);ctx.fillRect(29,1,8,25);
+  ctx.fillStyle='#fff1b2';ctx.fillRect(-26,16,10,5);ctx.fillRect(17,16,10,5);ctx.restore();
+}
+function drawArcade(e) {
+  const c=e.ctx; const w=960,h=540;
+  let g;
+  if(e.id==='flight'||e.id==='landing'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#75cfe5');g.addColorStop(.58,'#237c9a');g.addColorStop(1,'#123c4e');}
+  else if(e.id==='racing'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#253b4b');g.addColorStop(1,'#090f19');}
+  else if(e.id==='football'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#16895a');g.addColorStop(1,'#06462f');}
+  else if(e.id==='basketball'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#35546b');g.addColorStop(1,'#8d512c');}
+  else if(e.id==='pool'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6e4829');g.addColorStop(1,'#112d23');}
+  else if(e.id==='space'||e.id==='bubble'||e.id==='gem'||e.id==='brick'){g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a2c50');g.addColorStop(1,'#070d22');}
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  if(e.id==='flight'){
+    c.fillStyle='rgba(238,255,255,.34)';
+    for(let i=0;i<5;i++){const x=(i*230-(e.elapsed*70)%1200+1200)%1200;c.beginPath();c.ellipse(x,90+(i%3)*100,70,15,0,0,Math.PI*2);c.fill();}
+    e.rings.forEach(r=>{c.strokeStyle='#ffe47a';c.lineWidth=9;c.shadowColor='#fff2ad';c.shadowBlur=18;c.beginPath();c.ellipse(r.x,r.y,27,44,0,0,Math.PI*2);c.stroke();c.shadowBlur=0;});
+    drawPlane(c,205,e.planeY,1.05);
+    c.fillStyle='rgba(255,255,255,.8)';c.font='bold 18px Arial';c.fillText('CHECKPOINT FLIGHT',30,40);
+  } else if(e.id==='landing'){
+    c.fillStyle='#233b3e';c.beginPath();c.moveTo(330,210);c.lineTo(630,210);c.lineTo(830,540);c.lineTo(130,540);c.closePath();c.fill();
+    c.strokeStyle='#ffe47a';c.lineWidth=6;c.setLineDash([35,25]);c.beginPath();c.moveTo(480,220);c.lineTo(480,540);c.stroke();c.setLineDash([]);
+    c.strokeStyle='#f7f4e6';c.lineWidth=7;c.strokeRect(390,425,180,85);
+    c.fillStyle='#ffe37c';c.font='bold 24px Arial';c.fillText('RUNWAY 09',405,495);
+    drawPlane(c,e.planeX,e.planeY,.85);
+    c.fillStyle='#fff';c.font='bold 17px Arial';c.fillText('ALIGN WITH THE CENTER LINE',320,35);
+  } else if(e.id==='racing'){
+    c.fillStyle='#202c36';c.beginPath();c.moveTo(210,0);c.lineTo(750,0);c.lineTo(900,540);c.lineTo(60,540);c.closePath();c.fill();
+    c.strokeStyle='#e6dfbe';c.lineWidth=5;c.setLineDash([34,38]);for(let x of [390,570]){c.beginPath();c.moveTo(x,0);c.lineTo(480+(x-480)*1.55,540);c.stroke();}c.setLineDash([]);
+    for(const car of e.traffic)drawCar(c,[300,480,660][car.lane],car.y,'#50a4cc',.75);
+    drawCar(c,[300,480,660][e.lane],438,'#f1ba4a',1.05);
+  } else if(e.id==='football'){
+    c.fillStyle='#15905e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(239,255,239,.5)';c.lineWidth=4;c.strokeRect(80,35,800,470);c.beginPath();c.ellipse(480,270,115,72,0,0,Math.PI*2);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=11;c.strokeRect(270,50,420,170);c.lineWidth=3;c.strokeRect(288,66,384,138);
+    c.fillStyle='#f1c76a';c.fillRect(e.keeperX-40,170,80,28);c.fillStyle='#253a36';c.fillRect(e.keeperX-30,193,60,45);
+    c.fillStyle='#f7f3e7';c.beginPath();c.arc(480,430,23,0,Math.PI*2);c.fill();c.strokeStyle='#35483f';c.lineWidth=3;c.stroke();
+    if(e.shot){c.fillStyle='#fff';const p=e.shot.progress;c.beginPath();c.arc(480+(e.shot.targetX-480)*p,430-250*p,Math.max(8,22-10*p),0,Math.PI*2);c.fill();}
+    c.fillStyle='#fff';c.font='bold 20px Arial';c.fillText('PENALTY AREA',35,38);
+  } else if(e.id==='basketball'){
+    c.fillStyle='#bd7543';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,238,211,.55)';c.lineWidth=5;c.strokeRect(28,28,904,484);c.beginPath();c.arc(480,270,145,0,Math.PI*2);c.stroke();
+    c.fillStyle='#f5f0df';c.fillRect(735,70,26,140);c.fillRect(760,143,90,11);c.strokeStyle='#f5a05d';c.lineWidth=8;c.beginPath();c.ellipse(813,165,38,9,0,0,Math.PI*2);c.stroke();
+    c.fillStyle='#fff';c.font='bold 18px Arial';c.fillText('AIM AT THE RIM',35,42);
+    c.fillStyle='#e58b3c';c.beginPath();c.arc(190,435,28,0,Math.PI*2);c.fill();c.strokeStyle='#6d351a';c.lineWidth=3;c.stroke();
+    if(e.shot){const p=e.shot.progress;c.beginPath();c.arc(190+(e.shot.targetX-190)*p,435+(e.shot.targetY-435)*p-150*Math.sin(p*Math.PI),Math.max(8,24-10*p),0,Math.PI*2);c.fill();}
+    c.strokeStyle='rgba(255,255,255,.4)';c.setLineDash([8,10]);c.beginPath();c.moveTo(190,435);c.lineTo(e.aimX,e.aimY);c.stroke();c.setLineDash([]);
+  } else if(e.id==='pool'){
+    c.fillStyle='#8a522d';c.fillRect(45,42,870,456);c.fillStyle='#087b52';c.fillRect(64,60,832,420);
+    [[64,60],[480,60],[896,60],[64,480],[480,480],[896,480]].forEach(([x,y])=>{c.fillStyle='#05291e';c.beginPath();c.arc(x,y,22,0,Math.PI*2);c.fill();});
+    c.fillStyle='#f7f1e4';c.beginPath();c.arc(e.cueBall.x,e.cueBall.y,17,0,Math.PI*2);c.fill();c.strokeStyle='#c2d4c9';c.lineWidth=3;c.stroke();
+    c.fillStyle='#e7bd48';c.beginPath();c.arc(e.poolBall.x,e.poolBall.y,17,0,Math.PI*2);c.fill();c.strokeStyle='#fff1b5';c.stroke();
+    c.strokeStyle='#d8b98c';c.lineWidth=8;c.beginPath();c.moveTo(e.cueBall.x-90,e.cueBall.y-35);c.lineTo(e.cueBall.x,e.cueBall.y);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([9,10]);c.beginPath();c.moveTo(e.cueBall.x,e.cueBall.y);c.lineTo(e.aimX,e.aimY);c.stroke();c.setLineDash([]);
+  } else if(e.id==='bubble'){
+    c.fillStyle='rgba(0,0,0,.15)';c.fillRect(70,35,820,470);
+    e.bubbles.filter(b=>b.alive).forEach(b=>{c.fillStyle=b.color;c.shadowColor=b.color;c.shadowBlur=14;c.beginPath();c.arc(b.x,b.y,24,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(b.x-8,b.y-9,6,0,Math.PI*2);c.fill();});
+    c.fillStyle=e.bubbleColor;c.beginPath();c.arc(480,470,26,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([8,10]);c.beginPath();c.moveTo(480,470);c.lineTo(e.aimX,150);c.stroke();c.setLineDash([]);
+  } else if(e.id==='brick'){
+    e.bricks.filter(b=>b.alive).forEach(b=>{c.fillStyle=b.color;c.shadowColor=b.color;c.shadowBlur=10;c.fillRect(b.x,b.y,b.w,b.h);c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.5)';c.strokeRect(b.x,b.y,b.w,b.h);});
+    c.fillStyle='#f9e78d';c.beginPath();c.arc(e.ball.x,e.ball.y,e.ball.r,0,Math.PI*2);c.fill();
+    c.fillStyle='#87d8ff';c.fillRect(e.paddleX-58,505,116,15);
+  } else if(e.id==='gem'){
+    for(let i=0;i<64;i++){const row=Math.floor(i/8),col=i%8,x=160+col*80,y=54+row*80,color=ARCADE_COLORS[e.grid[i]];c.fillStyle=color;c.beginPath();c.moveTo(x+40,y+7);c.lineTo(x+72,y+40);c.lineTo(x+40,y+72);c.lineTo(x+8,y+40);c.closePath();c.fill();c.strokeStyle=i===e.selected?'#fff4a1':'rgba(255,255,255,.35)';c.lineWidth=i===e.selected?6:2;c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(x+25,y+29);c.lineTo(x+40,y+16);c.lineTo(x+55,y+29);c.stroke();} 
+    c.fillStyle='#fff';c.font='bold 20px Arial';c.fillText('SWAP ADJACENT GEMS · 15 MOVES',255,32);
+  } else if(e.id==='space'){
+    e.stars.forEach(s=>{c.fillStyle='rgba(220,238,255,.65)';c.fillRect(s.x,s.y,s.size,s.size);s.y+=35/60;if(s.y>540)s.y=0;});
+    e.meteors.forEach(m=>{c.fillStyle=m.type==='ring'?'#ffd86a':'#a7a2b4';c.strokeStyle=m.type==='ring'?'#fff0a0':'#e4d9c6';c.lineWidth=4;c.beginPath();c.arc(m.x,m.y,m.size,0,Math.PI*2);c.fill();c.stroke();});
+    c.save();c.translate(e.shipX,440);c.fillStyle='#e8f2f6';c.beginPath();c.moveTo(0,-42);c.lineTo(29,28);c.lineTo(0,18);c.lineTo(-29,28);c.closePath();c.fill();c.fillStyle='#6be0ff';c.beginPath();c.arc(0,-5,9,0,Math.PI*2);c.fill();c.fillStyle='#ffb65e';c.beginPath();c.moveTo(-10,25);c.lineTo(0,48+Math.random()*4);c.lineTo(10,25);c.fill();c.restore();
+  }
+}
+function initArcadeGame(id) {
+  state.game.engine = createArcadeEngine(id);
+}
+function mountArcadeCanvas() {
+  const canvas = document.querySelector('#arcade-canvas');
+  const engine = state.game?.engine;
+  if (!canvas || !engine || engine.running) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { toast('এই ব্রাউজারে গেম ক্যানভাস চালু করা যায়নি।'); return; }
+  engine.canvas=canvas;engine.ctx=ctx;engine.running=true;
+  canvas.addEventListener('pointermove',(event)=>{if(state.game?.engine===engine&&engine.running)arcadePointer(engine,canvas,event,false);});
+  canvas.addEventListener('pointerdown',(event)=>{if(state.game?.engine===engine&&engine.running){event.preventDefault();arcadePointer(engine,canvas,event,true);}});
+  engine.rafId=requestAnimationFrame((time)=>arcadeFrame(time,engine));
+}
+function finishArcade(engine, summary) {
+  if(!engine.running)return;
+  engine.running=false;
+  const xp=Math.max(4,Math.min(45,Math.floor(engine.score/110)+4));
+  completeGame(engine.id,Math.max(0,Math.round(engine.score)),xp,summary);
+}
+function arcadeShoot(engine) {
+  if(!engine.running||engine.shot)return;
+  if(engine.id==='football'&&engine.shots<5){engine.shots++;engine.shot={progress:0,targetX:engine.aimX,keeperX:480+Math.sin(engine.elapsed*2.4+engine.shots)*145};}
+  else if(engine.id==='basketball'&&engine.shots<5){engine.shots++;engine.shot={progress:0,targetX:engine.aimX,targetY:engine.aimY};}
+  else if(engine.id==='pool'&&engine.shots<5){engine.shots++;const angle=Math.atan2(engine.aimY-engine.cueBall.y,engine.aimX-engine.cueBall.x);const target=Math.atan2(engine.poolBall.y-engine.cueBall.y,engine.poolBall.x-engine.cueBall.x);engine.shot={progress:0,angle,pocketed:Math.abs(angle-target)<.2};}
+  else if(engine.id==='bubble'&&engine.shots<10){engine.shots++;const nearest=engine.bubbles.filter(b=>b.alive).sort((a,b)=>Math.abs(a.x-engine.aimX)-Math.abs(b.x-engine.aimX))[0];const hit=nearest&&Math.abs(nearest.x-engine.aimX)<130&&nearest.color===engine.bubbleColor;engine.shot={progress:0,targetX:engine.aimX,targetY:nearest?.y||100,hit,color:engine.bubbleColor};}
+}
+function arcadeButton(action) {
+  const e=state.game?.engine;if(!e||!e.running)return;
+  if(action==='arcade-left'){
+    if(e.id==='racing')e.lane=Math.max(0,e.lane-1);
+    else if(e.id==='landing')e.targetX=Math.max(160,e.targetX-70);
+    else if(e.id==='flight')e.targetY=Math.max(55,e.targetY-65);
+    else if(e.id==='space')e.shipX=Math.max(70,e.shipX-65);
+  }
+  if(action==='arcade-right'){
+    if(e.id==='racing')e.lane=Math.min(2,e.lane+1);
+    else if(e.id==='landing')e.targetX=Math.min(800,e.targetX+70);
+    else if(e.id==='flight')e.targetY=Math.min(480,e.targetY+65);
+    else if(e.id==='space')e.shipX=Math.min(890,e.shipX+65);
+  }
+  if(action==='arcade-up')e.targetY=Math.max(55,e.targetY-55);
+  if(action==='arcade-down')e.targetY=Math.min(480,e.targetY+55);
+  if(action==='arcade-shoot')arcadeShoot(e);
+}
+function selectGemTile(e,point) {
+  const col=Math.floor((point.x-160)/80),row=Math.floor((point.y-54)/80);
+  if(row<0||row>7||col<0||col>7)return;
+  const index=row*8+col;
+  if(e.selected<0){e.selected=index;return;}
+  const prev=e.selected;e.selected=-1;
+  if(prev===index)return;
+  const pr=Math.floor(prev/8),pc=prev%8;
+  if(Math.abs(pr-row)+Math.abs(pc-col)!==1){e.selected=index;return;}
+  [e.grid[prev],e.grid[index]]=[e.grid[index],e.grid[prev]];
+  const matches=new Set();
+  for(let r=0;r<8;r++)for(let colIndex=0;colIndex<8;colIndex++){
+    const k=r*8+colIndex,color=e.grid[k];let run=[k];
+    for(let x=colIndex+1;x<8&&e.grid[r*8+x]===color;x++)run.push(r*8+x);
+    if(run.length>=3)run.forEach(v=>matches.add(v));
+    run=[k];for(let y=r+1;y<8&&e.grid[y*8+colIndex]===color;y++)run.push(y*8+colIndex);
+    if(run.length>=3)run.forEach(v=>matches.add(v));
+  }
+  if(!matches.size)[e.grid[prev],e.grid[index]]=[e.grid[index],e.grid[prev]];
+  else{
+    e.score+=matches.size*40;const cols=new Set();
+    matches.forEach(k=>{e.grid[k]=-1;cols.add(k%8);});
+    for(const colIndex of cols){
+      const values=[];for(let rowIndex=7;rowIndex>=0;rowIndex--){const value=e.grid[rowIndex*8+colIndex];if(value>=0)values.push(value);}
+      while(values.length<8)values.push(Math.floor(Math.random()*ARCADE_COLORS.length));
+      for(let rowIndex=7;rowIndex>=0;rowIndex--)e.grid[rowIndex*8+colIndex]=values[7-rowIndex];
+    }
+  }
+  e.moves++;if(e.moves>=15)finishArcade(e,'জেম ম্যাচে '+e.score+' ডেমো স্কোর পেয়েছ।');
+}
+function arcadeFrame(time,e) {
+  if(!e.running||state.game?.engine!==e)return;
+  const dt=e.lastFrame?Math.min(.04,(time-e.lastFrame)/1000):.016;e.lastFrame=time;e.elapsed+=dt;
+  const done=updateArcade(e,dt);drawArcade(e);
+  if(!e.running||done)return;
+  const score=document.querySelector('#arcade-score'),timer=document.querySelector('#arcade-time'),status=document.querySelector('#arcade-status');
+  if(score)score.textContent=Math.round(e.score).toLocaleString();
+  if(timer)timer.textContent=['football','basketball','pool'].includes(e.id)?e.shots+' / 5':e.id==='bubble'?e.shots+' / 10':Math.max(0,Math.ceil((e.id==='landing'?30:e.id==='racing'||e.id==='space'?40:e.id==='brick'?60:45)-e.elapsed))+'s';
+  if(status)status.textContent=['racing','space','brick'].includes(e.id)?'♥ '.repeat(Math.max(0,e.lives)).trim()||'0':e.id==='gem'?e.moves+' / 15':e.id==='football'?e.hits+' GOALS':e.id==='basketball'?e.hits+' HOOPS':e.id==='pool'?e.hits+' POCKETS':e.id==='bubble'?e.hits+' CLEARED':e.id==='flight'?e.hits+' RINGS':'LIVE';
+  e.rafId=requestAnimationFrame(next=>arcadeFrame(next,e));
+}
+function updateArcade(e,dt) {
+  if(e.id==='flight'){
+    e.planeY+=(e.targetY-e.planeY)*Math.min(1,dt*4.5);e.spawnClock+=dt;
+    if(e.spawnClock>1.12){e.spawnClock=0;e.rings.push({x:1020,y:70+Math.random()*390});}
+    e.rings.forEach(r=>{r.x-=330*dt;if(Math.abs(r.x-210)<25&&Math.abs(r.y-e.planeY)<50&&!r.hit){r.hit=true;e.hits++;e.score+=100;}});
+    e.rings=e.rings.filter(r=>r.x>-50);
+    if(e.hits>=12||e.elapsed>=45){finishArcade(e,'ফ্লাইট রুটে '+e.hits+'টি চেকপয়েন্ট পেরিয়েছ।');return true;}
+  }
+  if(e.id==='landing'){
+    e.planeX+=(e.targetX-e.planeX)*Math.min(1,dt*2.7);e.planeY+=38*dt;
+    if(e.planeY>=450||e.elapsed>=30){const good=Math.abs(e.planeX-480)<85;e.score=good?1000:250;e.hits=good?1:0;finishArcade(e,good?'রানওয়ের কেন্দ্রে সফল অবতরণ!':'রানওয়ের বাইরে অবতরণ হয়েছে—আবার চেষ্টা করো।');return true;}
+  }
+  if(e.id==='racing'){
+    e.spawnClock+=dt;if(e.spawnClock>.78){e.spawnClock=0;e.traffic.push({lane:Math.floor(Math.random()*3),y:-75,hit:false});}
+    e.traffic.forEach(car=>{car.y+=285*dt;if(!car.hit&&car.y>360&&car.y<485&&car.lane===e.lane){car.hit=true;e.lives--;e.score=Math.max(0,e.score-80);}});
+    e.traffic=e.traffic.filter(car=>car.y<620);e.score+=dt*12;
+    if(e.lives<=0||e.elapsed>=40){finishArcade(e,'রেসিং রাউন্ড শেষ। '+Math.floor(e.elapsed)+' সেকেন্ড পথে ছিলে।');return true;}
+  }
+  if(e.id==='football'||e.id==='basketball'){
+    if(e.id==='football')e.keeperX=480+Math.sin(e.elapsed*2.1)*145;
+    if(e.shot){e.shot.progress+=dt*1.25;if(e.shot.progress>=1){
+      const goal=e.id==='football'
+        ?e.shot.targetX>260&&e.shot.targetX<700&&Math.abs(e.shot.targetX-e.shot.keeperX)>62
+        :Math.abs(e.shot.targetX-785)<65&&Math.abs(e.shot.targetY-165)<90;
+      if(goal){e.hits++;e.score+=200;}e.shot=null;
+      if(e.shots>=5){finishArcade(e,(e.id==='football'?'পাঁচটি পেনাল্টিতে ':'পাঁচটি শটে ')+e.hits+'টি সফল শট।');return true;}
+    }}
+  }
+  if(e.id==='pool'&&e.shot){e.shot.progress+=dt*1.4;if(e.shot.progress>=1){
+    if(e.shot.pocketed){e.hits++;e.score+=200;e.poolBall={x:590+Math.random()*70-35,y:220+Math.random()*100};}
+    e.shot=null;if(e.shots>=5){finishArcade(e,'পাঁচটি বিলিয়ার্ড শটে '+e.hits+'টি পকেট সফল হয়েছে।');return true;}
+  }}
+  if(e.id==='bubble'&&e.shot){e.shot.progress+=dt*1.4;if(e.shot.progress>=1){
+    if(e.shot.hit){const target=e.bubbles.filter(b=>b.alive&&b.color===e.shot.color).sort((a,b)=>Math.abs(a.x-e.shot.targetX)-Math.abs(b.x-e.shot.targetX))[0];if(target){target.alive=false;e.hits++;e.score+=80;}}
+    e.bubbleColor=ARCADE_COLORS[e.shots%ARCADE_COLORS.length];e.shot=null;
+    if(e.shots>=10||e.bubbles.every(b=>!b.alive)){finishArcade(e,'নিয়ন বাবল বোর্ডে '+e.hits+'টি বুদবুদ পরিষ্কার করেছ।');return true;}
+  }}
+  if(e.id==='brick'){
+    const b=e.ball;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.x<20||b.x>940)b.vx*=-1;if(b.y<18)b.vy=Math.abs(b.vy);
+    if(b.y>490&&b.y<530&&Math.abs(b.x-e.paddleX)<105){b.vy=-Math.abs(b.vy);b.vx+=(b.x-e.paddleX)*1.35;}
+    if(b.y>555){e.lives--;b.x=e.paddleX;b.y=410;b.vx=210;b.vy=-260;}
+    for(const brick of e.bricks){if(brick.alive&&b.x>brick.x-9&&b.x<brick.x+brick.w+9&&b.y>brick.y-9&&b.y<brick.y+brick.h+9){brick.alive=false;b.vy*=-1;e.score+=50;break;}}
+    if(e.lives<=0||e.bricks.every(b=>!b.alive)||e.elapsed>=60){finishArcade(e,'নিয়ন ব্রেকারে '+e.score+' স্কোর এবং '+e.bricks.filter(b=>!b.alive).length+'টি ব্লক ভেঙেছ।');return true;}
+  }
+  if(e.id==='gem'&&(e.moves>=15||e.elapsed>=90)){finishArcade(e,'জেম ম্যাচে '+e.score+' ডেমো স্কোর পেয়েছ।');return true;}
+  if(e.id==='space'){
+    e.shipX+=(e.targetX-e.shipX)*Math.min(1,dt*4);e.spawnClock+=dt;
+    if(e.spawnClock>.72){e.spawnClock=0;e.meteors.push({x:60+Math.random()*840,y:-30,type:Math.random()<.68?'rock':'ring',size:15+Math.random()*13});}
+    e.meteors.forEach(m=>{m.y+=220*dt;if(m.type==='ring'&&m.y>390&&m.y<455&&Math.abs(m.x-e.shipX)<32&&!m.collected){m.collected=true;e.hits++;e.score+=100;}if(m.type==='rock'&&!m.hit&&m.y>400&&m.y<455&&Math.abs(m.x-e.shipX)<35){m.hit=true;e.lives--; }});
+    e.meteors=e.meteors.filter(m=>m.y<600&&!m.collected);
+    if(e.lives<=0||e.elapsed>=40){finishArcade(e,'স্পেস ড্রিফটে '+e.hits+'টি এনার্জি রিং সংগ্রহ করেছ।');return true;}
+  }
+  return false;
+}
+function drawPlane(ctx,x,y,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=18;ctx.fillStyle='#f4f8f1';ctx.strokeStyle='#285463';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(72,0);ctx.lineTo(-34,-9);ctx.lineTo(-5,-29);ctx.lineTo(-23,-32);ctx.lineTo(-64,-14);ctx.lineTo(-92,-19);ctx.lineTo(-97,-9);ctx.lineTo(-45,0);ctx.lineTo(-97,9);ctx.lineTo(-92,19);ctx.lineTo(-64,14);ctx.lineTo(-23,32);ctx.lineTo(-5,29);ctx.lineTo(-34,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#61b3c9';ctx.fillRect(-12,-7,40,14);ctx.restore();
+}
+function drawCar(ctx,x,y,color='#e6ad4d',scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='rgba(0,0,0,.36)';ctx.beginPath();ctx.ellipse(0,17,47,31,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-35,24);ctx.lineTo(-28,-14);ctx.quadraticCurveTo(-22,-31,0,-31);ctx.quadraticCurveTo(25,-30,30,-12);ctx.lineTo(38,24);ctx.closePath();ctx.fill();ctx.fillStyle='#173744';ctx.beginPath();ctx.moveTo(-21,-9);ctx.quadraticCurveTo(0,-25,21,-9);ctx.lineTo(25,3);ctx.lineTo(-25,3);ctx.closePath();ctx.fill();ctx.fillStyle='#111b21';ctx.fillRect(-38,1,9,25);ctx.fillRect(29,1,9,25);ctx.fillStyle='#fff1b2';ctx.fillRect(-27,16,10,5);ctx.fillRect(18,16,10,5);ctx.restore();
+}
+function drawArcade(e){
+ const c=e.ctx,w=960,h=540;let g=c.createLinearGradient(0,0,0,h);
+ const stops={flight:['#7bcfe7','#15475a'],landing:['#8acbd9','#29434a'],racing:['#263d4e','#0a1019'],football:['#168f5c','#06432d'],basketball:['#35556d','#a45d35'],pool:['#85552d','#0b392d'],bubble:['#20395c','#070f28'],brick:['#1b2f58','#070d25'],gem:['#4a2d70','#130f35'],space:['#314d7f','#070d26']}[e.id]||['#25405a','#08101f'];
+ g.addColorStop(0,stops[0]);g.addColorStop(1,stops[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+ if(e.id==='flight'){
+  c.fillStyle='rgba(240,255,255,.35)';for(let i=0;i<5;i++){const x=(i*235-(e.elapsed*75)%1250+1250)%1250;c.beginPath();c.ellipse(x,85+(i%3)*110,72,16,0,0,Math.PI*2);c.fill();}
+  e.rings.forEach(r=>{c.strokeStyle='#ffe47a';c.lineWidth=9;c.shadowColor='#fff2ad';c.shadowBlur=18;c.beginPath();c.ellipse(r.x,r.y,26,43,0,0,Math.PI*2);c.stroke();c.shadowBlur=0;});drawPlane(c,205,e.planeY,1.05);
+  c.fillStyle='#fff';c.font='bold 18px Arial';c.fillText('CHECKPOINT FLIGHT',30,40);
+ } else if(e.id==='landing'){
+  c.fillStyle='#273d40';c.beginPath();c.moveTo(330,210);c.lineTo(630,210);c.lineTo(830,540);c.lineTo(130,540);c.closePath();c.fill();c.strokeStyle='#ffe47a';c.lineWidth=6;c.setLineDash([35,25]);c.beginPath();c.moveTo(480,220);c.lineTo(480,540);c.stroke();c.setLineDash([]);c.strokeStyle='#f7f4e6';c.lineWidth=7;c.strokeRect(390,425,180,85);c.fillStyle='#ffe37c';c.font='bold 24px Arial';c.fillText('RUNWAY 09',405,495);drawPlane(c,e.planeX,e.planeY,.85);
+ } else if(e.id==='racing'){
+  c.fillStyle='#202c36';c.beginPath();c.moveTo(210,0);c.lineTo(750,0);c.lineTo(900,540);c.lineTo(60,540);c.closePath();c.fill();c.strokeStyle='#e6dfbe';c.lineWidth=5;c.setLineDash([34,38]);for(const x of [390,570]){c.beginPath();c.moveTo(x,0);c.lineTo(480+(x-480)*1.55,540);c.stroke();}c.setLineDash([]);e.traffic.forEach(car=>drawCar(c,[300,480,660][car.lane],car.y,'#50a4cc',.75));drawCar(c,[300,480,660][e.lane],438,'#f1ba4a',1.05);
+ } else if(e.id==='football'){
+  c.fillStyle='#15905e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(239,255,239,.5)';c.lineWidth=4;c.strokeRect(80,35,800,470);c.beginPath();c.ellipse(480,270,115,72,0,0,Math.PI*2);c.stroke();c.strokeStyle='#fff';c.lineWidth=11;c.strokeRect(270,50,420,170);c.lineWidth=3;c.strokeRect(288,66,384,138);c.fillStyle='#f1c76a';c.fillRect(e.keeperX-40,170,80,28);c.fillStyle='#253a36';c.fillRect(e.keeperX-30,193,60,45);c.fillStyle='#f7f3e7';c.beginPath();c.arc(480,430,23,0,Math.PI*2);c.fill();c.strokeStyle='#35483f';c.lineWidth=3;c.stroke();if(e.shot){const p=e.shot.progress;c.beginPath();c.arc(480+(e.shot.targetX-480)*p,430-250*p,Math.max(8,22-10*p),0,Math.PI*2);c.fill();}c.fillStyle='#fff';c.font='bold 20px Arial';c.fillText('PENALTY AREA',35,38);
+ } else if(e.id==='basketball'){
+  c.fillStyle='#bd7543';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,238,211,.55)';c.lineWidth=5;c.strokeRect(28,28,904,484);c.beginPath();c.arc(480,270,145,0,Math.PI*2);c.stroke();c.fillStyle='#f5f0df';c.fillRect(735,70,26,140);c.fillRect(760,143,90,11);c.strokeStyle='#f5a05d';c.lineWidth=8;c.beginPath();c.ellipse(813,165,38,9,0,0,Math.PI*2);c.stroke();c.fillStyle='#e58b3c';c.beginPath();c.arc(190,435,28,0,Math.PI*2);c.fill();c.strokeStyle='#6d351a';c.lineWidth=3;c.stroke();if(e.shot){const p=e.shot.progress;c.beginPath();c.arc(190+(e.shot.targetX-190)*p,435+(e.shot.targetY-435)*p-150*Math.sin(p*Math.PI),Math.max(8,24-10*p),0,Math.PI*2);c.fill();}c.strokeStyle='rgba(255,255,255,.4)';c.setLineDash([8,10]);c.beginPath();c.moveTo(190,435);c.lineTo(e.aimX,e.aimY);c.stroke();c.setLineDash([]);
+ } else if(e.id==='pool'){
+  c.fillStyle='#8a522d';c.fillRect(45,42,870,456);c.fillStyle='#087b52';c.fillRect(64,60,832,420);[[64,60],[480,60],[896,60],[64,480],[480,480],[896,480]].forEach(([x,y])=>{c.fillStyle='#05291e';c.beginPath();c.arc(x,y,22,0,Math.PI*2);c.fill();});c.fillStyle='#f7f1e4';c.beginPath();c.arc(e.cueBall.x,e.cueBall.y,17,0,Math.PI*2);c.fill();c.strokeStyle='#c2d4c9';c.lineWidth=3;c.stroke();c.fillStyle='#e7bd48';c.beginPath();c.arc(e.poolBall.x,e.poolBall.y,17,0,Math.PI*2);c.fill();c.strokeStyle='#fff1b5';c.stroke();c.strokeStyle='#d8b98c';c.lineWidth=8;c.beginPath();c.moveTo(e.cueBall.x-90,e.cueBall.y-35);c.lineTo(e.cueBall.x,e.cueBall.y);c.stroke();c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([9,10]);c.beginPath();c.moveTo(e.cueBall.x,e.cueBall.y);c.lineTo(e.aimX,e.aimY);c.stroke();c.setLineDash([]);
+ } else if(e.id==='bubble'){
+  c.fillStyle='rgba(0,0,0,.15)';c.fillRect(70,35,820,470);e.bubbles.filter(b=>b.alive).forEach(b=>{c.fillStyle=b.color;c.shadowColor=b.color;c.shadowBlur=14;c.beginPath();c.arc(b.x,b.y,24,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(b.x-8,b.y-9,6,0,Math.PI*2);c.fill();});c.fillStyle=e.bubbleColor;c.beginPath();c.arc(480,470,26,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([8,10]);c.beginPath();c.moveTo(480,470);c.lineTo(e.aimX,150);c.stroke();c.setLineDash([]);
+ } else if(e.id==='brick'){
+  e.bricks.filter(b=>b.alive).forEach(b=>{c.fillStyle=b.color;c.shadowColor=b.color;c.shadowBlur=10;c.fillRect(b.x,b.y,b.w,b.h);c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.5)';c.strokeRect(b.x,b.y,b.w,b.h);});c.fillStyle='#f9e78d';c.beginPath();c.arc(e.ball.x,e.ball.y,e.ball.r,0,Math.PI*2);c.fill();c.fillStyle='#87d8ff';c.fillRect(e.paddleX-58,505,116,15);
+ } else if(e.id==='gem'){
+  for(let i=0;i<64;i++){const row=Math.floor(i/8),col=i%8,x=160+col*80,y=54+row*58,color=ARCADE_COLORS[e.grid[i]];c.fillStyle=color;c.beginPath();c.moveTo(x+40,y+4);c.lineTo(x+71,y+29);c.lineTo(x+40,y+54);c.lineTo(x+9,y+29);c.closePath();c.fill();c.strokeStyle=i===e.selected?'#fff4a1':'rgba(255,255,255,.35)';c.lineWidth=i===e.selected?6:2;c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(x+25,y+23);c.lineTo(x+40,y+12);c.lineTo(x+55,y+23);c.stroke();}c.fillStyle='#fff';c.font='bold 20px Arial';c.fillText('SWAP ADJACENT GEMS · 15 MOVES',255,32);
+ } else if(e.id==='space'){
+  e.stars.forEach(s=>{c.fillStyle='rgba(220,238,255,.65)';c.fillRect(s.x,s.y,s.size,s.size);s.y+=.55;if(s.y>540)s.y=0;});e.meteors.forEach(m=>{c.fillStyle=m.type==='ring'?'#ffd86a':'#a7a2b4';c.strokeStyle=m.type==='ring'?'#fff0a0':'#e4d9c6';c.lineWidth=4;c.beginPath();c.arc(m.x,m.y,m.size,0,Math.PI*2);c.fill();c.stroke();});c.save();c.translate(e.shipX,440);c.fillStyle='#e8f2f6';c.beginPath();c.moveTo(0,-42);c.lineTo(29,28);c.lineTo(0,18);c.lineTo(-29,28);c.closePath();c.fill();c.fillStyle='#6be0ff';c.beginPath();c.arc(0,-5,9,0,Math.PI*2);c.fill();c.fillStyle='#ffb65e';c.beginPath();c.moveTo(-10,25);c.lineTo(0,48+Math.random()*4);c.lineTo(10,25);c.fill();c.restore();
+ }
+}
+
 function gamePage(id) {
   const game = getGame(id);
   if (!game) return `${pageHeading('NOT FOUND', 'গেম <span>পাওয়া যায়নি।</span>', 'এই গেমটি আর উপলব্ধ নেই।')}<button class="primary-button" data-action="navigate" data-route="games">সব গেমে ফিরে যাও</button>`;
@@ -512,61 +1106,7 @@ function startGame(id) {
   state.gameId = id;
   state.phase = 'playing';
   state.game = {};
-  if (id === 'color') {
-    const gemTypes = [
-      { name: 'Ruby', symbol: '◆', color: '#ff5778' },
-      { name: 'Sapphire', symbol: '♦', color: '#4caaff' },
-      { name: 'Emerald', symbol: '⬟', color: '#50d99b' },
-      { name: 'Amethyst', symbol: '✦', color: '#b18aff' },
-    ];
-    state.game.targetGem = gemTypes[Math.floor(Math.random() * gemTypes.length)];
-    const others = gemTypes.filter((gem) => gem.name !== state.game.targetGem.name);
-    const board = [
-      ...Array.from({ length: 6 }, () => ({ ...state.game.targetGem })),
-      ...Array.from({ length: 10 }, () => ({ ...others[Math.floor(Math.random() * others.length)] })),
-    ];
-    for (let i = board.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [board[i], board[j]] = [board[j], board[i]];
-    }
-    state.game.gems = board;
-    state.game.targetCount = 6;
-    state.game.found = [];
-    state.game.missed = [];
-    state.game.done = false;
-  }
-  if (id === 'number') state.game.secret = Math.floor(Math.random() * 20) + 1;
-  if (id === 'reflex') {
-    state.game.taps = 0;
-    state.game.seconds = 15;
-    state.game.targetX = 42;
-    state.game.targetY = 45;
-    startReflexTimer();
-  }
-  if (id === 'word') {
-    const entry = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
-    state.game.word = entry.word;
-    state.game.hint = entry.hint;
-    state.game.scrambled = scrambleLetters(entry.word);
-  }
-  if (id === 'pattern') {
-    state.game.sequence = Array.from({ length: 4 }, () => PATTERN_SYMBOLS[Math.floor(Math.random() * PATTERN_SYMBOLS.length)]);
-    state.game.input = [];
-    state.game.showing = true;
-  }
-  if (id === 'maze') { state.game.position = 0; state.game.moves = 0; }
-  if (id === 'bubble') {
-    state.game.bubbles = Array.from({ length: 9 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
-    state.game.selected = [];
-    state.game.nextNumber = 1;
-    state.game.mistakes = 0;
-  }
-  if (id === 'shape') { state.game.index = 0; state.game.correct = 0; }
-  if (id === 'memory') {
-    state.game.cards = [...MEMORY_SYMBOLS, ...MEMORY_SYMBOLS].map((symbol, i) => ({ symbol, key: `${i}-${Math.random()}` })).sort(() => Math.random() - 0.5).map((card) => ({ ...card, open: false, matched: false }));
-    state.game.moves = 0; state.game.matches = 0; state.game.locked = false;
-  }
-  if (id === 'quiz') { state.game.index = 0; state.game.correct = 0; state.game.seconds = 12; state.game.answers = []; startQuizTimer(); }
+  if (ARCADE_IDS.has(id)) initArcadeGame(id);
   render();
 }
 function startReflexTimer() {
