@@ -803,17 +803,6 @@ function drawArcade(e) {
 function initArcadeGame(id) {
   state.game.engine = createArcadeEngine(id);
 }
-function mountArcadeCanvas() {
-  const canvas = document.querySelector('#arcade-canvas');
-  const engine = state.game?.engine;
-  if (!canvas || !engine || engine.running) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) { toast('এই ব্রাউজারে গেম ক্যানভাস চালু করা যায়নি।'); return; }
-  engine.canvas=canvas;engine.ctx=ctx;engine.running=true;
-  canvas.addEventListener('pointermove',(event)=>{if(state.game?.engine===engine&&engine.running)arcadePointer(engine,canvas,event,false);});
-  canvas.addEventListener('pointerdown',(event)=>{if(state.game?.engine===engine&&engine.running){event.preventDefault();arcadePointer(engine,canvas,event,true);}});
-  engine.rafId=requestAnimationFrame((time)=>arcadeFrame(time,engine));
-}
 function finishArcade(engine, summary) {
   if(!engine.running)return;
   engine.running=false;
