@@ -252,7 +252,8 @@ function noticeBar() {
 function spotlightBanner() {
   return `<section class="spotlight-banner"><img src="/public/assets/banner-flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
 }
-\nfunction homePage() {
+
+function homePage() {
   const games = GAME_CATALOG.map((game) => getGame(game.id));
   const categories = ['All', 'Arcade', 'Racing', 'Sports', 'Table', 'Simulation', 'Puzzle', 'Adventure'];
   return `
