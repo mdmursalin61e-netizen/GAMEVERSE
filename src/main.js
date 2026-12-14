@@ -426,6 +426,7 @@ function mountArcadeCanvas() {
   const canvas = document.querySelector("#arcade-canvas");
   const engine = state.game?.engine;
   if (!canvas || !engine || engine.running) return;
+  engine.running = true;
   try {
     engine.runtime = createCanvasRuntime(canvas, engine.module, {
       onFrame: ({ score, elapsed, status }) => {
@@ -440,12 +441,15 @@ function mountArcadeCanvas() {
       },
       onComplete: () => finishArcade(engine, false),
       onError: (error) => {
+        engine.running = false;
+        engine.runtime?.destroy();
         console.error("Canvas game error:", error);
+        if (state.route.startsWith("game/")) { state.phase = "intro"; render(); }
         toast("গেম চালাতে সমস্যা হয়েছে। আবার শুরু করো।");
       },
     });
-    engine.running = true;
   } catch (error) {
+    engine.running = false;
     console.error(error);
     toast(error.message || "গেম চালু করা যায়নি।");
     state.phase = "intro";
