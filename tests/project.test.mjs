@@ -10,19 +10,19 @@ const app = read('src/main.js');
 const pkg = JSON.parse(read('package.json'));
 const blueprint = read('render.yaml');
 
-test('the five original mini games are present and wired to the play flow', () => {
+test('ten original free mini games are present and wired to gameplay', () => {
   const ids = [...app.matchAll(/\{ id: '([a-z-]+)', title:/g)].map((match) => match[1]);
-  assert.deepEqual(ids, ['color', 'number', 'wheel', 'memory', 'quiz']);
-  const gameRoute = app.match(/else if \(state\.phase === 'playing'\) content = ([^;]+);/)?.[1] || '';
-  for (const id of ['color', 'number', 'wheel', 'memory']) {
-    assert.ok(gameRoute.includes(`id === '${id}'`), `missing game renderer for ${id}`);
+  assert.deepEqual(ids, ['color', 'number', 'reflex', 'memory', 'quiz', 'word', 'pattern', 'maze', 'bubble', 'shape']);
+  const gameRoute = app.split('\n').find((line) => line.includes("else if (state.phase === 'playing')")) || '';
+  for (const id of ids.slice(0, -1)) {
+    assert.ok(gameRoute.includes("id === '" + id + "'"), 'missing game renderer for ' + id);
   }
-  assert.ok(gameRoute.endsWith('quizGame()'), 'the Quick Quiz renderer must be the final game fallback');
-  for (const title of ['Lucky Color Challenge', 'Number Puzzle', 'Spin the Wheel', 'Memory Match', 'Quick Quiz']) {
-    assert.ok(app.includes(title), `missing game title: ${title}`);
+  assert.ok(gameRoute.endsWith('shapeGame();'), 'Shape Logic renderer must be the final game fallback');
+  for (const title of ['Color Match Lab', 'Number Puzzle', 'Reflex Rush', 'Memory Match', 'Quick Quiz', 'Word Scramble', 'Pattern Recall', 'Maze Escape', 'Number Bubbles', 'Shape Logic']) {
+    assert.ok(app.includes(title), 'missing game title: ' + title);
   }
+  assert.doesNotMatch(app, /Spin the Wheel|Lucky Color Challenge|spin-wheel|finish-wheel/);
 });
-
 test('all required navigation pages are registered', () => {
   for (const route of ['home', 'games', 'profile', 'history', 'leaderboard', 'about', 'help', 'privacy', 'terms', 'admin']) {
     assert.ok(app.includes(`${route}:`) || app.includes(`['${route}'`), `missing route: ${route}`);
@@ -48,7 +48,7 @@ test('browser state is normalized and user-controlled text is escaped', () => {
 
 test('game timers are scoped to the current round', () => {
   assert.match(app, /roundToken/);
-  assert.match(app, /state\.wheelTimer = setTimeout/);
+  assert.match(app, /state\.reflexTimer = setInterval/);
   assert.match(app, /state\.memoryTimer = setTimeout/);
   assert.match(app, /state\.roundToken !== roundToken/);
 });
