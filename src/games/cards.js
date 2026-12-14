@@ -11,7 +11,7 @@ export function createGame() {
     },
     pointer(x, y) {
       if (waiting > 0 || pairs === 8) return;
-      const col = Math.floor((x - 150) / 165), row = Math.floor((y - 110) / 160);
+      const col = Math.floor((x - 150) / 165), row = Math.floor((y - 145) / 88);
       if (col < 0 || col > 3 || row < 0 || row > 3) return;
       const item = cards[row * 4 + col];
       if (!item || item.open || item.matched) return;
