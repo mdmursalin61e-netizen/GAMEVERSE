@@ -2,9 +2,15 @@ import { GAME_LIST, CATEGORIES, BET_VALUES, MAX_AUTO_ROUNDS, LUCKY7_WEIGHTS } fr
 import { bnNum, bnFixed, randFloat, runMillionSpinAudit } from './games/random.js';
 import { drawCardThumbnail } from './games/assets.js';
 import { runtime } from './games/runtime.js';
-import { GAME_MODULES } from './games/index.js';
+import { getGameModule } from './games/index.js';
+import { SoundManager } from './games/sound.js';
 
 const app = document.getElementById('app') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'app' }));
+
+// Initialize sound on first interaction
+const initSoundOnce = () => { SoundManager.init(); document.body.removeEventListener('click', initSoundOnce); document.body.removeEventListener('touchstart', initSoundOnce); };
+document.body.addEventListener('click', initSoundOnce);
+document.body.addEventListener('touchstart', initSoundOnce);
 
 let tab = 'home';
 let activeCat = 'hot';
@@ -20,9 +26,9 @@ let jackpotVal = 898005656.95;
 function initParticles() {
   const c = document.createElement('canvas'); c.id = 'bg-particles'; document.body.prepend(c);
   const ctx = c.getContext('2d');
-  const pts = Array.from({ length: 24 }, () => ({
+  const pts = Array.from({ length: 30 }, () => ({
     x: randFloat() * window.innerWidth, y: randFloat() * window.innerHeight,
-    r: 1.2 + randFloat() * 2, vy: -0.2 - randFloat() * 0.25, a: 0.2 + randFloat() * 0.45
+    r: 1 + randFloat() * 2.5, vy: -0.15 - randFloat() * 0.2, a: 0.15 + randFloat() * 0.4
   }));
   const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
   resize(); window.addEventListener('resize', resize);
@@ -30,7 +36,7 @@ function initParticles() {
     ctx.clearRect(0, 0, c.width, c.height);
     for (const p of pts) {
       p.y += p.vy;
-      if (p.y < -8) { p.y = c.height + 8; p.x = randFloat() * c.width; }
+      if (p.y < -10) { p.y = c.height + 10; p.x = randFloat() * c.width; }
       ctx.fillStyle = `rgba(250,204,21,${p.a})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -43,13 +49,14 @@ setInterval(() => {
   jackpotVal += 12.35 + randFloat() * 35.4;
   const el = document.getElementById('gv-jackpot-num');
   if (el) el.textContent = bnFixed(jackpotVal, 2);
-}, 900);
+}, 800);
 
 function showModal(title, html) {
   const bg = document.getElementById('gv-modal');
   document.getElementById('gv-modal-title').textContent = title;
   document.getElementById('gv-modal-body').innerHTML = html;
   bg.classList.remove('hidden');
+  SoundManager.play('click');
 }
 
 function buildShell() {
@@ -64,7 +71,7 @@ function buildShell() {
         </div>
         <div class="gv-header-right">
           <div class="gv-points" id="gv-points">১০,০০০</div>
-          <button class="gv-btn-outline" id="gv-login-btn">ডেমো প্রোফাইল</button>
+          <button class="gv-btn-outline" id="gv-login-btn">প্রোফাইল</button>
           <button class="gv-btn-yellow" id="gv-reg-btn"><span class="gv-badge-top">ফ্রি</span>রিসেট</button>
         </div>
       </header>
@@ -88,55 +95,57 @@ function buildShell() {
               <button class="gv-step" id="gv-bet-plus">+</button>
             </div>
           </div>
-          <button class="gv-start-btn" id="gv-start-btn">▶ শুরু</button>
+          <button class="gv-start-btn" id="gv-start-btn">▶<br>শুরু</button>
           <div class="gv-side-btns">
             <button class="gv-chip-btn" id="gv-turbo-btn">⚡ টার্বো</button>
             <button class="gv-chip-btn" id="gv-auto-btn">↻ অটো (০)</button>
           </div>
         </div>
-        <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
+        <footer class="gv-footer">ফ্রি ডেমো সিমুলেশন • আসল টাকা নেই</footer>
       </section>
 
       <nav class="gv-nav" id="gv-nav">
         <button class="gv-nav-btn active" data-tab="home"><span class="gv-nav-icon">🏠</span><span class="gv-nav-label">বাড়ি</span></button>
         <button class="gv-nav-btn" data-tab="offer"><span class="gv-nav-icon">🎁</span><span class="gv-nav-label">অফার</span></button>
         <button class="gv-nav-btn" data-tab="deposit"><span class="gv-nav-pill">+ফ্রি</span><span class="gv-nav-icon">💳</span><span class="gv-nav-label">জমা</span></button>
-        <button class="gv-nav-btn" data-tab="app"><span class="gv-nav-icon">📱</span><span class="gv-nav-label">APP ডাউনলোড</span></button>
+        <button class="gv-nav-btn" data-tab="app"><span class="gv-nav-icon">📱</span><span class="gv-nav-label">নিয়ম</span></button>
         <button class="gv-nav-btn" data-tab="profile"><span class="gv-nav-icon">👤</span><span class="gv-nav-label">প্রোফাইল</span></button>
       </nav>
     </div>
 
     <div class="gv-modal-bg hidden" id="gv-modal">
       <div class="gv-modal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 id="gv-modal-title" style="color:#FACC15;"></h3>
-          <button id="gv-modal-close" style="background:none;border:none;color:#FACC15;font-size:18px;cursor:pointer;">✕</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 id="gv-modal-title" style="color:#FACC15;font-size:18px;"></h3>
+          <button id="gv-modal-close" style="background:none;border:none;color:#FACC15;font-size:22px;cursor:pointer;">✕</button>
         </div>
-        <div id="gv-modal-body" style="font-size:13px;line-height:1.55;"></div>
+        <div id="gv-modal-body" style="font-size:14px;line-height:1.6;"></div>
       </div>
     </div>
   `;
 
-  document.getElementById('gv-modal-close').onclick = () => document.getElementById('gv-modal').classList.add('hidden');
+  document.getElementById('gv-modal-close').onclick = () => { document.getElementById('gv-modal').classList.add('hidden'); SoundManager.play('click'); };
   document.getElementById('gv-drawer-btn').onclick = () => {
     showModal('GAMEVERSE ডেমো মেনু', `
-      <ul>
-        <li>সম্পূর্ণ ফ্রি ডেমো সিমুলেশন — কোনো আসল টাকা নেই।</li>
-        <li>১০টি আর্কেড গেম (তাসের ঝড়, আকাশ যাত্রা, রত্ন ভাণ্ডার, ভাগ্য সাত, রিং যোদ্ধা, তাসের ঝড় প্লাস, খনি অনুসন্ধান, বল ঝরনা, ভাগ্য চাকা, মাছ শিকার)।</li>
+      <ul style="padding-left:20px;">
+        <li style="margin-bottom:8px;">সম্পূর্ণ ফ্রি ডেমো সিমুলেশন — কোনো আসল টাকা নেই।</li>
+        <li style="margin-bottom:8px;">অ্যাডভান্সড ক্যানভাস গেম ইঞ্জিন এবং রিয়েলিস্টিক সাউন্ড এফেক্ট সহ।</li>
         <li>প্রিয় গেম দেখতে ও সেটিংস/RTP যাচাই করতে নিচের ট্যাব ব্যবহার করুন।</li>
       </ul>
     `);
   };
-  document.getElementById('gv-login-btn').onclick = () => renderTab('profile');
+  document.getElementById('gv-login-btn').onclick = () => { renderTab('profile'); SoundManager.play('click'); };
   document.getElementById('gv-reg-btn').onclick = () => {
     runtime.resetPoints();
     showModal('ডেমো পয়েন্ট রিসেট', '<p>আপনার ডেমো অ্যাকাউন্টে <strong>১০,০০০</strong> ফ্রি পয়েন্ট পুনরায় যুক্ত হয়েছে।</p>');
+    SoundManager.play('win');
   };
-  document.getElementById('gv-home-logo').onclick = () => { if (currentGame) closeGame(); else renderTab('home'); };
-  document.getElementById('gv-back-btn').onclick = closeGame;
+  document.getElementById('gv-home-logo').onclick = () => { if (currentGame) closeGame(); else renderTab('home'); SoundManager.play('click'); };
+  document.getElementById('gv-back-btn').onclick = () => { closeGame(); SoundManager.play('click'); };
   document.getElementById('gv-rules-btn').onclick = () => {
     if (!currentGame) return;
-    showModal(`${currentGame.title} — নিয়ম ও পে-টেবিল`, `<ul>${currentGame.rules.map(r => `<li>${r}</li>`).join('')}</ul>`);
+    showModal(`${currentGame.title} — নিয়ম ও পে-টেবিল`, `<ul style="padding-left:20px;">${currentGame.rules.map(r => `<li style="margin-bottom:6px;">${r}</li>`).join('')}</ul>`);
+    SoundManager.play('click');
   };
 
   document.querySelectorAll('.gv-nav-btn').forEach(b => {
@@ -144,6 +153,7 @@ function buildShell() {
       document.querySelectorAll('.gv-nav-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       renderTab(b.dataset.tab);
+      SoundManager.play('click');
     };
   });
 
@@ -151,26 +161,31 @@ function buildShell() {
     if (busy) return;
     betIdx = Math.max(0, betIdx - 1);
     document.getElementById('gv-bet-val').textContent = bnNum(BET_VALUES[betIdx]);
+    SoundManager.play('click');
   };
   document.getElementById('gv-bet-plus').onclick = () => {
     if (busy) return;
     betIdx = Math.min(BET_VALUES.length - 1, betIdx + 1);
     document.getElementById('gv-bet-val').textContent = bnNum(BET_VALUES[betIdx]);
+    SoundManager.play('click');
   };
 
   document.getElementById('gv-turbo-btn').onclick = (e) => {
     turbo = !turbo;
     e.currentTarget.classList.toggle('active', turbo);
+    SoundManager.play('click');
   };
 
   document.getElementById('gv-auto-btn').onclick = () => {
-    if (autoLeft > 0) autoLeft = 0;
+    if (autoLeft > 0) { autoLeft = 0; }
     else { autoLeft = MAX_AUTO_ROUNDS; if (currentInst && !busy) { autoLeft--; currentInst.startRound(); } }
     syncAuto();
+    SoundManager.play('click');
   };
 
   document.getElementById('gv-start-btn').onclick = () => {
     if (!busy && currentInst) currentInst.startRound();
+    SoundManager.play('click');
   };
 
   runtime.onChange(st => {
@@ -205,19 +220,19 @@ function renderTab(targetTab) {
       <div class="gv-hero-banner">
         <div>
           <div class="gv-hero-tag">GAMEVERSE.DEMO</div>
-          <div class="gv-hero-sub">ভিআইপি সদস্যদের বিশেষ ডেমো সুবিধা</div>
+          <div class="gv-hero-sub">ভিআইপি সদস্যদের বিশেষ সুবিধা</div>
           <div class="gv-hero-desc">সম্পূর্ণ ফ্রি সিমুলেশন • ১০,০০০ স্টার্টার পয়েন্ট</div>
           <span class="gv-hero-pill">ফ্রি ডেমো বোনাস • আসল টাকা নেই</span>
         </div>
         <div class="gv-vip-medal">
-          <span style="font-size:18px;">👑</span>
+          <span style="font-size:20px;">👑</span>
           <span style="font-size:14px;">VIP</span>
-          <span style="font-size:10px;">ডেমো</span>
+          <span style="font-size:11px;">ডেমো</span>
         </div>
       </div>
 
       <div class="gv-ticker">
-        <span>🔊 সাইট সংগ্রহ ~ প্রয়োজনীয়! ১০টি ফ্রি আর্কেড গেম এখন সচল।</span>
+        <span>🔊 সাইট আপডেট: অ্যাডভান্সড সাউন্ড ও ক্যানভাস ইঞ্জিন যুক্ত হয়েছে!</span>
         <span class="gv-mail-badge">✉<span>২</span></span>
       </div>
 
@@ -249,10 +264,10 @@ function renderTab(targetTab) {
     `;
 
     main.querySelectorAll('.gv-cat-btn').forEach(btn => {
-      btn.onclick = () => { activeCat = btn.dataset.cat; page = 1; renderTab('home'); };
+      btn.onclick = () => { activeCat = btn.dataset.cat; page = 1; renderTab('home'); SoundManager.play('click'); };
     });
-    document.getElementById('gv-prev-page').onclick = () => { page = page === 1 ? 2 : 1; renderTab('home'); };
-    document.getElementById('gv-next-page').onclick = () => { page = page === 2 ? 1 : 2; renderTab('home'); };
+    document.getElementById('gv-prev-page').onclick = () => { page = page === 1 ? 2 : 1; renderTab('home'); SoundManager.play('click'); };
+    document.getElementById('gv-next-page').onclick = () => { page = page === 2 ? 1 : 2; renderTab('home'); SoundManager.play('click'); };
 
     const grid = document.getElementById('gv-grid');
     items.forEach(g => {
@@ -260,8 +275,8 @@ function renderTab(targetTab) {
       card.className = 'gv-card';
       card.innerHTML = `<div class="gv-card-art"><canvas width="171" height="180"></canvas></div><div class="gv-card-ribbon"><span class="gv-card-title">${g.title}</span><button class="gv-fav-btn ${runtime.isFav(g.id) ? 'active' : ''}">★</button></div>`;
       drawCardThumbnail(card.querySelector('canvas').getContext('2d'), g);
-      card.querySelector('.gv-fav-btn').onclick = (e) => { e.stopPropagation(); runtime.toggleFav(g.id); renderTab('home'); };
-      card.onclick = () => openGame(g);
+      card.querySelector('.gv-fav-btn').onclick = (e) => { e.stopPropagation(); runtime.toggleFav(g.id); renderTab('home'); SoundManager.play('click'); };
+      card.onclick = () => { openGame(g); SoundManager.play('click'); };
       grid.appendChild(card);
     });
   } else if (tab === 'offer') {
@@ -279,7 +294,7 @@ function renderTab(targetTab) {
       </div>
       <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
     `;
-    document.getElementById('gv-offer-refill').onclick = () => { runtime.resetPoints(); renderTab('offer'); };
+    document.getElementById('gv-offer-refill').onclick = () => { runtime.resetPoints(); renderTab('offer'); SoundManager.play('win'); };
   } else if (tab === 'deposit') {
     main.innerHTML = `
       <div class="gv-sec-head"><div class="gv-sec-title">💳 ডেমো পয়েন্ট ব্যালেন্স</div></div>
@@ -290,11 +305,11 @@ function renderTab(targetTab) {
       </div>
       <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
     `;
-    document.getElementById('gv-dep-reset').onclick = () => { runtime.resetPoints(); renderTab('deposit'); };
+    document.getElementById('gv-dep-reset').onclick = () => { runtime.resetPoints(); renderTab('deposit'); SoundManager.play('click'); };
   } else if (tab === 'app') {
     main.innerHTML = `
-      <div class="gv-sec-head"><div class="gv-sec-title">📱 গেম নিয়ম ও APP তথ্য</div></div>
-      ${GAME_LIST.map(g => `<div class="gv-panel"><h3>${g.title}</h3><p style="margin-bottom:6px;color:#A7F3D0;">${g.desc}</p><ul>${g.rules.map(r => `<li>${r}</li>`).join('')}</ul></div>`).join('')}
+      <div class="gv-sec-head"><div class="gv-sec-title">📱 গেম নিয়ম ও তথ্য</div></div>
+      ${GAME_LIST.map(g => `<div class="gv-panel"><h3>${g.title}</h3><p style="margin-bottom:8px;color:#A7F3D0;">${g.desc}</p><ul style="padding-left:20px;">${g.rules.map(r => `<li style="margin-bottom:4px;">${r}</li>`).join('')}</ul></div>`).join('')}
       <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
     `;
   } else if (tab === 'profile') {
@@ -302,18 +317,23 @@ function renderTab(targetTab) {
       <div class="gv-sec-head"><div class="gv-sec-title">👤 প্রোফাইল ও RTP যাচাই</div></div>
       <div class="gv-panel">
         <h3>সেরা স্কোর</h3>
-        ${GAME_LIST.map(g => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span>${g.title}</span><strong>${bnNum(runtime.state.best[g.id] || 0)}</strong></div>`).join('')}
+        ${GAME_LIST.map(g => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span>${g.title}</span><strong style="color:#FACC15;">${bnNum(runtime.state.best[g.id] || 0)}</strong></div>`).join('')}
       </div>
       <div class="gv-panel">
-        <h3>১০ লাখ সিমুলেশন যাচাই (RTP)</h3>
-        <button class="gv-gold-btn" id="gv-audit-btn">১০,০০,০০০ সিমুলেশন চালান</button>
-        <p id="gv-audit-out" style="margin-top:8px;color:#4ADE80;font-weight:800;"></p>
+        <h3>১ লাখ সিমুলেশন যাচাই (RTP)</h3>
+        <button class="gv-gold-btn" id="gv-audit-btn">১,০০,০০০ সিমুলেশন চালান</button>
+        <p id="gv-audit-out" style="margin-top:10px;color:#4ADE80;font-weight:800;"></p>
       </div>
       <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
     `;
     document.getElementById('gv-audit-btn').onclick = () => {
-      const rtp = runMillionSpinAudit(LUCKY7_WEIGHTS);
-      document.getElementById('gv-audit-out').textContent = `১০,০০,০০০ স্পিন গড় ফেরত: ${bnFixed(rtp, 2)}% (লক্ষ্য ~৯৫%)`;
+      document.getElementById('gv-audit-btn').textContent = 'চলছে...';
+      setTimeout(() => {
+        const rtp = runMillionSpinAudit(LUCKY7_WEIGHTS);
+        document.getElementById('gv-audit-out').textContent = `১,০০,০০০ স্পিন গড় ফেরত: ${bnFixed(rtp, 2)}% (লক্ষ্য ~৯৫%)`;
+        document.getElementById('gv-audit-btn').textContent = '১,০০,০০০ সিমুলেশন চালান';
+        SoundManager.play('win');
+      }, 100);
     };
   }
 }
@@ -341,8 +361,8 @@ function openGame(game) {
       const b = BET_VALUES[betIdx];
       if (!runtime.spend(b)) {
         autoLeft = 0; syncAuto();
-        showModal('পয়েন্ট শেষ', `<p>খেলার জন্য পর্যাপ্ত ফ্রি পয়েন্ট নেই।</p><button class="gv-gold-btn" id="gv-mod-reset">১০,০০০ পয়েন্ট রিসেট</button>`);
-        document.getElementById('gv-mod-reset').onclick = () => { runtime.resetPoints(); document.getElementById('gv-modal').classList.add('hidden'); };
+        showModal('পয়েন্ট শেষ', `<p>খেলার জন্য পর্যাপ্ত ফ্রি পয়েন্ট নেই।</p><button class="gv-gold-btn" id="gv-mod-reset" style="margin-top:12px;">১০,০০০ পয়েন্ট রিসেট</button>`);
+        document.getElementById('gv-mod-reset').onclick = () => { runtime.resetPoints(); document.getElementById('gv-modal').classList.add('hidden'); SoundManager.play('win'); };
         return false;
       }
       return true;
@@ -357,12 +377,12 @@ function openGame(game) {
       document.getElementById('gv-start-btn').disabled = false;
       if (autoLeft > 0 && currentInst && !busy) {
         autoLeft--; syncAuto();
-        setTimeout(() => { if (currentInst && !busy) currentInst.startRound(); }, turbo ? 160 : 320);
+        setTimeout(() => { if (currentInst && !busy) currentInst.startRound(); }, turbo ? 100 : 400);
       }
     }
   };
 
-  const mod = GAME_MODULES[game.id];
+  const mod = getGameModule(game.id);
   currentInst = mod ? mod.mountGame(stage, ctxApi) : null;
 }
 
