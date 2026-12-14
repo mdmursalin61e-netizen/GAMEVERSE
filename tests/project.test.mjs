@@ -168,13 +168,14 @@ test("No stake, betting, cash-out, RTP, or monetary payout mechanics exist",()=>
  assert.match(app,/কোনো গেম শুরু করতে পয়েন্ট লাগে না/);
 });
 
-test("Profile, XP, history, favorites, and best-score records persist locally",()=>{
- assert.match(app,/gameverse-demo-v1/);
+test("Demo score, XP, history, favorites, sound, and best scores persist locally",()=>{
+ assert.match(app,/demo_arcade_single_v1/);
  assert.match(app,/localStorage\.setItem\(STORAGE_KEY/);
- assert.match(app,/data\.profile\.xp/);
+ assert.match(app,/data\.xp/);
  assert.match(app,/data\.history\.unshift/);
  assert.match(app,/data\.favorites/);
  assert.match(app,/data\.highScores/);
+ assert.match(app,/points: Number\.isFinite/);
 });
 
 test("Shared Canvas runtime supports responsive canvas and lifecycle",async()=>{
@@ -191,15 +192,20 @@ test("Production build and Render static publishing remain configured",()=>{
  assert.match(read("render.yaml"),/staticPublishPath:\s*\.\/dist|staticPublishPath:\s*dist/);
 });
 
-test("Home screen matches the compact Demo Arcade reference grid",async()=>{
- assert.match(app,/ডেমো আর্কেড \(১০ গেম\)/);
- assert.match(app,/ফ্রি পয়েন্ট সিমুলেশন/);
- assert.match(app,/da-card-title/);
- assert.doesNotMatch(app,/da-hero-banner/);
+test("Home screen matches the supplied compact Demo Arcade shell",async()=>{
+ const {GAME_CONFIG}=await import("../src/games/config.js");
+ assert.equal(GAME_CONFIG.length,10);
+ assert.match(read("index.html"),/ডেমো আর্কেড/);
+ assert.match(read("index.html"),/ফ্রি পয়েন্ট সিমুলেশন/);
+ assert.match(read("index.html"),/id="bg-particles"/);
+ assert.match(read("index.html"),/id="fx-overlay"/);
+ assert.match(read("src/main.js"),/ডেমো আর্কেড \(১০ গেম\)/);
+ assert.match(read("src/main.js"),/class="card-title"/);
+ assert.doesNotMatch(read("src/main.js"),/da-hero-banner/);
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,171px\)\)/);
  assert.match(css,/height:228px/);
- const {GAME_CONFIG}=await import("../src/games/config.js");
- assert.ok(GAME_CONFIG.every((game)=>game.art.startsWith("/games/")));
+ assert.match(css,/height:64px/);
+ assert.match(css,/height:72px/);
 });
 
 
