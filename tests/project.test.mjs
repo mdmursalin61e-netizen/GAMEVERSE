@@ -214,3 +214,28 @@ test("Card Storm rules explain skill scores and timed skill stars, not payouts",
  assert.match(section,/নগদ মূল্যে বদলায় না/);
  assert.match(read("src/styles.css"),/\.game-score-guide/);
 });
+
+
+test("Sky Journey is a 45-second flight skill challenge with shields and waypoint scoring",()=>{
+ const game=createGame("flight");
+ assert.deepEqual(game.canvasSize,{width:960,height:540});
+ assert.equal(game.shields,3);
+ for(let i=0;i<1100&&!game.complete;i++)game.update(0.05);
+ assert.equal(game.complete,true);
+ assert.ok(game.score>0);
+ assert.ok(game.distanceNm>=0);
+ assert.ok(game.waypoints>=0);
+ assert.match(game.summary,/ওয়েপয়েন্ট/);
+});
+
+test("Sky Journey touch and keyboard controls keep altitude inside the flight area",()=>{
+ const game=createGame("flight");
+ game.pointer(420,-500);
+ assert.equal(game.targetAltitude,148);
+ game.action("down");
+ assert.equal(game.targetAltitude,202);
+ game.key("ArrowUp");
+ assert.equal(game.targetAltitude,148);
+ game.move(200,900);
+ assert.equal(game.targetAltitude,446);
+});
