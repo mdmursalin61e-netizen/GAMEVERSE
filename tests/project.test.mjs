@@ -18,10 +18,10 @@ test('ten original free mini games are present and wired to gameplay', () => {
     assert.ok(gameRoute.includes("id === '" + id + "'"), 'missing game renderer for ' + id);
   }
   assert.ok(gameRoute.endsWith('shapeGame();'), 'Shape Logic renderer must be the final game fallback');
-  for (const title of ['Color Match Lab', 'Number Puzzle', 'Reflex Rush', 'Memory Match', 'Quick Quiz', 'Word Scramble', 'Pattern Recall', 'Maze Escape', 'Number Bubbles', 'Shape Logic']) {
+  for (const title of ['Gem Match Quest', 'Number Puzzle', 'Sky Pilot Dash', 'Memory Match', 'Quick Quiz', 'Word Scramble', 'Pattern Recall', 'Maze Escape', 'Number Bubbles', 'Shape Logic']) {
     assert.ok(app.includes(title), 'missing game title: ' + title);
   }
-  assert.doesNotMatch(app, /Spin the Wheel|Lucky Color Challenge|spin-wheel|finish-wheel/);
+  assert.doesNotMatch(app, /Decorative wheel game|Gem Match Quest|spin-wheel|finish-wheel/);
 });
 test('all required navigation pages are registered', () => {
   for (const route of ['home', 'games', 'profile', 'history', 'leaderboard', 'about', 'help', 'privacy', 'terms', 'admin']) {
@@ -31,6 +31,8 @@ test('all required navigation pages are registered', () => {
 
 test('demo-only disclosures are present in the shared and game interfaces', () => {
   assert.match(app, /DEMO ONLY/);
+  assert.match(app, /জনপ্রিয় গেম/);
+  assert.match(app, /data-game-art=/);
   assert.match(app, /NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT/);
   assert.match(app, /function gameHeader/);
   assert.match(app, /Fictional points used only for your in-browser progress/);
