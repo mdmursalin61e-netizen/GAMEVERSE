@@ -1,10 +1,11 @@
+import { randomFloat } from "./random.js";
 import { background, panel, rounded, text, drawWood, randInt } from "./draw.js";
 export function createGame(){
  let elapsed=0,score=0,active=randInt(0,5),switchAt=.55,hits=0,miss=0,flash=0;
  const padCenters=Array.from({length:6},(_,i)=>({x:300+(i%3)*180,y:245+Math.floor(i/3)*110}));
  return {
-  update(dt){elapsed+=dt;switchAt-=dt;flash=Math.max(0,flash-dt);if(switchAt<=0){active=randInt(0,5);switchAt=.65+Math.random()*.55;}},
-  pointer(x,y){if(elapsed>=30)return;const pad=padCenters.findIndex(p=>Math.hypot(p.x-x,p.y-y)<53);if(pad<0)return;if(pad===active){score+=45;hits++;active=randInt(0,5);switchAt=.45+Math.random()*.35;flash=.16;}else{miss++;}},
+  update(dt){elapsed+=dt;switchAt-=dt;flash=Math.max(0,flash-dt);if(switchAt<=0){active=randInt(0,5);switchAt=.65+randomFloat()*.55;}},
+  pointer(x,y){if(elapsed>=30)return;const pad=padCenters.findIndex(p=>Math.hypot(p.x-x,p.y-y)<53);if(pad<0)return;if(pad===active){score+=45;hits++;active=randInt(0,5);switchAt=.45+randomFloat()*.35;flash=.16;}else{miss++;}},
   action(){},key(k){const idx=Number(k)-1;if(idx>=0&&idx<6&&idx===active){score+=45;hits++;active=randInt(0,5);switchAt=.5;}},
   draw(ctx){
    background(ctx,"রিং যোদ্ধা","রিফ্লেক্স ট্রেনিং · আলো জ্বলা লক্ষ্য প্যাডে দ্রুত ট্যাপ করো","#d6b78b");
