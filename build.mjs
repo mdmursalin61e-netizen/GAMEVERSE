@@ -10,4 +10,4 @@ fs.mkdirSync(output, { recursive: true });
 for (const item of ['index.html', 'src', 'public']) {
   fs.cpSync(path.join(root, item), path.join(output, item), { recursive: true });
 }
-console.log('GAMEVERSE production files created in ./dist');
+console.log('ডেমো আর্কেডের Production ফাইল ./dist ফোল্ডারে তৈরি হয়েছে');
