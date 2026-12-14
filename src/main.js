@@ -1,8 +1,6 @@
 import { createGame as createModularArcadeGame } from "./games/index.js";
-import { GAME_CONFIG } from "./games/config.js";
+import { GAME_CONFIG, ARCADE_CONFIG } from "./games/config.js";
 import { createCanvasRuntime } from "./games/runtime.js";
-import { randomFloat } from "./games/random.js";
-import { ARCADE_CONFIG } from "./games/config.js";
 
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = GAME_CONFIG;
@@ -207,13 +205,12 @@ function xpCard() {
   return `<div class="xp-card"><div class="xp-card-top"><div><span class="eyebrow light">YOUR PROGRESS</span><h3>Level ${xpLevel()} <span>Explorer</span></h3></div><div class="level-badge">${xpLevel()}<small>LVL</small></div></div><div class="xp-count"><strong>${data.profile.xp.toLocaleString()}</strong><span>DEMO XP</span></div><div class="progress-track"><span style="width:${pct}%"></span></div><div class="xp-foot"><span>${pct} / 100 XP</span><span>${100 - pct} XP to next level</span></div><p class="fiction-note">✦ XP is fictional and has no cash value.</p></div>`;
 }
 const HOME_SLIDES = [
-  { title: 'কার্ড টেবিলে মনোযোগের খেলা', subtitle: 'তাসের ঝড়', copy: 'কার্ডের জোড়া খুঁজে বোর্ড পরিষ্কার করো।', art: '/public/games/cards.svg', game: 'cards', tag: 'CARD TABLE', accent: 'pool' },
-  { title: 'আকাশে তোমার নিয়ন্ত্রণ', subtitle: 'আকাশ যাত্রা', copy: 'বিমান চালিয়ে চেকপয়েন্ট পেরিয়ে এগিয়ে যাও।', art: '/public/games/flight.svg', game: 'flight', tag: 'FLIGHT SIMULATION', accent: 'sky' },
-  { title: 'রত্নের আলোয় পাজল', subtitle: 'রত্ন ভাণ্ডার', copy: 'রত্ন মিলিয়ে নিজের সর্বোচ্চ স্কোর তৈরি করো।', art: '/public/games/gems.svg', game: 'gems', tag: 'GEM PUZZLE', accent: 'gem' },
-  { title: 'প্রশিক্ষণ রিংয়ে রিফ্লেক্স', subtitle: 'রিং যোদ্ধা', copy: 'আলো জ্বলা প্যাডে দ্রুত ও নির্ভুল ট্যাপ করো।', art: '/public/games/reflex.svg', game: 'reflex', tag: 'REFLEX TRAINING', accent: 'field' },
-  { title: 'জলের নিচে অভিযান', subtitle: 'মাছ শিকার', copy: 'মাছের গতিপথ বুঝে সঠিক সময়ে কাস্ট করো।', art: '/public/games/fishing.svg', game: 'fishing', tag: 'FISHING CHALLENGE', accent: 'water' },
+  { title: 'কার্ডের টেবিলে নতুন চ্যালেঞ্জ', subtitle: 'তাসের ঝড়', copy: '৫×৪ কার্ড বোর্ডে প্রতিটি চাল ভেবে খেলো।', art: '/public/games/cards.svg', game: 'cards', tag: 'CARD TABLE', accent: 'pool' },
+  { title: 'রাতের আকাশে জেট উড়াও', subtitle: 'আকাশ যাত্রা', copy: 'রুপালি জেট চালিয়ে মেঘ আর তারার পথ পেরিয়ে যাও।', art: '/public/games/flight.svg', game: 'flight', tag: 'FLIGHT SIMULATION', accent: 'sky' },
+  { title: 'প্রাচীন মন্দিরের রত্ন', subtitle: 'রত্ন ভাণ্ডার', copy: 'রত্নের রঙ ও কাট মিলিয়ে পাজল সমাধান করো।', art: '/public/games/gems.svg', game: 'gems', tag: 'GEM PUZZLE', accent: 'gem' },
+  { title: 'ক্রোম মেশিনের রেট্রো চ্যালেঞ্জ', subtitle: 'ভাগ্য সাত', copy: 'ক্লাসিক রিল-অনুপ্রাণিত চিহ্নের খেলায় মনোযোগ দাও।', art: '/public/games/symbols.svg', game: 'symbols', tag: 'RETRO ARCADE', accent: 'race' },
+  { title: 'স্টেডিয়ামের প্রশিক্ষণ রিং', subtitle: 'রিং যোদ্ধা', copy: 'আলো জ্বলা প্যাডে দ্রুত ও নির্ভুল প্রতিক্রিয়া দেখাও।', art: '/public/games/reflex.svg', game: 'reflex', tag: 'REFLEX TRAINING', accent: 'field' },
 ];
-
 function heroCarousel() {
   const slide = HOME_SLIDES[state.carouselIndex % HOME_SLIDES.length];
   return `<section id="hero-carousel" class="hero-carousel" aria-roledescription="carousel" aria-label="Featured games">
@@ -463,7 +460,6 @@ function finishArcade(engine, interrupted = false) {
   if (!engine.running) return;
   engine.running = false;
   engine.runtime?.destroy();
-  engine.runtime?.destroy();
   const score = Math.max(0, Math.round(engine.module.score || 0));
   const xp = interrupted ? 0 : Math.max(ARCADE_CONFIG.session.minXpPerCompletedRound, Math.min(ARCADE_CONFIG.session.maxXpPerRound, Math.floor(score / 110) + 4));
   completeGame(engine.id, score, xp, interrupted ? 'রাউন্ডটি মাঝপথে শেষ হয়েছে।' : (engine.module.summary || 'রাউন্ড সম্পন্ন হয়েছে।'));
@@ -478,23 +474,6 @@ function arcadeButton(action) {
   const command = controls[action];
   if (command) engine.module.action?.(command);
 }
-function arcadeFrame(time, engine) {
-  if (!engine.running || state.game?.engine !== engine) return;
-  const dt = engine.lastFrame ? Math.min(0.04, (time - engine.lastFrame) / 1000) : 0.016;
-  engine.lastFrame = time; engine.elapsed += dt;
-  engine.module.update?.(dt);
-  engine.score = Math.max(0, Math.round(engine.module.score || 0));
-  engine.module.draw?.(engine.ctx);
-  const score = document.querySelector('#arcade-score');
-  const timer = document.querySelector('#arcade-time');
-  const status = document.querySelector('#arcade-status');
-  if (score) score.textContent = engine.score.toLocaleString();
-  if (timer) timer.textContent = Math.floor(engine.elapsed / 60).toString().padStart(2,'0') + ':' + Math.floor(engine.elapsed % 60).toString().padStart(2,'0');
-  if (status) status.textContent = engine.module.status || 'চলছে';
-  if (engine.module.complete) { finishArcade(engine, false); return; }
-  engine.rafId = requestAnimationFrame((next) => arcadeFrame(next, engine));
-}
-
 function gamePage(id) {
   const game = getGame(id);
   if (!game) return `${pageHeading('NOT FOUND', 'গেম <span>পাওয়া যায়নি।</span>', 'এই গেমটি আর উপলব্ধ নেই।')}<button class="primary-button" data-action="navigate" data-route="games">সব গেমে ফিরে যাও</button>`;
