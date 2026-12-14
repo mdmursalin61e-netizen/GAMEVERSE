@@ -19,12 +19,6 @@ const QUIZ_QUESTIONS = [
   { q: 'Which instrument measures temperature?', options: ['Barometer', 'Thermometer', 'Compass', 'Ruler'], answer: 1, note: 'A thermometer measures how hot or cold something is.' },
 ];
 const AVATARS = ['🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🐙', '🦄'];
-const COLOR_CHOICES = [
-  { name: 'Violet', value: '#9b7cff' },
-  { name: 'Aqua', value: '#39c9e8' },
-  { name: 'Coral', value: '#ff8a78' },
-  { name: 'Lime', value: '#b5df69' },
-];
 const PATTERN_SYMBOLS = ['●', '▲', '■', '◆'];
 const WORD_BANK = [
   { word: 'PLANET', hint: 'A world that travels around a star.' },
