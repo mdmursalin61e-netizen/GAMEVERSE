@@ -4,11 +4,11 @@ A complete, responsive, **demo-only** gaming and entertainment website. GAMEVERS
 
 ## Included
 
-- Responsive home page and game library with search and category filters.
+- Responsive green-and-gold, mobile-first arcade home page with a three-column game-card grid, bottom navigation, search, and category filters.
 - Demo profile, avatar selection, fictional experience points, levels, and achievements.
 - Local game history and a fictional leaderboard.
 - About, Help & FAQ, Privacy Policy, and Terms pages.
-- Ten original playable mini games: Color Match Lab, Number Puzzle, Reflex Rush, Memory Match, Quick Quiz, Word Scramble, Pattern Recall, Maze Escape, Number Bubbles, and Shape Logic.
+- Ten original playable mini games: Gem Match Quest, Number Puzzle, Sky Pilot Dash, Memory Match, Quick Quiz, Word Scramble, Pattern Recall, Maze Escape, Number Bubbles, and Shape Logic.
 - Optional browser-local demo administration page at `#admin` for game title, description, and category edits.
 - Accessible button labels, keyboard focus styles, reduced-motion support, empty states, and local save handling.
 
