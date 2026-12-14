@@ -11,28 +11,7 @@ const GAME_CATALOG = [
   { id: 'gem', title: 'Gem Match 3', category: 'Puzzle', icon: '◆', art: '/public/games/gem.svg', tone: 'violet', description: 'Swap adjacent gems, create lines of three or more and clear the board for points.', duration: '15 moves', difficulty: 'Easy', featured: true },
   { id: 'space', title: 'Space Drift', category: 'Adventure', icon: '✦', art: '/public/games/space.svg', tone: 'cyan', description: 'Steer a spacecraft through an asteroid field and collect energy rings along the route.', duration: '45 sec', difficulty: 'Hard', featured: true },
 ];
-const QUIZ_QUESTIONS = [
-  { q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], answer: 1, note: 'Mars looks reddish because of iron-rich dust on its surface.' },
-  { q: 'How many sides does a hexagon have?', options: ['Five', 'Six', 'Seven', 'Eight'], answer: 1, note: 'A hexagon is a six-sided polygon.' },
-  { q: 'Which ocean is the largest?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], answer: 2, note: 'The Pacific Ocean is the largest and deepest ocean.' },
-  { q: 'What do plants absorb from the air for photosynthesis?', options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], answer: 2, note: 'Plants use carbon dioxide, water, and light to make sugars.' },
-  { q: 'Which instrument measures temperature?', options: ['Barometer', 'Thermometer', 'Compass', 'Ruler'], answer: 1, note: 'A thermometer measures how hot or cold something is.' },
-];
 const AVATARS = ['🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🐙', '🦄'];
-const PATTERN_SYMBOLS = ['●', '▲', '■', '◆'];
-const WORD_BANK = [
-  { word: 'PLANET', hint: 'A world that travels around a star.' },
-  { word: 'GARDEN', hint: 'A place where flowers and vegetables grow.' },
-  { word: 'PUZZLE', hint: 'A problem that needs thought to solve.' },
-  { word: 'BRIDGE', hint: 'A structure built to cross a river or road.' },
-  { word: 'POCKET', hint: 'A small fabric space in clothing.' },
-];
-const SHAPE_PUZZLES = [
-  { prompt: '▲   ●   ▲   ●   ?', options: ['▲', '●', '■', '◆'], answer: 0, note: 'The triangle and circle alternate.' },
-  { prompt: '2   →   4   →   8   →   ?', options: ['10', '12', '14', '16'], answer: 3, note: 'Each number is doubled.' },
-  { prompt: 'A   C   E   G   ?', options: ['H', 'I', 'J', 'K'], answer: 1, note: 'The sequence skips one letter each time.' },
-];
-const MAZE_WALLS = new Set([1, 6, 8, 13, 17, 18, 21]);
 const DEFAULT_STATE = {
   profile: { username: 'NovaPlayer', avatar: '🧑‍🚀', xp: 245, createdAt: Date.now() },
   history: [
