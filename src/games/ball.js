@@ -7,6 +7,7 @@ export function createGame(){
  return {
   update(dt){elapsed+=dt;balls.forEach(b=>{if(b.done)return;b.vy+=540*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;for(const p of pegs){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<15){const nx=dx/(d||1),ny=dy/(d||1);b.x=p.x+nx*15;b.y=p.y+ny*15;const dot=b.vx*nx+b.vy*ny;b.vx=(b.vx-2*dot*nx)+(Math.random()<.5?-45:45);b.vy=Math.abs(b.vy)*.76;}}if(b.x<145||b.x>815)b.vx*=-.7;if(b.y>470){b.done=true;const idx=clamp(Math.floor((b.x-160)/72),0,8);score+=bins[idx];settled++;}});},
   pointer(x,y){if(y<390){aimX=clamp(x,160,800);}},
+  move(x,y){if(y<390){aimX=clamp(x,160,800);}},
   action(a){if(a==="drop"&&throws<5){throws++;balls.push({x:aimX,y:70,vx:rand(-22,22),vy:20,done:false});}},
   key(k){if(k==="ArrowLeft")aimX=clamp(aimX-20,160,800);if(k==="ArrowRight")aimX=clamp(aimX+20,160,800);if(k===" " )this.action("drop");},
   draw(ctx){
