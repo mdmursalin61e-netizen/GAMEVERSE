@@ -28,8 +28,8 @@ test("GAMEVERSE retains its original full application and non-game routes",()=>{
 });
 
 test("Only the ten-game catalog and game modules are replaced",()=>{
- const entries=[...app.matchAll(/\{ id: '([a-z-]+)', title:/g)].map(m=>m[1]).slice(0,10);
- assert.deepEqual(entries,ids);
+ const { GAME_CONFIG } = await import("../src/games/config.js");
+ assert.deepEqual(GAME_CONFIG.map((game)=>game.id),ids);
  assert.match(app,/const ARCADE_IDS = new Set\(\['cards','flight','gems','symbols','reflex','cards-pro','maze','ball','wheel','fishing'\]\)/);
  assert.match(app,/function gameCard\(/);
  assert.match(app,/function gamesPage\(/);
@@ -56,7 +56,7 @@ test("Old GAMEVERSE visual shell and styles remain in place",()=>{
 });
 
 test("Five original homepage carousel positions now feature the new games",()=>{
- for(const id of ["cards","flight","gems","reflex","fishing"])assert.ok(app.includes("game: '"+id+"'"),"missing banner game "+id);
+ for(const id of ["cards","flight","gems","symbols","reflex"])assert.ok(app.includes("game: '"+id+"'"),"missing banner game "+id);
  assert.match(app,/\}, 5000\)/);
  assert.match(app,/function spotlightBanner\(/);
 });
