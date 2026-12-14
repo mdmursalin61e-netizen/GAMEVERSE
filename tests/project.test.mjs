@@ -21,7 +21,7 @@ test('ten original free mini games are present and wired to gameplay', () => {
   for (const title of ['Gem Match Quest', 'Number Puzzle', 'Sky Pilot Dash', 'Memory Match', 'Quick Quiz', 'Word Scramble', 'Pattern Recall', 'Maze Escape', 'Number Bubbles', 'Shape Logic']) {
     assert.ok(app.includes(title), 'missing game title: ' + title);
   }
-  assert.doesNotMatch(app, /Decorative wheel game|Gem Match Quest|spin-wheel|finish-wheel/);
+  assert.doesNotMatch(app, /Lucky Color Challenge|Spin the Wheel|spin-wheel|finish-wheel|cashout|wager/i);
 });
 test('all required navigation pages are registered', () => {
   for (const route of ['home', 'games', 'profile', 'history', 'leaderboard', 'about', 'help', 'privacy', 'terms', 'admin']) {
