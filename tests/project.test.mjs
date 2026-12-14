@@ -13,9 +13,11 @@ const blueprint = read('render.yaml');
 test('the five original mini games are present and wired to the play flow', () => {
   const ids = [...app.matchAll(/\{ id: '([a-z-]+)', title:/g)].map((match) => match[1]);
   assert.deepEqual(ids, ['color', 'number', 'wheel', 'memory', 'quiz']);
-  for (const id of ids) {
-    assert.ok(app.includes(`data-game="\${game.id}"`) || app.includes(`id === '\${id}'`), `missing game route for ${id}`);
+  const gameRoute = app.match(/else if \(state\.phase === 'playing'\) content = ([^;]+);/)?.[1] || '';
+  for (const id of ['color', 'number', 'wheel', 'memory']) {
+    assert.ok(gameRoute.includes(`id === '${id}'`), `missing game renderer for ${id}`);
   }
+  assert.ok(gameRoute.endsWith('quizGame()'), 'the Quick Quiz renderer must be the final game fallback');
   for (const title of ['Lucky Color Challenge', 'Number Puzzle', 'Spin the Wheel', 'Memory Match', 'Quick Quiz']) {
     assert.ok(app.includes(title), `missing game title: ${title}`);
   }
