@@ -133,3 +133,22 @@ test("Shared canvas runtime provides resize, DPR scaling, pointer mapping and li
  assert.match(source,/function resume/);
  assert.match(source,/function destroy/);
 });
+
+test("All game outcome randomness avoids Math.random",()=>{
+ for(const id of ids){
+  const source=read("src/games/"+id+".js");
+  assert.doesNotMatch(source,/Math\\.random\\s*\\(/,id+" must use the Web Crypto random helper");
+ }
+ const drawing=read("src/games/draw.js");
+ assert.match(drawing,/secureShuffle/);
+ assert.match(drawing,/randomFloat/);
+});
+
+test("Optional PNG artwork gracefully falls back to Canvas drawing",async()=>{
+ const {loadOptionalPNG,drawOptionalPNG}=await import("../src/games/assets.js");
+ assert.equal(await loadOptionalPNG("this-file-is-not-present"),null);
+ let fallbackUsed=false;
+ const drawn=drawOptionalPNG({},null,0,0,100,100,()=>{fallbackUsed=true;});
+ assert.equal(drawn,false);
+ assert.equal(fallbackUsed,true);
+});
