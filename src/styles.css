@@ -5,3 +5,70 @@
 @media(max-width:380px){.hero h1{font-size:43px}.hero-trust{gap:8px}.hero-trust span{font-size:7px}.history-info small{max-width:95px}.history-row time{display:none}.dashboard-aside{grid-template-columns:1fr}.mini-leader-card{grid-column:auto}.help-side{grid-template-columns:1fr}.result-score-grid span{font-size:16px}.demo-banner small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .number-done-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0}
+
+
+/* GAMEVERSE 10-game arcade and learning expansion */
+.color-target-name{color:#bcaaff;text-shadow:0 0 18px rgba(174,146,255,.28)}
+.reflex-score-row{display:flex;justify-content:center;gap:55px;margin:22px auto 16px;text-align:center}
+.reflex-score-row b,.reflex-score-row small{display:block}
+.reflex-score-row b{font:700 27px var(--font-display);color:#c4b5ff}
+.reflex-score-row small{font-size:7px;letter-spacing:1.2px;color:#8994b5;margin-top:3px}
+.reflex-play-area{min-height:190px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(116,93,227,.14),transparent 50%),#0d1228}
+.reflex-target{width:76px;height:76px;border:1px solid rgba(192,176,255,.5);border-radius:24px;background:linear-gradient(145deg,#a78bfa,#4a9cf5);font-size:31px;box-shadow:0 12px 34px rgba(116,93,227,.3),inset 0 1px rgba(255,255,255,.3);transition:transform .12s,filter .12s}
+.reflex-target:active{transform:scale(.9);filter:brightness(1.2)}
+.word-scramble{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:26px auto 17px}
+.word-scramble span{display:grid;place-items:center;width:43px;height:48px;border:1px solid rgba(167,145,255,.28);border-radius:10px;background:linear-gradient(145deg,#29284f,#17213e);font:700 21px var(--font-display);color:#d6caff;box-shadow:0 5px 14px rgba(0,0,0,.15)}
+.word-hint{max-width:460px;margin:0 auto 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,52,.68);text-align:left}
+.word-hint span,.word-hint b{display:block}
+.word-hint span{font-size:7px;font-weight:800;letter-spacing:1.4px;color:#a994ff;margin-bottom:5px}
+.word-hint b{font-size:10px;color:#d8def4;font-weight:600}
+.word-answer-row{max-width:380px;margin:0 auto 15px;text-align:left}
+.word-answer-row label{display:block;color:#8e9aba;font-size:8px;margin-bottom:6px}
+.word-answer-row>div{display:flex;gap:8px}
+.word-answer-row input{flex:1;min-width:0;padding:11px 12px;border:1px solid rgba(159,174,255,.2);border-radius:9px;background:#0c1125;color:white;text-transform:uppercase}
+.word-feedback{max-width:420px;margin:15px auto;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:10px}
+.word-feedback.correct{color:#9ce5bb;background:rgba(83,181,137,.08);border-color:rgba(111,216,176,.2)}
+.word-feedback.try-again{color:#ffd2a1;background:rgba(225,159,92,.07);border-color:rgba(225,159,92,.18)}
+.pattern-preview{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin:25px auto}
+.pattern-preview span{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(170,151,255,.35);border-radius:12px;background:linear-gradient(145deg,#302b5b,#182340);font-size:24px;color:#d8ccff}
+.pattern-preview.hidden-pattern span{color:#8490b3}
+.pattern-keys{display:grid;grid-template-columns:repeat(4,minmax(50px,76px));justify-content:center;gap:10px;margin:17px auto}
+.pattern-keys button,.shape-options button{aspect-ratio:1;border:1px solid rgba(165,151,255,.25);border-radius:12px;background:linear-gradient(145deg,#252b50,#171d39);font-size:23px;color:#d8ccff;transition:transform .15s,border-color .15s}
+.pattern-keys button:hover,.shape-options button:hover{transform:translateY(-2px);border-color:#a58aff}
+.pattern-progress{font-size:9px;color:#a5afca}
+.maze-grid{width:min(100%,300px);aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:20px auto 15px;padding:7px;border:1px solid var(--line);border-radius:13px;background:#0b1024}
+.maze-cell{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;background:#20294a;color:#c9baff;font-size:17px}
+.maze-cell.wall{background:#080d1d;border:1px solid rgba(151,164,205,.08)}
+.maze-cell.player{background:linear-gradient(145deg,#8e7bfa,#4aa9e7);color:white;box-shadow:0 0 15px rgba(133,117,255,.35)}
+.maze-cell.goal{background:rgba(100,209,165,.14);border:1px solid rgba(100,209,165,.45);color:#9ce5bb}
+.maze-controls{display:grid;justify-items:center;gap:7px;margin:12px auto}
+.maze-controls>button,.maze-controls>div button{width:42px;height:37px;border:1px solid rgba(165,151,255,.25);border-radius:9px;background:#202647;color:#e2dcff;font-size:17px}
+.maze-controls>div{display:flex;gap:7px}
+.maze-controls button:hover{border-color:#a58aff;background:#2c3159}
+.maze-status,.bubble-progress{font-size:9px;color:#98a4c2;margin:10px auto}
+.maze-status b,.bubble-progress b{color:#c5b7ff}
+.bubble-grid{display:grid;grid-template-columns:repeat(3,68px);justify-content:center;gap:11px;margin:23px auto}
+.number-bubble{width:68px;height:68px;border:1px solid rgba(121,197,255,.35);border-radius:50%;background:radial-gradient(circle at 35% 25%,#526cb3,#232c60 70%);color:#e4edff;font:700 19px var(--font-display);box-shadow:inset 0 1px rgba(255,255,255,.15),0 6px 15px rgba(0,0,0,.18);transition:transform .15s,opacity .2s}
+.number-bubble:not(:disabled):hover{transform:translateY(-3px) scale(1.04);border-color:#9bdcff}
+.number-bubble.popped{background:rgba(76,184,142,.12);border-color:rgba(111,216,176,.32);color:#9ce5bb;box-shadow:none}
+.shape-progress{display:flex;justify-content:space-between;color:#a997ff;font-size:8px;letter-spacing:1px}
+.shape-progress b{color:#9ba6c4;letter-spacing:0}
+.shape-pattern{margin:28px auto 20px;padding:18px 10px;border:1px solid rgba(165,151,255,.22);border-radius:12px;background:linear-gradient(120deg,rgba(150,124,255,.1),rgba(65,140,255,.06));font:700 26px var(--font-display);letter-spacing:5px;color:#ded6ff;text-align:center}
+.shape-options{display:grid;grid-template-columns:repeat(4,minmax(48px,68px));justify-content:center;gap:10px}
+.shape-options button{aspect-ratio:1;font:700 21px var(--font-display)}
+.games-grid .game-card{min-height:100%}
+.games-grid .game-card h3{line-height:1.35}
+.games-grid .game-card .game-art{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.05),transparent 60%)}
+@media(max-width:680px){
+  .reflex-score-row{gap:35px;margin:18px auto 13px}
+  .reflex-play-area{min-height:155px}
+  .reflex-target{width:68px;height:68px;border-radius:21px}
+  .word-scramble{gap:6px;margin:20px auto 14px}
+  .word-scramble span{width:36px;height:42px;font-size:18px}
+  .pattern-preview{gap:7px;margin:18px auto}
+  .pattern-preview span{width:41px;height:41px;font-size:20px}
+  .maze-grid{width:min(100%,270px);gap:4px}
+  .number-bubble{width:58px;height:58px}
+  .bubble-grid{grid-template-columns:repeat(3,58px);gap:9px}
+  .shape-pattern{font-size:21px;letter-spacing:3px;padding:15px 5px}
+}
