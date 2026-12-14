@@ -8,7 +8,7 @@ export function createGame(){
   action(a){if(a==="spin"&&!spinning&&spins<5){speed=12+Math.random()*4;spinning=true;ready=false;}if(a==="stop"&&spinning){spinning=false;speed=0;spins++;const sector=Math.floor((((-angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2))/(Math.PI*2/8));const landed=COLORS[sector],target=COLORS[(spins*3+2)%8];ready=landed===target;if(ready)score+=100;}if(a==="reset"){angle=0;speed=0;spins=0;score=0;spinning=false;}},
   key(){},
   draw(ctx){
-   background(ctx,"ভাগ্য চাকা","কালার টাইমিং · লক্ষ্য রঙের কাছে চাকা থামাও, কোনো পুরস্কার নেই","#F9A8D4");panel(ctx,130,90,700,420);
+   background(ctx,"কালার টাইমিং চাকা","কালার টাইমিং · লক্ষ্য রঙের কাছে চাকা থামাও, কোনো পুরস্কার নেই","#F9A8D4");panel(ctx,130,90,700,420);
    const target=COLORS[(spins*3+2)%8];text(ctx,"লক্ষ্য রঙ",480,125,15,"#CFC4EA","center",500);rounded(ctx,445,143,70,22,8,target);
    ctx.save();ctx.translate(480,315);ctx.rotate(angle);for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,145,i*Math.PI/4,(i+1)*Math.PI/4);ctx.closePath();ctx.fillStyle=COLORS[i];ctx.fill();ctx.strokeStyle="#2A1A5E";ctx.lineWidth=3;ctx.stroke();}ctx.restore();
    ctx.fillStyle="#FFFFFF";ctx.beginPath();ctx.moveTo(480,145);ctx.lineTo(465,175);ctx.lineTo(495,175);ctx.fill();
