@@ -45,6 +45,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`ডেমো আর্কেড চলছে http://localhost:${port}`);
-  console.log('লোকাল সার্ভার বন্ধ করতে Ctrl+C চাপো।');
+  console.log(`GAMEVERSE is running at http://localhost:${port}`);
+  console.log('Press Ctrl+C to stop the local demo server.');
 });
