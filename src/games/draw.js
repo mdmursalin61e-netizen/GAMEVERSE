@@ -12,19 +12,22 @@ export function rounded(ctx,x,y,w,h,r,fill,stroke=null,lineWidth=2){
 export function text(ctx,value,x,y,size=20,color="#fff",align="left",weight=700){
  ctx.fillStyle=color;ctx.font=`${weight} ${size}px "Noto Sans Bengali","DM Sans",sans-serif`;ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillText(String(value),x,y);
 }
-export function background(ctx,title,subtitle,accent="#FFC940"){
- const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#172a42");g.addColorStop(.42,"#0b1b2d");g.addColorStop(1,"#07101e");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const glow=ctx.createRadialGradient(740,100,10,740,100,440);glow.addColorStop(0,"rgba(73,130,163,.20)");glow.addColorStop(1,"rgba(8,18,31,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.globalAlpha=.08;ctx.strokeStyle="#c9d8e5";ctx.lineWidth=1;
+export function background(ctx,title,subtitle,accent="#FFF3B0"){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2d1766");g.addColorStop(.36,"#1b1046");g.addColorStop(1,"#100821");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const glow=ctx.createRadialGradient(740,100,10,740,100,440);glow.addColorStop(0,"rgba(161,120,255,.24)");glow.addColorStop(1,"rgba(19,8,43,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.075;ctx.strokeStyle="#f7dc9b";ctx.lineWidth=1;
  for(let y=98;y<H;y+=26){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
  for(let x=20;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,92);ctx.lineTo(x,H);ctx.stroke();}
  ctx.restore();
- const shade=ctx.createLinearGradient(0,0,0,95);shade.addColorStop(0,"rgba(2,8,16,.82)");shade.addColorStop(1,"rgba(2,8,16,0)");ctx.fillStyle=shade;ctx.fillRect(0,0,W,98);
- text(ctx,title,28,31,23,accent,"left",900);text(ctx,subtitle,30,67,13,"#C7D4E0","left",500);
+ const shade=ctx.createLinearGradient(0,0,0,95);shade.addColorStop(0,"rgba(12,5,31,.88)");shade.addColorStop(1,"rgba(12,5,31,0)");ctx.fillStyle=shade;ctx.fillRect(0,0,W,98);
+ const titleBar=ctx.createLinearGradient(0,0,0,88);titleBar.addColorStop(0,"rgba(255,243,176,.10)");titleBar.addColorStop(1,"rgba(255,201,64,0)");ctx.fillStyle=titleBar;ctx.fillRect(0,0,W,88);
+ text(ctx,title,28,31,23,accent,"left",900);text(ctx,subtitle,30,67,13,"#e3d8fa","left",500);
+ ctx.save();ctx.strokeStyle="rgba(255,201,64,.42)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,91);ctx.lineTo(W-24,91);ctx.stroke();ctx.restore();
 }
 export function panel(ctx,x,y,w,h){
- const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"rgba(37,56,73,.97)");g.addColorStop(1,"rgba(12,26,39,.98)");
- rounded(ctx,x,y,w,h,17,g,"rgba(190,211,225,.2)",2);
+ const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"rgba(56,32,116,.97)");g.addColorStop(.55,"rgba(33,17,75,.98)");g.addColorStop(1,"rgba(16,8,40,.99)");
+ rounded(ctx,x,y,w,h,17,g,"rgba(255,201,64,.38)",2);
+ ctx.save();const shine=ctx.createLinearGradient(x,y,x,y+h*.45);shine.addColorStop(0,"rgba(255,243,176,.15)");shine.addColorStop(1,"rgba(255,243,176,0)");rounded(ctx,x+2,y+2,w-4,h*.42,14,shine);ctx.restore();
 }
 export function drawProgress(ctx,x,y,w,p,color="#22C55E"){
  rounded(ctx,x,y,w,9,5,"rgba(255,255,255,.15)");rounded(ctx,x,y,w*clamp(p,0,1),9,5,color);

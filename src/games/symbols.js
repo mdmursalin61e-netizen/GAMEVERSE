@@ -1,36 +1,113 @@
-import { background, panel, rounded, text, drawWood, shuffle } from "./draw.js";
-const QUESTIONS=[
- {seq:["◆","●","◆","●","?"],options:["◆","●","▲","■"],answer:"◆",why:"রম্বস ও বৃত্ত পালাক্রমে এসেছে।"},
- {seq:["2","4","8","16","?"],options:["18","24","30","32"],answer:"32",why:"প্রতিটি সংখ্যা আগের সংখ্যার দ্বিগুণ।"},
- {seq:["A","C","E","G","?"],options:["H","I","J","K"],answer:"I",why:"প্রতিবার একটি অক্ষর বাদ গেছে।"},
- {seq:["▲","▲","●","▲","▲","?"],options:["▲","●","■","◆"],answer:"●",why:"দুটি ত্রিভুজের পর একটি বৃত্ত এসেছে।"},
- {seq:["1","1","2","3","5","?"],options:["6","7","8","9"],answer:"8",why:"আগের দুটি সংখ্যা যোগ করে পরেরটি পাওয়া যায়।"},
-];
-export function createGame(){
- const questions=shuffle(QUESTIONS.map(q=>({...q,options:shuffle(q.options)})));
- let index=0,score=0,selected=null,feedback="",done=false,correct=0,elapsed=0;
- return {
-  update(dt){elapsed+=dt;},
-  pointer(x,y){
-   if(done||feedback)return;
-   if(y<300||y>440)return;
-   const col=Math.floor((x-145)/170);if(col<0||col>3)return;
-   selected=questions[index].options[col];
-   if(selected===questions[index].answer){score+=120;correct++;feedback="সঠিক উত্তর · "+questions[index].why;}
-   else feedback="এটি সঠিক নয় · "+questions[index].why;
-  },
-  action(a){if(a==="next"&&feedback){index++;selected=null;feedback="";if(index>=questions.length)done=true;}},
-  key(k){if(k==="Enter")this.action("next");},
-  draw(ctx){
-   background(ctx,"সেভেন সিম্বল লজিক","ক্লাসিক সংখ্যা ও চিহ্নের ধাঁধা · প্যাটার্ন বুঝে উত্তর বেছে নাও","#d9c39c");
-   drawWood(ctx,90,98,780,400);rounded(ctx,116,120,728,350,16,"#0e2028","#c19d68",4);
-   text(ctx,"প্রশ্ন "+Math.min(index+1,5)+" / 5",150,150,14,"#e5d2aa");text(ctx,"সঠিক "+correct,810,150,14,"#9ad5bf","right");
-   if(done){text(ctx,"চ্যালেঞ্জ সম্পন্ন",480,260,34,"#e8d4a3","center",900);text(ctx,"স্কোর "+score,480,320,24,"#9ad5bf","center");text(ctx,"হোমে ফিরে যেতে রাউন্ড শেষ চাপো",480,390,14,"#d5e0df","center",500);return;}
-   const q=questions[index];rounded(ctx,170,182,620,84,12,"rgba(255,255,255,.05)","rgba(221,196,145,.28)",1);
-   text(ctx,q.seq.join("      "),480,224,39,"#f3ebd8","center",800);
-   q.options.forEach((v,i)=>{const x=145+i*170;rounded(ctx,x,302,145,86,12,selected===v?"#5d5036":"#172e39",selected===v?"#e4c37e":"#6f8790",selected===v?3:1);text(ctx,v,x+72,344,35,"#f5e6c2","center",900);});
-   if(feedback){text(ctx,feedback,480,422,13,selected===q.answer?"#9de2be":"#f2b9ac","center",600);text(ctx,"NEXT চাপলে পরের প্রশ্ন আসবে",480,448,11,"#c1d4d4","center",500);}
-  },
-  get score(){return score;},get complete(){return done;},get status(){return index>=5?"শেষ":"প্রশ্ন "+(index+1)+"/5";},get summary(){return `পাঁচটি লজিক প্রশ্নের মধ্যে ${correct}টি সঠিক করেছ।`;},
- };
+import { background, panel, rounded, text, drawWood, randInt } from "./draw.js";
+
+const SYMBOLS = ["৭", "BAR", "🔔", "🍒", "🍋"];
+const TARGETS = ["৭", "BAR", "🔔", "🍒", "🍋"];
+const REEL_X = [286, 414, 542];
+const REEL_W = 112;
+
+export function createGame() {
+  const target = Array.from({ length: 3 }, () => randInt(0, SYMBOLS.length - 1));
+  const stopped = [false, false, false];
+  const reelIndex = Array.from({ length: 3 }, () => randInt(0, SYMBOLS.length - 1));
+  const stopElapsed = [0, 0, 0];
+  let elapsed = 0;
+  let score = 0;
+  let correct = 0;
+  let stoppedCount = 0;
+  let feedback = "উপরে দেখানো লক্ষ্য চিহ্নের সঙ্গে রিল মেলাও।";
+
+  function stopReel(index) {
+    if (index < 0 || index > 2 || stopped[index]) return;
+    stopped[index] = true;
+    stoppedCount += 1;
+    stopElapsed[index] = elapsed;
+    if (reelIndex[index] === target[index]) {
+      score += 150;
+      correct += 1;
+      feedback = "সঠিক মিল! +" + 150 + " স্কোর";
+    } else {
+      const distance = Math.min(
+        (reelIndex[index] - target[index] + SYMBOLS.length) % SYMBOLS.length,
+        (target[index] - reelIndex[index] + SYMBOLS.length) % SYMBOLS.length
+      );
+      const nearScore = Math.max(0, 60 - distance * 20);
+      score += nearScore;
+      feedback = nearScore ? "খুব কাছাকাছি! +" + nearScore + " স্কোর" : "আরও ভালো টাইমিং চেষ্টা করো।";
+    }
+  }
+
+  return {
+    update(dt) {
+      elapsed += dt;
+      if (stoppedCount === 3) return;
+      for (let index = 0; index < 3; index += 1) {
+        if (!stopped[index]) reelIndex[index] = Math.floor((elapsed * (8.6 + index * 1.1) + index * 1.7) % SYMBOLS.length);
+      }
+    },
+    pointer(x, y) {
+      if (y < 170 || y > 418) return;
+      const index = REEL_X.findIndex((start) => x >= start && x <= start + REEL_W);
+      if (index >= 0) stopReel(index);
+    },
+    action(command) {
+      if (command === "stop") {
+        const next = stopped.findIndex((value) => !value);
+        if (next >= 0) stopReel(next);
+      }
+    },
+    key(key) {
+      if (key === " " || key === "Enter") this.action("stop");
+      if (["1", "2", "3"].includes(key)) stopReel(Number(key) - 1);
+    },
+    draw(ctx) {
+      background(ctx, "ভাগ্য সাত", "রেট্রো রিল টাইমিং · লক্ষ্য চিহ্ন ঠিক সময়ে থামাও", "#f5d18a");
+      drawWood(ctx, 170, 96, 620, 412);
+      rounded(ctx, 192, 116, 576, 370, 20, "#6b171c", "#ffc940", 6);
+      const chrome = ctx.createLinearGradient(198, 130, 760, 470);
+      chrome.addColorStop(0, "#fa6f5c"); chrome.addColorStop(.2, "#a91d2b"); chrome.addColorStop(.52, "#4b0d18"); chrome.addColorStop(.82, "#cb3d38"); chrome.addColorStop(1, "#4a0c16");
+      rounded(ctx, 207, 130, 546, 340, 16, chrome, "#ffe7a0", 3);
+      for (let light = 0; light < 17; light += 1) {
+        const x = 226 + light * 31;
+        const glow = .55 + Math.sin(elapsed * 5 + light) * .25;
+        ctx.globalAlpha = glow;
+        ctx.fillStyle = light % 2 ? "#fff3b0" : "#ffc940";
+        ctx.beginPath(); ctx.arc(x, 146, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, 454, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      rounded(ctx, 244, 182, 472, 218, 15, "#0a0b16", "#f8e4b3", 5);
+      rounded(ctx, 257, 195, 446, 190, 10, "#f0ead8", "#7e5e34", 3);
+      text(ctx, "লক্ষ্য", 480, 163, 12, "#fff1b4", "center", 800);
+      target.forEach((symbol, index) => {
+        const x = 324 + index * 156;
+        rounded(ctx, x - 45, 122, 90, 28, 8, "rgba(15,8,23,.7)", "rgba(255,220,135,.5)", 1);
+        text(ctx, SYMBOLS[symbol], x, 136, 16, "#fff3b0", "center", 900);
+      });
+      for (let index = 0; index < 3; index += 1) {
+        const x = REEL_X[index];
+        const y = 208;
+        const frozen = stopped[index];
+        const symbol = SYMBOLS[reelIndex[index]];
+        const face = ctx.createLinearGradient(x, y, x + REEL_W, y + 154);
+        face.addColorStop(0, "#fffdf2"); face.addColorStop(.5, "#e4d8bf"); face.addColorStop(1, "#b7a789");
+        rounded(ctx, x, y, REEL_W, 154, 11, face, frozen ? "#22c55e" : "#b7791f", frozen ? 5 : 2);
+        if (!frozen) {
+          const shade = ctx.createLinearGradient(x, y, x, y + 154);
+          shade.addColorStop(0, "rgba(20,20,30,.10)"); shade.addColorStop(.5, "rgba(255,255,255,0)"); shade.addColorStop(1, "rgba(20,20,30,.12)");
+          rounded(ctx, x + 3, y + 3, REEL_W - 6, 148, 8, shade);
+        }
+        text(ctx, symbol, x + REEL_W / 2, y + 76, symbol === "BAR" ? 20 : 34, "#5c1421", "center", 900);
+        text(ctx, frozen ? (reelIndex[index] === target[index] ? "মিলেছে ✓" : "থামানো") : "ঘুরছে", x + REEL_W / 2, y + 128, 10, frozen && reelIndex[index] === target[index] ? "#15803d" : "#7c2d12", "center", 800);
+      }
+      text(ctx, "ঠিক চিহ্নে রিল থামাতে ক্যানভাসের রিল অথবা নিচের বোতাম চাপো", 480, 430, 12, "#fff0c2", "center", 600);
+      text(ctx, feedback, 480, 515, 13, "#ffe3a0", "center", 800);
+      text(ctx, "সঠিক " + correct + "/3", 480, 486, 13, "#c8f7d8", "center", 700);
+    },
+    get score() { return score; },
+    get complete() { return stoppedCount === 3; },
+    get status() { return stoppedCount + "/3 রিল"; },
+    get summary() { return "তিনটি রিলের মধ্যে " + correct + "টি লক্ষ্য চিহ্ন মিলিয়েছ। মোট স্কোর " + score + "।"; },
+    get targets() { return [...target]; },
+    get reels() { return [...reelIndex]; },
+  };
 }

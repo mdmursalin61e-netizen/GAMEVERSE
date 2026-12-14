@@ -1,9 +1,9 @@
-import { background, panel, rounded, text } from "./draw.js";
+import { background, panel, rounded, text, randInt } from "./draw.js";
 const COLORS=["#9a2f32","#d77d31","#d4aa46","#527d67","#2f7182","#4a5c8a","#71558b","#9a526a"];
 export function createGame(){
  let angle=0,speed=0,round=0,score=0,spinning=false,elapsed=0,ready=false,targetIndex=3,roundTime=0;
  const N=20;
- const chooseTarget=()=>{targetIndex=(round*7+5)%N;};
+ const chooseTarget=()=>{targetIndex=randInt(0,N-1);};
  return {
   update(dt){
    elapsed+=dt;if(spinning){roundTime+=dt;angle+=speed*dt;speed=Math.max(0,speed-dt*2.0);if(roundTime>=4.2||speed<=0){this.action("stop");}}

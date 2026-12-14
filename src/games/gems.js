@@ -1,45 +1,124 @@
 import { background, panel, text, rounded, drawGem, randInt } from "./draw.js";
-const COLORS=["#EF476F","#06D6A0","#38BDF8","#FFC940","#A78BFA"];
-export function createGame(){
- let grid=Array.from({length:64},()=>randInt(0,4)),selected=-1,moves=0,score=0,elapsed=0,flash=[];
- function findMatches(){
-  const found=new Set();
-  for(let r=0;r<8;r++)for(let col=0;col<8;col++){
-   const i=r*8+col,v=grid[i];let row=[i],down=[i];
-   for(let x=col+1;x<8&&grid[r*8+x]===v;x++)row.push(r*8+x);
-   for(let y=r+1;y<8&&grid[y*8+col]===v;y++)down.push(y*8+col);
-   if(row.length>=3)row.forEach(k=>found.add(k));if(down.length>=3)down.forEach(k=>found.add(k));
-  }return [...found];
- }
- function clearMatches(){
-  const hits=findMatches();if(!hits.length)return 0;
-  score+=hits.length*35;flash=hits;
-  const columns=new Set();hits.forEach(k=>{grid[k]=-1;columns.add(k%8);});
-  for(const col of columns){const values=[];for(let r=7;r>=0;r--){const v=grid[r*8+col];if(v>=0)values.push(v);}while(values.length<8)values.push(randInt(0,4));for(let r=7;r>=0;r--)grid[r*8+col]=values[7-r];}
-  return hits.length;
- }
- return {
-  update(dt){elapsed+=dt;},
-  pointer(x,y){
-   const col=Math.floor((x-158)/82),row=Math.floor((y-145)/43);
-   if(row<0||row>7||col<0||col>7)return;
-   const index=row*8+col;if(selected<0){selected=index;return;}
-   const old=selected;selected=-1;if(old===index)return;
-   const r=Math.floor(old/8),c=old%8;if(Math.abs(r-row)+Math.abs(c-col)!==1){selected=index;return;}
-   [grid[old],grid[index]]=[grid[index],grid[old]];
-   if(!findMatches().length)[grid[old],grid[index]]=[grid[index],grid[old]];
-   else clearMatches();
-   moves++; 
-  },
-  action(){},key(){},
-  draw(ctx){
-   background(ctx,"রত্ন ভাণ্ডার","জেম ম্যাচ · পাশাপাশি রত্ন বদলে ৩টি বা বেশি মিলাও","#b8d8e8");
-   panel(ctx,120,95,720,422);
-   const board=ctx.createLinearGradient(0,145,0,500);board.addColorStop(0,"#101a2b");board.addColorStop(1,"#07101b");rounded(ctx,145,130,670,370,14,board,"rgba(185,213,229,.32)",2);
-   text(ctx,"স্কোর "+score,170,115,15,"#d6e9f0");text(ctx,"মুভ "+moves+"/15",790,115,15,"#f2d79e","right");
-   grid.forEach((v,i)=>{const row=Math.floor(i/8),col=i%8,x=158+col*82,y=145+row*43;if(v<0)return;rounded(ctx,x,y,73,38,8,"rgba(255,255,255,.045)",i===selected?"#ffe3a3":"rgba(255,255,255,.1)",i===selected?3:1);drawGem(ctx,x+36,y+19,15,COLORS[v],(row+col)*.08);});
-   text(ctx,"রত্নের আলো ও রঙ মিলিয়ে বোর্ড পরিষ্কার করো",480,508,12,"#c8d4df","center",500);
-  },
-  get score(){return score;},get complete(){return moves>=15;},get status(){return moves+"/15 মুভ";},get summary(){return `১৫ মুভে ${score} ডেমো স্কোর পেয়েছ।`;},
- };
+
+const COLORS = ["#EF476F", "#06D6A0", "#38BDF8", "#FFC940", "#A78BFA"];
+const LABELS = ["চুনি", "পান্না", "নীলা", "সোনা", "অ্যামেথিস্ট"];
+const SIZE = 3;
+const MAX_MOVES = 12;
+
+export function createGame() {
+  let grid = Array.from({ length: SIZE * SIZE }, () => randInt(0, COLORS.length - 1));
+  let selected = -1;
+  let moves = 0;
+  let score = 0;
+  let elapsed = 0;
+  let matched = 0;
+  let feedback = "পাশাপাশি দুটি রত্ন বদলে তিনটি বা বেশি মিলাও।";
+  let done = false;
+  let pulse = 0;
+  let lastMatches = [];
+
+  function findMatches() {
+    const found = new Set();
+    for (let row = 0; row < SIZE; row += 1) {
+      const a = row * SIZE;
+      if (grid[a] === grid[a + 1] && grid[a + 1] === grid[a + 2]) {
+        found.add(a); found.add(a + 1); found.add(a + 2);
+      }
+    }
+    for (let col = 0; col < SIZE; col += 1) {
+      if (grid[col] === grid[col + SIZE] && grid[col + SIZE] === grid[col + SIZE * 2]) {
+        found.add(col); found.add(col + SIZE); found.add(col + SIZE * 2);
+      }
+    }
+    if (grid[0] === grid[4] && grid[4] === grid[8]) [0, 4, 8].forEach((index) => found.add(index));
+    if (grid[2] === grid[4] && grid[4] === grid[6]) [2, 4, 6].forEach((index) => found.add(index));
+    return [...found];
+  }
+
+  function resolveMatches() {
+    const hits = findMatches();
+    if (!hits.length) return false;
+    lastMatches = hits;
+    matched += hits.length;
+    score += hits.length * 55 + (hits.length >= 4 ? 70 : 0);
+    feedback = "দারুণ মিল! +" + (hits.length * 55) + " স্কোর";
+    hits.forEach((index) => { grid[index] = randInt(0, COLORS.length - 1); });
+    pulse = 0.55;
+    return true;
+  }
+
+  function select(index) {
+    if (done || index < 0 || index >= 9) return;
+    if (selected < 0) { selected = index; return; }
+    const first = selected;
+    selected = -1;
+    if (first === index) return;
+    const rowA = Math.floor(first / SIZE), colA = first % SIZE;
+    const rowB = Math.floor(index / SIZE), colB = index % SIZE;
+    if (Math.abs(rowA - rowB) + Math.abs(colA - colB) !== 1) {
+      selected = index;
+      feedback = "পাশাপাশি থাকা রত্ন নির্বাচন করো।";
+      return;
+    }
+    [grid[first], grid[index]] = [grid[index], grid[first]];
+    moves += 1;
+    if (!resolveMatches()) {
+      [grid[first], grid[index]] = [grid[index], grid[first]];
+      feedback = "মিল হয়নি। অন্য রত্নের জোড়া চেষ্টা করো।";
+    }
+    if (moves >= MAX_MOVES) done = true;
+  }
+
+  return {
+    update(dt) { elapsed += dt; pulse = Math.max(0, pulse - dt); },
+    pointer(x, y) {
+      const col = Math.floor((x - 300) / 122);
+      const row = Math.floor((y - 145) / 112);
+      if (col < 0 || col >= 3 || row < 0 || row >= 3) return;
+      const localX = (x - 300) % 122;
+      const localY = (y - 145) % 112;
+      if (localX > 104 || localY > 96) return;
+      select(row * SIZE + col);
+    },
+    action(command) {
+      const index = Number(command);
+      if (Number.isInteger(index)) select(index);
+    },
+    key(key) {
+      const index = Number(key) - 1;
+      if (index >= 0 && index < 9) select(index);
+    },
+    draw(ctx) {
+      background(ctx, "রত্ন ভাণ্ডার", "৩×৩ জেম পাজল · রঙের মিল খুঁজে বোর্ড পরিষ্কার করো", "#d8c7f5");
+      panel(ctx, 220, 102, 520, 400);
+      const temple = ctx.createLinearGradient(0, 110, 0, 490);
+      temple.addColorStop(0, "#294536"); temple.addColorStop(.55, "#132b22"); temple.addColorStop(1, "#081811");
+      rounded(ctx, 248, 126, 464, 346, 16, temple, "rgba(255,201,64,.5)", 3);
+      text(ctx, "স্কোর " + score, 270, 112, 15, "#d7ffe9");
+      text(ctx, "চাল " + moves + "/" + MAX_MOVES, 690, 112, 15, "#ffe1a0", "right");
+      text(ctx, "৩টি রত্নের লাইন খুঁজে বের করো", 480, 145, 13, "#d4e6d9", "center", 600);
+      grid.forEach((value, index) => {
+        const row = Math.floor(index / SIZE), col = index % SIZE;
+        const x = 300 + col * 122, y = 166 + row * 104;
+        const active = selected === index;
+        rounded(ctx, x, y, 104, 94, 13, "rgba(4,13,12,.74)", active ? "#fff3b0" : "rgba(255,201,64,.34)", active ? 4 : 1.5);
+        const shine = ctx.createRadialGradient(x + 35, y + 24, 3, x + 52, y + 46, 54);
+        shine.addColorStop(0, "rgba(255,255,255,.12)"); shine.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = shine; rounded(ctx, x + 4, y + 4, 96, 86, 10, shine);
+        drawGem(ctx, x + 52, y + 45, 27, COLORS[value], elapsed * .12 + index * .2);
+        text(ctx, LABELS[value], x + 52, y + 79, 10, "#f1e8d6", "center", 700);
+      });
+      if (pulse > 0) {
+        ctx.fillStyle = "rgba(255,243,176," + (pulse * .12) + ")";
+        ctx.fillRect(248, 126, 464, 346);
+      }
+      text(ctx, feedback, 480, 489, 13, "#e6f5e9", "center", 600);
+    },
+    get score() { return score; },
+    get complete() { return done; },
+    get status() { return moves + "/" + MAX_MOVES + " চাল"; },
+    get summary() { return MAX_MOVES + " চালের মধ্যে " + matched + "টি রত্ন মিলিয়ে " + score + " স্কোর পেয়েছ।"; },
+    get board() { return [...grid]; },
+    get moves() { return moves; },
+  };
 }
