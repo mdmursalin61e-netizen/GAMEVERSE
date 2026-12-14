@@ -170,7 +170,7 @@ function startBackgroundParticles() {
 
 function appHeader() {
   return `<header class="da-header">
-    <button class="da-brand" data-action="go-home" aria-label="GAMEVERSE হোম">
+    <button class="da-brand" data-action="go-home" aria-label="ডেমো আর্কেড হোম">
       <span class="da-brand-emblem">✦</span>
       <span class="da-brand-copy"><b>GAMEVERSE</b><small>ফ্রি আর্কেড · DEMO ONLY</small></span>
     </button>
@@ -200,7 +200,7 @@ function gameCard(game) {
         <img src="${safe(game.art)}" alt="" loading="lazy" decoding="async"/>
         <span class="da-art-glow"></span><span class="da-art-tag">FREE PLAY</span>
       </span>
-      <span class="da-card-ribbon"><b>${safe(game.title)}</b><span>${safe(game.duration)}</span></span>
+      <span class="da-card-ribbon"><b class="da-card-title">${safe(game.title)}</b></span>
     </button>
     <button class="da-favorite ${favorite ? "active" : ""}" data-action="favorite" data-game="${safe(game.id)}" aria-label="${favorite ? "প্রিয় থেকে সরাও" : "প্রিয়তে যোগ করো"}">${favorite ? "★" : "☆"}</button>
   </article>`;
