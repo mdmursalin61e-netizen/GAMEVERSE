@@ -27,7 +27,7 @@ export function startGameSession(canvas,id,{onFinish,sound=true}={}){
  observer?.observe(canvas);
  const finish=(interrupted=false)=>{
   if(ended)return;
-  ended=true;running=false;paused=false;cancelAnimationFrame(raf);observer?.disconnect();canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("keydown",onKey);
+  ended=true;running=false;paused=false;cancelAnimationFrame(raf);observer?.disconnect();canvas.removeEventListener("pointerdown",onPointer);canvas.removeEventListener("pointermove",onMove);window.removeEventListener("keydown",onKey);
   playTone(soundOn,interrupted?280:760,.12);
   onFinish?.({score:Math.max(0,Math.round(game.score||0)),summary:game.summary||"রাউন্ড সম্পন্ন হয়েছে।",interrupted});
  };
@@ -37,7 +37,7 @@ export function startGameSession(canvas,id,{onFinish,sound=true}={}){
   game.update?.(dt);
   game.draw?.(ctx,width,height);
   const current=game.score||0;
-  if(current>scoreBefore){playTone(soundOn,640,.04);scoreBefore=current;}
+  if(current>=scoreBefore+25){playTone(soundOn,640,.045);scoreBefore=current;}
   if(game.complete){finish(false);return;}
   raf=requestAnimationFrame(frame);
  };
@@ -49,12 +49,14 @@ export function startGameSession(canvas,id,{onFinish,sound=true}={}){
   const y=(event.clientY-rect.top)*LOGICAL_HEIGHT/rect.height;
   game.pointer?.(x,y,event);
  };
+ const onMove=(event)=>{if(!running||paused||ended)return;const rect=canvas.getBoundingClientRect();game.move?.((event.clientX-rect.left)*LOGICAL_WIDTH/rect.width,(event.clientY-rect.top)*LOGICAL_HEIGHT/rect.height,event);};
  const onKey=(event)=>{
   if(!running||paused||ended)return;
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(event.key))event.preventDefault();
   game.key?.(event.key);
  };
  canvas.addEventListener("pointerdown",onPointer,{passive:false});
+ canvas.addEventListener("pointermove",onMove,{passive:true});
  window.addEventListener("keydown",onKey);
  raf=requestAnimationFrame(frame);
  return {
