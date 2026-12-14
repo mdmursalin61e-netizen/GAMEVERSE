@@ -33,7 +33,8 @@ export function createGame(){
    if(Math.abs(r1-row)+Math.abs(c1-col)!==1){selected=index;return;}
    [grid[old],grid[index]]=[grid[index],grid[old]];
    const found=matches();
-   if(found.length){clearMatches();moves+=1;}else [grid[old],grid[index]]=[grid[index],grid[old]];
+   if(found.length){clearMatches();}else [grid[old],grid[index]]=[grid[index],grid[old]];
+   moves+=1;
   },
   action(){},key(){},
   draw(ctx){
