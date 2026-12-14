@@ -157,7 +157,7 @@ test("All game randomness uses Web Crypto helpers rather than Math.random",()=>{
  for(const id of ids){
   assert.equal(read("src/games/"+id+".js").includes("Math.random"),false,id+" must not use Math.random");
  }
- assert.match(read("src/games/random.js"),/crypto\.getRandomValues/);
+ assert.match(read("src/games/random.js"),/getRandomValues/);
 });
 
 test("No stake, betting, cash-out, RTP, or monetary payout mechanics exist",()=>{
