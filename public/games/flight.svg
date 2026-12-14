@@ -1,1 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a7d4e5"/><stop offset=".42" stop-color="#547f99"/><stop offset="1" stop-color="#182d43"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f7fbfa"/><stop offset=".24" stop-color="#93aab6"/><stop offset=".5" stop-color="#e9f1f2"/><stop offset=".8" stop-color="#708792"/><stop offset="1" stop-color="#253d4c"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="16"/></filter><filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter></defs><rect width="640" height="420" fill="url(#sky)"/><circle cx="510" cy="75" r="53" fill="#fff3cb" opacity=".7"/><g opacity=".55" filter="url(#blur)" fill="#eef6f4"><ellipse cx="130" cy="125" rx="150" ry="32"/><ellipse cx="470" cy="170" rx="160" ry="35"/><ellipse cx="210" cy="340" rx="220" ry="42"/></g><path d="M0 310Q95 260 190 302T390 292T640 267V420H0Z" fill="#1c3c4d" opacity=".45"/><ellipse cx="325" cy="302" rx="245" ry="34" fill="#071725" opacity=".52" filter="url(#shadow)"/><g transform="translate(324 203) rotate(-9)"><path d="M-260 0Q-245-18-195-17L185-24Q240-24 266 0Q235 23 184 22L-195 17Q-244 17-260 0Z" fill="url(#metal)" stroke="#263d49" stroke-width="4"/><path d="M-45-10-121-138-81-142 32-17Z" fill="url(#metal)" stroke="#344d59" stroke-width="4"/><path d="M-45 10-121 138-81 142 32 17Z" fill="url(#metal)" stroke="#344d59" stroke-width="4"/><path d="M-199-7-251-60-224-66-157-11Z" fill="#dfe9e9" stroke="#314d5a" stroke-width="3"/><path d="M-199 7-251 60-224 66-157 11Z" fill="#899fab" stroke="#314d5a" stroke-width="3"/><path d="M-130-5H182" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-8-10-34-55-11-57 26-11Z" fill="#334d5d" stroke="#e6eff0" stroke-width="2"/><g fill="#253f50"><circle cx="38" cy="-4" r="3"/><circle cx="55" cy="-4" r="3"/><circle cx="72" cy="-4" r="3"/><circle cx="89" cy="-4" r="3"/><circle cx="106" cy="-4" r="3"/></g></g><path d="M0 380H640" stroke="#dcebf0" opacity=".18"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+<title id="title">আকাশ যাত্রা — রুপালি জেট</title>
+<desc id="desc">গাঢ় নীল রাতের আকাশ, চাঁদ, তিন স্তরের মেঘ এবং লাল ডানার রুপালি জেট বিমান।</desc>
+<defs>
+  <linearGradient id="night" x2="0" y2="1"><stop stop-color="#050816"/><stop offset=".5" stop-color="#152345"/><stop offset="1" stop-color="#071522"/></linearGradient>
+  <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3c5" stop-opacity="0"/><stop offset=".45" stop-color="#22d3c5" stop-opacity=".22"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></linearGradient>
+  <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#aebfca"/><stop offset=".5" stop-color="#f4f8fa"/><stop offset=".82" stop-color="#718a9a"/><stop offset="1" stop-color="#263f54"/></linearGradient>
+  <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#f4f8fa"/><stop offset=".5" stop-color="#9db1be"/><stop offset="1" stop-color="#354f62"/></linearGradient>
+  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#fb7185"/><stop offset="1" stop-color="#9f1239"/></linearGradient>
+  <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#d7f6ff"/><stop offset=".45" stop-color="#4b97bd"/><stop offset="1" stop-color="#0e2944"/></linearGradient>
+  <radialGradient id="moon"><stop stop-color="#fff5d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe8b2" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8b2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cloud"><stop stop-color="#f8fbff" stop-opacity=".85"/><stop offset=".45" stop-color="#adc7da" stop-opacity=".42"/><stop offset="1" stop-color="#94b4ca" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fire" x2="1"><stop stop-color="#ef4444" stop-opacity="0"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="23"/></filter>
+  <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter>
+  <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#night)"/>
+<path d="M0 280Q160 120 340 255T700 185T960 130V385Q760 430 550 340T0 405Z" fill="url(#aurora)"/>
+<circle cx="770" cy="160" r="115" fill="url(#moon)"/><circle cx="770" cy="160" r="35" fill="#fff0cf" opacity=".9"/>
+<g fill="#e5f4ff">
+  <circle cx="62" cy="84" r="2"/><circle cx="160" cy="138" r="1.6"/><circle cx="250" cy="56" r="2.3"/><circle cx="352" cy="117" r="1.4"/>
+  <circle cx="463" cy="65" r="2"/><circle cx="565" cy="150" r="1.5"/><circle cx="650" cy="75" r="2.2"/><circle cx="870" cy="82" r="1.8"/>
+  <circle cx="912" cy="220" r="1.5"/><circle cx="80" cy="236" r="1.6"/><circle cx="190" cy="204" r="1.3"/><circle cx="510" cy="230" r="1.4"/>
+</g>
+<g opacity=".65" filter="url(#blur)" fill="url(#cloud)">
+  <ellipse cx="120" cy="240" rx="180" ry="55"/><ellipse cx="420" cy="310" rx="220" ry="62"/><ellipse cx="780" cy="300" rx="230" ry="68"/>
+</g>
+<path d="M0 440 95 404 190 434 300 382 405 430 520 390 650 432 765 388 870 420 960 390V540H0Z" fill="#091a2b" opacity=".8"/>
+<ellipse cx="454" cy="376" rx="278" ry="35" fill="#020912" opacity=".62" filter="url(#shadow)"/>
+<g transform="translate(475 266) rotate(-8)">
+  <path d="M-90 0Q-82-18-38-17L178-23Q238-23 267 0 237 24 178 23L-38 17Q-82 17-90 0Z" fill="url(#metal)" stroke="#263f50" stroke-width="4"/>
+  <path d="M-28-10-112-137-70-143 48-17Z" fill="url(#wing)" stroke="#405b70" stroke-width="4"/>
+  <path d="M-28 10-112 137-70 143 48 17Z" fill="url(#wing)" stroke="#405b70" stroke-width="4"/>
+  <path d="M-94-112-112-137-70-143-49-118Z" fill="url(#red)"/><path d="M-94 112-112 137-70 143-49 118Z" fill="url(#red)"/>
+  <path d="M-155-7-225-63-195-69-120-13Z" fill="url(#wing)" stroke="#344f62" stroke-width="3"/>
+  <path d="M-155 7-225 63-195 69-120 13Z" fill="url(#wing)" stroke="#344f62" stroke-width="3"/>
+  <path d="M38-13Q86-20 122-7Q95 4 40 8Z" fill="url(#glass)" stroke="#e5f5ff" stroke-width="3"/>
+  <path d="M-145-5H205" stroke="#fff" stroke-width="3" opacity=".65"/>
+  <g fill="#243f52"><circle cx="-5" cy="-4" r="3"/><circle cx="14" cy="-4" r="3"/><circle cx="33" cy="-4" r="3"/><circle cx="52" cy="-4" r="3"/><circle cx="71" cy="-4" r="3"/></g>
+  <path d="M-90 0Q-145-3-200 0" stroke="url(#fire)" stroke-width="13" stroke-linecap="round" opacity=".88" filter="url(#glow)"/>
+</g>
+<g opacity=".58" fill="url(#cloud)">
+  <ellipse cx="75" cy="425" rx="210" ry="46"/><ellipse cx="835" cy="447" rx="230" ry="50"/>
+</g>
+<path d="M0 504H960" stroke="#b9d7e8" opacity=".17"/>
+</svg>
