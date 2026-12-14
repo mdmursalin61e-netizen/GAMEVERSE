@@ -317,3 +317,17 @@ body {
   background: linear-gradient(180deg, #0C6939, #05331B); padding: 16px;
 }
 .hidden { display: none !important; }
+
+/* GAMEVERSE PWA install prompt */
+.gv-install-panel { border-color: rgba(250, 204, 21, 0.72); }
+.gv-install-heading { display: flex; align-items: center; gap: 12px; }
+.gv-install-heading img { flex: 0 0 64px; border-radius: 16px; box-shadow: 0 5px 14px rgba(0,0,0,.35); }
+.gv-install-heading h3 { margin-bottom: 4px; }
+.gv-install-heading p, .gv-install-note { color: #D1FAE5; font-size: 12px; line-height: 1.5; }
+.gv-install-note { margin-top: 9px; }
+.gv-install-dialog { text-align: center; }
+.gv-install-dialog img { display: block; margin: 2px auto 12px; border-radius: 18px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.gv-install-dialog p { margin: 0 0 10px; color: #ECFDF5; }
+.gv-install-dialog strong { color: #FFF3B0; }
+.gv-install-dialog .gv-gold-btn { margin-top: 8px; }
+.gv-install-dialog .gv-gold-btn:disabled { opacity: .65; cursor: wait; }

@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "GAMEVERSE — ফ্রি আর্কেড গেম",
+  "short_name": "GAMEVERSE",
+  "description": "ফ্রি আর্কেড গেম ও ডেমো বিনোদন",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#064425",
+  "theme_color": "#0B6B3A",
+  "icons": [
+    {
+      "src": "./public/gameverse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
