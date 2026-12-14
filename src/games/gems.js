@@ -21,7 +21,7 @@ export function createGame(){
  return {
   update(dt){elapsed+=dt;},
   pointer(x,y){
-   const col=Math.floor((x-160)/80),row=Math.floor((y-125)/47);
+   const col=Math.floor((x-158)/82),row=Math.floor((y-145)/43);
    if(row<0||row>7||col<0||col>7)return;
    const index=row*8+col;if(selected<0){selected=index;return;}
    const old=selected;selected=-1;if(old===index)return;
