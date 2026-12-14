@@ -17,127 +17,6 @@ let autoLeft = 0;
 let busy = false;
 let jackpotVal = 898005656.95;
 
-const GAMEVERSE_INSTALL_DISMISSED = 'gameverse-install-dismissed';
-const GAMEVERSE_INSTALL_COMPLETED = 'gameverse-install-completed';
-let deferredInstallPrompt = null;
-let installModalActive = false;
-
-function isStandaloneApp() {
-  return window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    navigator.standalone === true;
-}
-
-function readInstallFlag(key) {
-  try { return localStorage.getItem(key) === '1'; } catch { return false; }
-}
-
-function writeInstallFlag(key, value) {
-  try {
-    if (value) localStorage.setItem(key, '1');
-    else localStorage.removeItem(key);
-  } catch { /* Storage may be unavailable in private browsing. */ }
-}
-
-function hideInstallPrompt(markDismissed = false) {
-  if (markDismissed) writeInstallFlag(GAMEVERSE_INSTALL_DISMISSED, true);
-  installModalActive = false;
-  const modal = document.getElementById('gv-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-function showInstallDialog(manual = false) {
-  if (isStandaloneApp()) {
-    showModal('GAMEVERSE অ্যাপ', '<p>GAMEVERSE ইতোমধ্যে আপনার ফোনে ইনস্টল করা আছে। হোম স্ক্রিন থেকে অ্যাপটি খুলুন।</p>');
-    return;
-  }
-  if (!manual && (readInstallFlag(GAMEVERSE_INSTALL_DISMISSED) || readInstallFlag(GAMEVERSE_INSTALL_COMPLETED))) return;
-
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let instructions = '';
-  let action = '';
-
-  if (deferredInstallPrompt) {
-    instructions = '<p>ইনস্টল করলে GAMEVERSE আপনার ফোনের হোম স্ক্রিনে অ্যাপের মতো থাকবে। পরে আইকনে চাপ দিয়ে সরাসরি খুলতে পারবেন।</p>';
-    action = '<button class="gv-gold-btn" id="gv-install-confirm">📲 এখনই ইনস্টল করুন</button>';
-  } else if (isIOS) {
-    instructions = '<p>iPhone বা iPad-এ Safari-এর নিচের <strong>Share</strong> বোতামে চাপ দিন, তারপর <strong>Add to Home Screen</strong> নির্বাচন করে <strong>Add</strong> চাপুন।</p>';
-    action = '<button class="gv-gold-btn" id="gv-install-help-close">বুঝেছি</button>';
-  } else {
-    instructions = '<p>Chrome-এর উপরের <strong>⋮</strong> মেনু খুলে <strong>Install app</strong> অথবা <strong>Add to Home screen</strong> নির্বাচন করুন। ইনস্টল অপশন না দেখালে কিছুক্ষণ ওয়েবসাইট ব্যবহার করে আবার চেষ্টা করুন।</p>';
-    action = '<button class="gv-gold-btn" id="gv-install-help-close">বুঝেছি</button>';
-  }
-
-  showModal('📲 GAMEVERSE ফোনে ইনস্টল করুন', `
-    <div class="gv-install-dialog">
-      <img src="./public/gameverse-icon.svg" alt="GAMEVERSE" width="76" height="76" />
-      <p><strong>GAMEVERSE অ্যাপ</strong> ফোনে যোগ করুন। এতে ওয়েবসাইটটি হোম স্ক্রিন থেকে অ্যাপের মতো খুলতে পারবেন।</p>
-      ${instructions}
-      ${action}
-    </div>
-  `);
-  installModalActive = true;
-
-  const installButton = document.getElementById('gv-install-confirm');
-  if (installButton) {
-    installButton.onclick = async () => {
-      const promptEvent = deferredInstallPrompt;
-      if (!promptEvent) {
-        showInstallDialog(true);
-        return;
-      }
-      deferredInstallPrompt = null;
-      installButton.disabled = true;
-      installButton.textContent = 'ইনস্টল অপশন খোলা হচ্ছে…';
-      try {
-        promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          writeInstallFlag(GAMEVERSE_INSTALL_COMPLETED, true);
-        }
-      } catch (error) {
-        console.warn('GAMEVERSE install prompt was not completed.', error);
-      }
-      hideInstallPrompt(true);
-    };
-  }
-
-  const helpButton = document.getElementById('gv-install-help-close');
-  if (helpButton) helpButton.onclick = () => hideInstallPrompt(true);
-}
-
-function setupPwaInstall() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .catch(error => console.warn('GAMEVERSE offline support could not start:', error));
-  }
-
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if (isStandaloneApp() || readInstallFlag(GAMEVERSE_INSTALL_COMPLETED) ||
-        readInstallFlag(GAMEVERSE_INSTALL_DISMISSED)) return;
-    window.setTimeout(() => showInstallDialog(false), 900);
-  });
-
-  window.addEventListener('appinstalled', () => {
-    writeInstallFlag(GAMEVERSE_INSTALL_COMPLETED, true);
-    writeInstallFlag(GAMEVERSE_INSTALL_DISMISSED, false);
-    deferredInstallPrompt = null;
-    hideInstallPrompt(false);
-    if (tab === 'app') renderTab('app');
-  });
-
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isIOS && !isStandaloneApp() &&
-      !readInstallFlag(GAMEVERSE_INSTALL_COMPLETED) &&
-      !readInstallFlag(GAMEVERSE_INSTALL_DISMISSED)) {
-    window.setTimeout(() => showInstallDialog(false), 1800);
-  }
-}
-
 function initParticles() {
   const c = document.createElement('canvas'); c.id = 'bg-particles'; document.body.prepend(c);
   const ctx = c.getContext('2d');
@@ -167,7 +46,6 @@ setInterval(() => {
 }, 900);
 
 function showModal(title, html) {
-  installModalActive = false;
   const bg = document.getElementById('gv-modal');
   document.getElementById('gv-modal-title').textContent = title;
   document.getElementById('gv-modal-body').innerHTML = html;
@@ -239,7 +117,7 @@ function buildShell() {
     </div>
   `;
 
-  document.getElementById('gv-modal-close').onclick = () => hideInstallPrompt(installModalActive);
+  document.getElementById('gv-modal-close').onclick = () => document.getElementById('gv-modal').classList.add('hidden');
   document.getElementById('gv-drawer-btn').onclick = () => {
     showModal('GAMEVERSE ডেমো মেনু', `
       <ul>
@@ -414,23 +292,11 @@ function renderTab(targetTab) {
     `;
     document.getElementById('gv-dep-reset').onclick = () => { runtime.resetPoints(); renderTab('deposit'); };
   } else if (tab === 'app') {
-    const installed = isStandaloneApp();
     main.innerHTML = `
-      <div class="gv-sec-head"><div class="gv-sec-title">📱 GAMEVERSE APP</div></div>
-      <div class="gv-panel gv-install-panel">
-        <div class="gv-install-heading">
-          <img src="./public/gameverse-icon.svg" alt="GAMEVERSE অ্যাপ আইকন" width="64" height="64" />
-          <div><h3>ফোনে GAMEVERSE ইনস্টল করুন</h3><p>হোম স্ক্রিনে অ্যাপের মতো রাখুন, এক ট্যাপে খুলুন।</p></div>
-        </div>
-        <button class="gv-gold-btn" id="gv-install-open" ${installed ? 'disabled' : ''}>${installed ? '✓ অ্যাপ ইনস্টল করা আছে' : '📲 মোবাইলে ইনস্টল করুন'}</button>
-        <p class="gv-install-note">${installed ? 'আপনি এখন GAMEVERSE অ্যাপ ব্যবহার করছেন।' : 'ইনস্টল অপশন বন্ধ করলে এখানে এসে আবার খুলতে পারবেন। ইনস্টল হয়ে গেলে স্বয়ংক্রিয় বার্তাটি আর দেখানো হবে না।'}</p>
-      </div>
-      <div class="gv-sec-head"><div class="gv-sec-title">🎮 গেম নিয়ম ও APP তথ্য</div></div>
+      <div class="gv-sec-head"><div class="gv-sec-title">📱 গেম নিয়ম ও APP তথ্য</div></div>
       ${GAME_LIST.map(g => `<div class="gv-panel"><h3>${g.title}</h3><p style="margin-bottom:6px;color:#A7F3D0;">${g.desc}</p><ul>${g.rules.map(r => `<li>${r}</li>`).join('')}</ul></div>`).join('')}
       <footer class="gv-footer">ফ্রি খেলা, আসল টাকা নেই</footer>
     `;
-    const installOpenButton = document.getElementById('gv-install-open');
-    if (installOpenButton && !installed) installOpenButton.onclick = () => showInstallDialog(true);
   } else if (tab === 'profile') {
     main.innerHTML = `
       <div class="gv-sec-head"><div class="gv-sec-title">👤 প্রোফাইল ও RTP যাচাই</div></div>
@@ -512,4 +378,3 @@ function closeGame() {
 initParticles();
 buildShell();
 renderTab('home');
-setupPwaInstall();

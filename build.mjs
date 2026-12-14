@@ -18,10 +18,6 @@ function copyDir(src, dest) {
 
 copyDir(path.join(root, 'src'), path.join(dist, 'src'));
 copyDir(path.join(root, 'public'), path.join(dist, 'public'));
-for (const file of ['manifest.webmanifest', 'sw.js']) {
-  const source = path.join(root, 'public', file);
-  if (fs.existsSync(source)) fs.copyFileSync(source, path.join(dist, file));
-}
 if (fs.existsSync(path.join(root, 'index.html'))) {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 }
