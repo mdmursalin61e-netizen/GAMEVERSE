@@ -101,6 +101,7 @@ export function createGame() {
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = "rgba(229,247,242,.12)"; ctx.fill();
       });
+      // সোনালি ফিশিং রড ও রিলের লক্ষ্য-নিয়ন্ত্রণ।
       ctx.save();
       const rod = ctx.createLinearGradient(aimX - 18, 84, aimX + 18, 132);
       rod.addColorStop(0, "#fff3b0"); rod.addColorStop(.5, "#ffc940"); rod.addColorStop(1, "#8b5a16");
