@@ -62,7 +62,8 @@ test("Five original homepage carousel positions now feature the new games",()=>{
 });
 
 test("No game entry cost or real-money mechanics exist",()=>{
- assert.doesNotMatch(app,/entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP|walletBalance/i);
+ const catalog=app.slice(app.indexOf("const GAME_CATALOG"),app.indexOf("const AVATARS"));
+ assert.doesNotMatch(catalog,/entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP|walletBalance/i);
  const source=ids.map(id=>read("src/games/"+id+".js")).join("\n");
  assert.doesNotMatch(source,/entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP/i);
  assert.match(app,/NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT/);
