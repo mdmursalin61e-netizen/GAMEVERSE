@@ -1,3 +1,4 @@
+import { randomFloat } from "./random.js";
 import { background, panel, rounded, text, rand, clamp, drawMetalBall, drawWood } from "./draw.js";
 export function createGame(){
  let balls=[],aimX=480,score=0,throws=0,settled=0,elapsed=0;
@@ -11,7 +12,7 @@ export function createGame(){
     b.vy+=590*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
     for(const p of pegs){
      const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
-     if(d<15){const nx=dx/(d||1),ny=dy/(d||1);b.x=p.x+nx*15;b.y=p.y+ny*15;const dot=b.vx*nx+b.vy*ny;b.vx=(b.vx-2*dot*nx)+(Math.random()<.5?-48:48);b.vy=Math.abs(b.vy)*.76;}
+     if(d<15){const nx=dx/(d||1),ny=dy/(d||1);b.x=p.x+nx*15;b.y=p.y+ny*15;const dot=b.vx*nx+b.vy*ny;b.vx=(b.vx-2*dot*nx)+(randomFloat()<.5?-48:48);b.vy=Math.abs(b.vy)*.76;}
     }
     if(b.x<145||b.x>815)b.vx*=-.72;
     if(b.y>469){b.done=true;const idx=clamp(Math.floor((b.x-160)/72),0,8);score+=bins[idx];settled++;}

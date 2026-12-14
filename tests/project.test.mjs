@@ -27,9 +27,9 @@ test("GAMEVERSE retains its original full application and non-game routes",()=>{
  assert.match(app,/function helpPage\(/);
 });
 
-test("Only the ten-game catalog and game modules are replaced",()=>{
- const entries=[...app.matchAll(/\{ id: '([a-z-]+)', title:/g)].map(m=>m[1]).slice(0,10);
- assert.deepEqual(entries,ids);
+test("Only the ten-game catalog and game modules are replaced",async()=>{
+ const { GAME_CONFIG } = await import("../src/games/config.js");
+ assert.deepEqual(GAME_CONFIG.map((game)=>game.id),ids);
  assert.match(app,/const ARCADE_IDS = new Set\(\['cards','flight','gems','symbols','reflex','cards-pro','maze','ball','wheel','fishing'\]\)/);
  assert.match(app,/function gameCard\(/);
  assert.match(app,/function gamesPage\(/);
@@ -56,7 +56,7 @@ test("Old GAMEVERSE visual shell and styles remain in place",()=>{
 });
 
 test("Five original homepage carousel positions now feature the new games",()=>{
- for(const id of ["cards","flight","gems","reflex","fishing"])assert.ok(app.includes("game: '"+id+"'"),"missing banner game "+id);
+ for(const id of ["cards","flight","gems","symbols","reflex"])assert.ok(app.includes("game: '"+id+"'"),"missing banner game "+id);
  assert.match(app,/\}, 5000\)/);
  assert.match(app,/function spotlightBanner\(/);
 });
@@ -98,4 +98,57 @@ test("Production build and Render static hosting stay configured",()=>{
  assert.equal(pkg.scripts.test,"node --test");
  assert.match(read("render.yaml"),/runtime:\s*static/);
  assert.match(read("render.yaml"),/staticPublishPath:\s*\.\/dist|staticPublishPath:\s*dist/);
+});
+
+
+test("Step 1 config has the requested ten-game home catalog", async()=>{
+ const { GAME_CONFIG, ARCADE_CONFIG, OPTIONAL_PNG_ASSETS } = await import("../src/games/config.js");
+ assert.equal(GAME_CONFIG.length,10);
+ assert.deepEqual(GAME_CONFIG.map((item)=>item.id),ids);
+ assert.equal(ARCADE_CONFIG.canvas.width,960);
+ assert.equal(ARCADE_CONFIG.canvas.height,540);
+ assert.equal(ARCADE_CONFIG.freePlay.entryCost,0);
+ assert.equal(ARCADE_CONFIG.freePlay.pointsCanBeLost,false);
+ assert.ok(OPTIONAL_PNG_ASSETS.includes("jet-silver.png"));
+});
+
+test("Secure random helpers use Web Crypto and return bounded values", async()=>{
+ const { randomUint32, randomFloat, randomInt, randomChoice, secureShuffle } = await import("../src/games/random.js");
+ assert.ok(Number.isInteger(randomUint32()));
+ assert.ok(randomFloat()>=0 && randomFloat()<1);
+ for(let i=0;i<100;i++){const n=randomInt(3,7);assert.ok(n>=3&&n<=7);}
+ assert.ok(["a","b","c"].includes(randomChoice(["a","b","c"])));
+ assert.deepEqual([...secureShuffle([1,2,3,4])].sort(),[1,2,3,4]);
+});
+
+test("Shared canvas runtime provides resize, DPR scaling, pointer mapping and lifecycle", async()=>{
+ const runtime = await import("../src/games/runtime.js");
+ assert.equal(typeof runtime.createCanvasRuntime,"function");
+ const source=read("src/games/runtime.js");
+ assert.match(source,/devicePixelRatio/);
+ assert.match(source,/ResizeObserver/);
+ assert.match(source,/setTransform/);
+ assert.match(source,/pointerdown/);
+ assert.match(source,/function pause/);
+ assert.match(source,/function resume/);
+ assert.match(source,/function destroy/);
+});
+
+test("All game outcome randomness avoids Math.random",()=>{
+ for(const id of ids){
+  const source=read("src/games/"+id+".js");
+  assert.equal(source.includes("Math.random"),false,id+" must use the Web Crypto random helper");
+ }
+ const drawing=read("src/games/draw.js");
+ assert.match(drawing,/secureShuffle/);
+ assert.match(drawing,/randomFloat/);
+});
+
+test("Optional PNG artwork gracefully falls back to Canvas drawing",async()=>{
+ const {loadOptionalPNG,drawOptionalPNG}=await import("../src/games/assets.js");
+ assert.equal(await loadOptionalPNG("this-file-is-not-present"),null);
+ let fallbackUsed=false;
+ const drawn=drawOptionalPNG({},null,0,0,100,100,()=>{fallbackUsed=true;});
+ assert.equal(drawn,false);
+ assert.equal(fallbackUsed,true);
 });

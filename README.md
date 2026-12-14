@@ -1,83 +1,51 @@
-# GAMEVERSE — Play. Explore. Enjoy.
+# GAMEVERSE — ফ্রি ডেমো আর্কেড
 
-A complete, responsive, **demo-only** gaming and entertainment website. GAMEVERSE is designed for free casual play and learning. It has no betting, gambling, payments, deposits, withdrawals, wallet, cash conversion, or financial integrations.
+GAMEVERSE-এর আগের সাইট ডিজাইন ও পেজ অপরিবর্তিত রেখে দশটি গেমের নতুন ক্যাটালগ, সাধারণ Canvas ইঞ্জিন ও গেম-আর্টের ভিত্তি রাখা হয়েছে।
 
-## Included
+## বর্তমান ধাপ ১-এ যা আছে
 
-- Responsive green-and-gold arcade home page with five auto-rotating banners (5-second interval), an announcement strip, category shortcuts, cinematic feature banner, three-column game cards, fixed bottom navigation, search and filters.
-- Demo profile, avatar selection, fictional experience points, levels, and achievements.
-- Local game history and a fictional leaderboard.
-- About, Help & FAQ, Privacy Policy, and Terms pages.
-- Ten original realistic-looking skill games with Canvas gameplay: Card Storm, Sky Journey, Gem Vault, Seven Symbol Logic, Ring Warrior Reflex, Card Storm Plus, Mine Explorer Path Puzzle, Ball Shower Physics, Color Timing Wheel and Fishing Challenge.
-- Optional browser-local demo administration page at `#admin` for game title, description, and category edits.
-- Accessible button labels, keyboard focus styles, reduced-motion support, empty states, and local save handling.
+- আগের সবুজ/সোনালি GAMEVERSE layout, header, sidebar, mobile navigation ও পুরোনো page styles অক্ষত।
+- নতুন দশটি গেমের catalog `src/games/config.js`-এ এক জায়গায় রাখা।
+- `src/games/runtime.js`-এ shared Canvas loop, resize observer, touch/mouse/keyboard pointer mapping, pause/resume/destroy।
+- Canvas drawing 960×540 logical coordinate ব্যবহার করে; ডিভাইসের `devicePixelRatio` অনুযায়ী backing resolution বদলায়।
+- `src/games/random.js`-এ `crypto.getRandomValues` ব্যবহার করা unbiased random helpers।
+- `src/games/assets.js`-এ ঐচ্ছিক PNG loader; PNG না থাকলে game module-এর Canvas fallback আঁকা হবে।
+- বর্তমান গেম মডিউলগুলো পরবর্তী ধাপে একবারে একটি করে নতুন specification অনুযায়ী বদলানো হবে।
 
-## Run on your computer
+## দশটি গেমের তালিকা
 
-1. Install **Node.js LTS (version 20 or newer)** if it is not already installed: https://nodejs.org/
-2. Extract the ZIP file.
-3. Open the extracted `GAMEVERSE` folder in VS Code.
-4. In VS Code, open **Terminal → New Terminal**.
-5. Run:
+1. তাসের ঝড়
+2. আকাশ যাত্রা
+3. রত্ন ভাণ্ডার
+4. ভাগ্য সাত
+5. রিং যোদ্ধা
+6. তাসের ঝড় প্লাস
+7. খনি অনুসন্ধান
+8. বল ঝরনা
+9. ভাগ্য চাকা
+10. মাছ শিকার
 
-```powershell
-npm start
-```
+## ফ্রি ডেমো নীতি
 
-6. Open `http://localhost:5173` in your browser.
+এটি কেবল বিনামূল্যের বিনোদন ও skill-based game platform। পয়েন্ট/XP কাল্পনিক, কেনাবেচা বা স্থানান্তর করা যায় না। কোনো entry cost, wager, stake, cash prize, payout বা monetary value নেই। প্রতিটি রাউন্ড ফ্রি শুরু হয়; কোনো পয়েন্ট ঝুঁকিতে পড়ে না।
 
-No `npm install` step is needed. The local server uses built-in Node.js modules only.
+## ঐচ্ছিক PNG ফাইল
 
-To create a production build locally:
+PNG artwork `public/assets/`-এ রাখবে। নামের সম্পূর্ণ তালিকা `public/assets/GAME-PNG-ASSETS.md`-এ আছে। একই নামের PNG না থাকলে গেম Canvas-এর নিজস্ব vector/gradient artwork ব্যবহার করবে।
+
+## চালানোর নিয়ম (Windows / VS Code)
 
 ```powershell
 npm run build
-```
-
-To run the automated project checks:
-
-```powershell
 npm test
-node --check src/main.js
+npm run dev
 ```
 
-GitHub Actions runs the build, syntax check, and tests for every push to `main` and every pull request.
+তারপর ব্রাউজারে `http://localhost:5173` খোলো।
 
-The ready-to-publish website files will be created inside the `dist` folder. This build also uses built-in Node.js modules only.
+## Publish
 
-## Publish on Render (static site)
-
-This project includes `render.yaml` for a Render Static Site. When connecting the extracted project/repository to Render, use:
-
-- **Service type:** Static Site
-- **Build command:** `node build.mjs`
-- **Publish directory:** `dist`
-
-The included `render.yaml` already defines these settings.
-
-The site is static and does not need a database or server. Do not add payment services, financial APIs, wallets, or betting features.
-
-## Demo data and privacy
-
-Profile name, avatar, demo XP, badges, game scores, and session history are kept in the browser's `localStorage`. This version does not send those values to a backend. Clearing this browser's site data may reset the local demo profile. The leaderboard includes clearly fictional sample players.
-
-## Important product boundary
-
-All points, scores, levels, badges, and leaderboard positions are fictional, non-transferable, and have no cash value. Every game is a free skill-based flight, racing, sports, table, arcade or puzzle challenge. No game accepts stakes or offers prizes.
-
-## Project structure
-
-```text
-GAMEVERSE/
-├── index.html
-├── package.json
-├── render.yaml
-├── server.mjs
-├── build.mjs
-├── README.md
-├── public/
-│   └── favicon.svg
-└── src/
-    ├── main.js
-    └── styles.css
-```
+Render Static Site:
+- Build command: `npm run build`
+- Publish directory: `dist`
+- GitHub `main` branch-এ push হলে Auto Deploy হবে।

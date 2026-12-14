@@ -1,3 +1,4 @@
+import { randomFloat } from "./random.js";
 import { background, rounded, text, drawProgress, clamp, rand, drawMetalBall } from "./draw.js";
 export function createGame(){
  let y=270,targetY=270,elapsed=0,spawn=0,score=0,lives=3,distance=0;
@@ -6,7 +7,7 @@ export function createGame(){
  return {
   update(dt){
    elapsed+=dt;distance+=dt*165;y+=(targetY-y)*Math.min(1,dt*3.2);spawn+=dt;
-   if(spawn>1.1){spawn=0;rings.push({x:1030,y:90+Math.random()*360,hit:false});if(Math.random()<.28)storms.push({x:1060,y:95+Math.random()*360,r:30+Math.random()*23,hit:false});}
+   if(spawn>1.1){spawn=0;rings.push({x:1030,y:90+randomFloat()*360,hit:false});if(randomFloat()<.28)storms.push({x:1060,y:95+randomFloat()*360,r:30+randomFloat()*23,hit:false});}
    rings.forEach(r=>{r.x-=270*dt;if(!r.hit&&Math.abs(r.x-240)<25){r.hit=true;if(Math.abs(r.y-y)<54)score+=100;}});
    storms.forEach(s=>{s.x-=270*dt;if(!s.hit&&Math.abs(s.x-240)<30){s.hit=true;if(Math.abs(s.y-y)<48)lives--;}});
    while(rings.length&&rings[0].x< -60)rings.shift();while(storms.length&&storms[0].x< -70)storms.shift();
