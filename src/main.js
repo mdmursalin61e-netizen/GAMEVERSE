@@ -116,7 +116,7 @@ function homePage(){
  return `<main class="da-page">
   <div id="da-hero-slot">${slideMarkup()}</div>
   ${demoNotice()}
-  <section class="da-home-heading"><div><span class="da-kicker">তোমার ফ্রি গেমিং জোন</span><h2>পছন্দের গেম <em>বেছে নাও</em></h2><p>দশটি আলাদা খেলা · কোনো এন্ট্রি ফি নেই</p></div><div class="da-count"><b>১০</b><small>ফ্রি গেম</small></div></section>
+  <section class="da-home-heading"><div><span class="da-kicker">তোমার তোমার ফ্রি গেমিং জোন</span><h2>পছন্দের গেম <em>বেছে নাও</em></h2><p>দশটি আলাদা খেলা · কোনো এন্ট্রি ফি নেই</p></div><div class="da-count"><b>১০</b><small>ফ্রি গেম</small></div></section>
   <div class="da-game-grid">${GAME_CONFIG.map(gameCard).join("")}</div>
   <section class="da-progress-strip"><span>✦</span><div><b>তোমার অগ্রগতি</b><small>${state.history.length.toLocaleString("bn-BD")}টি খেলা সম্পন্ন · সেরা স্কোর ${Math.max(0,...Object.values(state.bestScores)).toLocaleString("bn-BD")}</small></div><button data-page="scores">দেখো →</button></section>
   ${footerNotice()}
@@ -180,7 +180,7 @@ function gamePlay(game){
   <div class="da-play-head"><div><span class="da-kicker">ফ্রি ডেমো গেম</span><h1>${esc(game.title)}</h1></div><button class="da-home-mini" data-action="finish-home">⌂ হোম</button></div>
   ${demoNotice()}
   <section class="da-play-frame"><div class="da-canvas-wrap"><canvas id="da-game-canvas" width="960" height="540" aria-label="${esc(game.title)} খেলার ক্ষেত্র"></canvas><span class="da-canvas-demo">ডেমো গেম</span><div class="da-pause-overlay hidden" id="da-pause-overlay"><div><b>খেলা থেমে আছে</b><small>আবার শুরু করতে Resume চাপো।</small><button class="da-primary" data-action="resume">Resume</button></div></div></div>
-   <div class="da-play-actions">${controlsFor(game.id)}<button class="da-control-btn pause" data-action="pause" id="da-pause-button">Ⅱ Pause</button><button class="da-control-btn home" data-action="finish-home">⌂ হোম</button></div>
+   <div class="da-play-actions">${controlsFor(game.id)}<button class="da-control-btn pause" data-action="pause" id="da-pause-button">Ⅱ বিরতি</button><button class="da-control-btn home" data-action="finish-home">⌂ হোম</button></div>
    <div class="da-play-foot"><span>কোনো পয়েন্ট কাটা হয় না</span><span>স্কোর ও XP কাল্পনিক</span></div>
   </section>
   <p class="da-play-help">${esc(game.controls)}। প্রয়োজনে কিবোর্ডের তীর বোতাম ব্যবহার করো।</p>
@@ -250,10 +250,8 @@ function returnHome(finishRound=true){
 }
 function changePage(page){
  if(!page)return;
- if(activeSession&&!page.startsWith("game/"))returnHome(true);
- else{
-  state.page=page;state.phase="intro";state.gameId=null;render();
- }
+ if(activeSession&&!page.startsWith("game/")){activeSession.finish();activeSession=null;}
+ state.page=page;state.phase="intro";state.gameId=null;render();
 }
 function toggleSound(){
  state.sound=!state.sound;saveProgress();activeSession?.setSound(state.sound);
@@ -277,11 +275,11 @@ function handleClick(event){
  if(action==="pause"){
   if(!activeSession)return;activeSession.pause();
   document.querySelector("#da-pause-overlay")?.classList.remove("hidden");
-  const pause=document.querySelector("#da-pause-button");if(pause){pause.dataset.action="resume";pause.textContent="▶ Resume";}
+  const pause=document.querySelector("#da-pause-button");if(pause){pause.dataset.action="resume";pause.textContent="▶ আবার চালাও";}
  }
  if(action==="resume"){
   activeSession?.resume();document.querySelector("#da-pause-overlay")?.classList.add("hidden");
-  const pause=document.querySelector("#da-pause-button");if(pause){pause.dataset.action="pause";pause.textContent="Ⅱ Pause";}
+  const pause=document.querySelector("#da-pause-button");if(pause){pause.dataset.action="pause";pause.textContent="Ⅱ বিরতি";}
  }
  if(action==="finish-home")returnHome(true);
  if(action==="reset-progress"){
