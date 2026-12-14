@@ -1,5 +1,5 @@
 import { background, panel, rounded, text, clamp } from "./draw.js";
-const WALLS=new Set([1,3,6,8,11,13,16,18,21,23]);
+const WALLS=new Set([1,2,6,8,11,13,16,18]);
 const START=0,GOAL=24;
 export function createGame(){
  let position=START,moves=0,done=false,visited=new Set([0]);
