@@ -13,7 +13,7 @@ export function createGame(){
   update(){},pointer(x,y){if(done||feedback)return;if(y<290||y>465)return;const col=Math.floor((x-140)/170);if(col<0||col>3)return;selected=order[index].options[col];feedback=selected===order[index].answer?"ঠিক!":"আবার চেষ্টা করো";if(selected===order[index].answer)score+=100;else score=Math.max(0,score-10);},
   action(action){if(action==="next"&&feedback){index+=1;selected=null;feedback="";if(index>=order.length)done=true;}},key(key){if(key==="Enter"&&feedback)this.action("next");},
   draw(ctx){
-   background(ctx,"ভাগ্য সাত","সাতটি চিহ্ন নয়—পাঁচটি লজিক ধাঁধা সমাধান করো","#FFC940");panel(ctx,100,100,760,390);
+   background(ctx,"সেভেন সিম্বল লজিক","সাতটি চিহ্ন নয়—পাঁচটি লজিক ধাঁধা সমাধান করো","#FFC940");panel(ctx,100,100,760,390);
    text(ctx,`প্রশ্ন ${Math.min(index+1,5)} / 5`,140,135,18,"#FFC940");
    if(done){text(ctx,"চ্যালেঞ্জ শেষ!",480,255,38,"#22C55E","center");text(ctx,`তোমার স্কোর ${score}`,480,315,25,"#FFFFFF","center");text(ctx,"হোমে ফিরে যেতে নিচের বোতাম ব্যবহার করো",480,375,16,"#CFC4EA","center",500);return;}
    const q=order[index];text(ctx,q.seq.join("   "),480,220,42,"#FFFFFF","center",800);
