@@ -18,7 +18,7 @@ test("GAMEVERSE uses the supplied Demo Arcade purple and gold mobile shell",()=>
  for(const token of [".top-header",".points-pill",".bottom-nav",".games-grid",".game-card",".game-stage",".modal-card",".start-circle-btn"])assert.ok(css.includes(token),"missing reference style "+token);
  assert.match(html,/<title>ডেমো আর্কেড — ফ্রি আর্কেড গেম<\/title>/);
  assert.match(html,/Hind\+Siliguri/);
- assert.match(html,/max-width:430px/);
+ assert.match(css,/max-width:430px/);
 });
 
 test("The single home catalogue keeps all ten game modules",async()=>{
