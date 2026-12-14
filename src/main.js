@@ -1,15 +1,15 @@
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = [
-  { id: 'color', title: 'Gem Match Quest', category: 'Puzzle', icon: '💎', tone: 'violet', description: 'রঙিন রত্ন মিলিয়ে লক্ষ্য পূরণ করো। সঠিক মিলগুলো খুঁজে স্কোর বাড়াও।', duration: '1–2 min', difficulty: 'Easy', featured: true },
-  { id: 'number', title: 'Number Puzzle', category: 'Logic', icon: '🔢', tone: 'blue', description: '১ থেকে ২০-এর মধ্যে লুকানো সংখ্যাটি পাঁচবারের মধ্যে খুঁজে বের করো।', duration: '2–3 min', difficulty: 'Medium', featured: true },
-  { id: 'reflex', title: 'Sky Pilot Dash', category: 'Arcade', icon: '✈️', tone: 'pink', description: 'আকাশে উড়ন্ত লক্ষ্যবস্তুতে দ্রুত ট্যাপ করে রিঅ্যাকশন স্কোর বাড়াও।', duration: '15 sec', difficulty: 'Easy', featured: true },
-  { id: 'memory', title: 'Memory Match', category: 'Brain', icon: '🧠', tone: 'cyan', description: 'একই প্রতীক খুঁজে কার্ডের জোড়া মিলিয়ে স্মৃতিশক্তির অনুশীলন করো।', duration: '2–4 min', difficulty: 'Medium', featured: true },
-  { id: 'quiz', title: 'Quick Quiz', category: 'Trivia', icon: '❓', tone: 'orange', description: 'সাধারণ জ্ঞানের পাঁচটি প্রশ্নের উত্তর দিয়ে নিজের জ্ঞান যাচাই করো।', duration: '2 min', difficulty: 'Easy', featured: true },
-  { id: 'word', title: 'Word Scramble', category: 'Words', icon: '🔤', tone: 'blue', description: 'ইঙ্গিত দেখে এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ তৈরি করো।', duration: '1–2 min', difficulty: 'Easy', featured: true },
-  { id: 'pattern', title: 'Pattern Recall', category: 'Brain', icon: '🔷', tone: 'violet', description: 'চিহ্নের ক্রম মনে রেখে একইভাবে আবার সাজাও।', duration: '1 min', difficulty: 'Medium', featured: true },
-  { id: 'maze', title: 'Maze Escape', category: 'Adventure', icon: '🧭', tone: 'cyan', description: 'দেয়াল এড়িয়ে গোলকধাঁধার শুরু থেকে শেষ পর্যন্ত পৌঁছাও।', duration: '2 min', difficulty: 'Medium', featured: true },
-  { id: 'bubble', title: 'Number Bubbles', category: 'Arcade', icon: '🔵', tone: 'orange', description: '১ থেকে ৯ পর্যন্ত সঠিক ক্রমে নম্বরের বুদবুদ ট্যাপ করো।', duration: '1 min', difficulty: 'Easy', featured: true },
-  { id: 'shape', title: 'Shape Logic', category: 'Logic', icon: '🧩', tone: 'pink', description: 'আকৃতি, অক্ষর ও সংখ্যার প্যাটার্ন থেকে পরের উত্তরটি বেছে নাও।', duration: '2 min', difficulty: 'Medium', featured: true },
+  { id: 'flight', title: 'Flight Time Trial', category: 'Arcade', icon: '✈', art: '/public/games/flight.svg', tone: 'blue', description: 'Pilot a jet through floating checkpoints. Steer smoothly and build your flight score.', duration: '45 sec', difficulty: 'Medium', featured: true },
+  { id: 'landing', title: 'Runway Landing', category: 'Simulation', icon: '▰', art: '/public/games/landing.svg', tone: 'cyan', description: 'Guide an aircraft down the approach path and line it up with the runway.', duration: '30 sec', difficulty: 'Hard', featured: true },
+  { id: 'racing', title: 'Turbo Street Racing', category: 'Racing', icon: '◈', art: '/public/games/racing.svg', tone: 'orange', description: 'Change lanes, avoid traffic and keep your racing line clean for as long as possible.', duration: '40 sec', difficulty: 'Medium', featured: true },
+  { id: 'football', title: 'Penalty Strike', category: 'Sports', icon: '⚽', art: '/public/games/football.svg', tone: 'green', description: 'Pick your target and take five penalty shots against a moving goalkeeper.', duration: '5 shots', difficulty: 'Medium', featured: true },
+  { id: 'basketball', title: 'Hoop Shot Challenge', category: 'Sports', icon: '◉', art: '/public/games/basketball.svg', tone: 'orange', description: 'Set your aim and send the ball toward the hoop in a five-shot accuracy challenge.', duration: '5 shots', difficulty: 'Medium', featured: true },
+  { id: 'pool', title: 'Precision Billiards', category: 'Table', icon: '●', art: '/public/games/pool.svg', tone: 'green', description: 'Line up the cue, judge the angle and sink the object ball into a corner pocket.', duration: '5 shots', difficulty: 'Hard', featured: true },
+  { id: 'bubble', title: 'Neon Bubble Shooter', category: 'Arcade', icon: '◉', art: '/public/games/bubble.svg', tone: 'violet', description: 'Aim at matching clusters and clear the neon board with a limited number of shots.', duration: '10 shots', difficulty: 'Medium', featured: true },
+  { id: 'brick', title: 'Neon Breaker', category: 'Arcade', icon: '▤', art: '/public/games/brick.svg', tone: 'blue', description: 'Control the paddle, keep the ball in play and clear the glowing brick wall.', duration: '60 sec', difficulty: 'Medium', featured: true },
+  { id: 'gem', title: 'Gem Match 3', category: 'Puzzle', icon: '◆', art: '/public/games/gem.svg', tone: 'violet', description: 'Swap adjacent gems, create lines of three or more and clear the board for points.', duration: '15 moves', difficulty: 'Easy', featured: true },
+  { id: 'space', title: 'Space Drift', category: 'Adventure', icon: '✦', art: '/public/games/space.svg', tone: 'cyan', description: 'Steer a spacecraft through an asteroid field and collect energy rings along the route.', duration: '45 sec', difficulty: 'Hard', featured: true },
 ];
 const QUIZ_QUESTIONS = [
   { q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], answer: 1, note: 'Mars looks reddish because of iron-rich dust on its surface.' },
@@ -61,14 +61,14 @@ function loadState() {
     const rawName = typeof rawProfile.username === 'string' ? rawProfile.username.trim().replace(/\s+/g, ' ') : '';
     const createdAt = Number(rawProfile.createdAt);
     const validAchievements = new Set(['first-steps', 'curious-mind', 'daily-explorer', 'five-games', 'level-three']);
-    const validCategories = new Set(['Puzzle', 'Logic', 'Arcade', 'Brain', 'Trivia', 'Words', 'Adventure']);
+    const validCategories = new Set(['Puzzle', 'Arcade', 'Racing', 'Sports', 'Simulation', 'Table', 'Adventure']);
     const rawOverrides = saved.gameOverrides && typeof saved.gameOverrides === 'object' && !Array.isArray(saved.gameOverrides)
       ? saved.gameOverrides
       : {};
 
     const history = Array.isArray(saved.history)
       ? saved.history.slice(0, 40)
-          .filter((item) => item && typeof item === 'object' && GAME_CATALOG.some((game) => game.id === item.gameId))
+          .filter((item) => item && typeof item === 'object' && typeof item.gameId === 'string' && /^[a-z-]{2,24}$/.test(item.gameId))
           .map((item, index) => {
             const date = Number(item.date);
             return {
@@ -118,7 +118,7 @@ function loadState() {
   }
 }
 const data = loadState();
-const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, reflexTimer: null, wheelTimer: null, memoryTimer: null, roundToken: 0, toastTimer: null };
+const state = { route: 'home', gameId: null, phase: 'intro', game: {}, search: '', category: 'All', quizTimer: null, reflexTimer: null, wheelTimer: null, memoryTimer: null, roundToken: 0, toastTimer: null, carouselIndex: 0, carouselTimer: null };
 const app = document.querySelector('#app');
 const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const getGame = (id) => {
@@ -146,10 +146,12 @@ function clearGameTimers() {
   if (state.reflexTimer !== null) clearInterval(state.reflexTimer);
   if (state.wheelTimer !== null) clearTimeout(state.wheelTimer);
   if (state.memoryTimer !== null) clearTimeout(state.memoryTimer);
+  if (state.game?.engine?.rafId) cancelAnimationFrame(state.game.engine.rafId);
   state.quizTimer = null;
   state.reflexTimer = null;
   state.wheelTimer = null;
   state.memoryTimer = null;
+  if (state.game?.engine) state.game.engine.running = false;
 }
 function navigate(route) {
   clearGameTimers();
@@ -191,12 +193,10 @@ function completeGame(gameId, score, xp, summary) {
   render();
 }
 function topbar() {
-  const subtitle = state.route.startsWith('game/')
-    ? safe(getGame(state.gameId)?.title || 'Game')
-    : state.route === 'home' ? 'ফ্রি গেমিং প্ল্যাটফর্ম' : safe(({ games:'সব গেম', history:'গেম হিস্ট্রি', leaderboard:'লিডারবোর্ড', profile:'প্লেয়ার প্রোফাইল', help:'সাহায্য ও FAQ', about:'আমাদের সম্পর্কে', privacy:'প্রাইভেসি', terms:'শর্তাবলি', admin:'ডেমো সেটিংস' })[state.route] || 'GAMEVERSE');
+  const title = state.route.startsWith('game/') ? (getGame(state.gameId)?.title || 'GAME') : 'PLAY · EXPLORE · ENJOY';
   return `<header class="topbar">
-    <a class="top-brand" href="#home" aria-label="GAMEVERSE Home"><span class="top-brand-mark">G<span>✦</span></span><span class="top-brand-copy">GAMEVERSE<small>PLAY · EXPLORE · ENJOY</small></span></a>
-    <div class="topbar-right"><span class="top-subtitle">${subtitle}</span><span class="demo-pill"><i></i> DEMO ONLY</span><button class="profile-chip" data-action="navigate" data-route="profile" aria-label="Open player profile"><span class="avatar-mini">${safe(data.profile.avatar)}</span></button></div>
+    <a class="top-brand" href="#home" aria-label="GAMEVERSE Home"><span class="top-brand-mark">G<span>✦</span></span><span class="top-brand-copy">GAMEVERSE<small>${title}</small></span></a>
+    <div class="topbar-right"><span class="demo-pill"><i></i> DEMO ONLY</span><button class="header-xp" data-action="navigate" data-route="profile"><span>✦</span> ${data.profile.xp.toLocaleString()} XP</button><button class="profile-chip" data-action="navigate" data-route="profile" aria-label="Player profile"><span class="avatar-mini">${safe(data.profile.avatar)}</span></button></div>
   </header>`;
 }
 function sidebar() {
@@ -204,18 +204,17 @@ function sidebar() {
   return `<aside class="sidebar" aria-label="Main navigation"><nav class="side-nav">${items.map(([route, icon, label]) => `<button class="nav-link ${state.route === route ? 'active' : ''}" data-action="navigate" data-route="${route}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav></aside>`;
 }
 function mobileNav() {
-  const items = [['home', '⌂', 'হোম'], ['games', '▦', 'গেম'], ['history', '◷', 'হিস্ট্রি'], ['leaderboard', '♜', 'র‍্যাঙ্ক'], ['profile', '◉', 'প্রোফাইল']];
+  const items = [['home', '⌂', 'হোম'], ['games', '▦', 'গেমস'], ['history', '◷', 'হিস্ট্রি'], ['leaderboard', '♜', 'র‍্যাঙ্ক'], ['profile', '◉', 'প্রোফাইল']];
   return `<nav class="mobile-nav" aria-label="নেভিগেশন">${items.map(([route, icon, label]) => `<button class="mobile-nav-item ${state.route === route || (route === 'games' && state.route.startsWith('game/')) ? 'active' : ''}" data-action="navigate" data-route="${route}"><span>${icon}</span><small>${label}</small></button>`).join('')}</nav>`;
 }
 function shell(content) {
   app.innerHTML = `<div class="app-shell">${sidebar()}<main class="main-area">${topbar()}<div class="page-content">${content}</div></main>${mobileNav()}</div>`;
 }
 function gameCard(game, featured = false) {
-  const accent = `tone-${safe(game.tone || 'violet')}`;
+  const art = safe(game.art || '/public/games/flight.svg');
   return `<article class="game-card ${featured ? 'featured-card' : ''}">
-    <div class="game-art ${accent}" data-game-art="${safe(game.id)}">
-      <span class="game-art-orbit orbit-one"></span><span class="game-art-orbit orbit-two"></span>
-      <span class="game-art-spark">✦</span><span class="game-art-icon">${safe(game.icon)}</span>
+    <div class="game-art" data-game-art="${safe(game.id)}">
+      <img src="${art}" alt="${safe(game.title)} game artwork" loading="lazy" decoding="async"/>
       <span class="game-art-label">FREE PLAY</span><span class="game-art-demo">DEMO</span>
     </div>
     <div class="game-card-body">
@@ -232,26 +231,67 @@ function xpCard() {
   const pct = levelProgress();
   return `<div class="xp-card"><div class="xp-card-top"><div><span class="eyebrow light">YOUR PROGRESS</span><h3>Level ${xpLevel()} <span>Explorer</span></h3></div><div class="level-badge">${xpLevel()}<small>LVL</small></div></div><div class="xp-count"><strong>${data.profile.xp.toLocaleString()}</strong><span>DEMO XP</span></div><div class="progress-track"><span style="width:${pct}%"></span></div><div class="xp-foot"><span>${pct} / 100 XP</span><span>${100 - pct} XP to next level</span></div><p class="fiction-note">✦ XP is fictional and has no cash value.</p></div>`;
 }
-function homePage() {
+const HOME_SLIDES = [
+  { title: 'Take the sky route', subtitle: 'FLIGHT TIME TRIAL', copy: 'Steer through checkpoints. Beat your own best score.', art: '/public/assets/banner-flight.svg', game: 'flight', tag: 'PILOT SERIES', accent: 'sky' },
+  { title: 'Own the racing line', subtitle: 'TURBO STREET RACING', copy: 'Switch lanes, read the road and stay in control.', art: '/public/assets/banner-racing.svg', game: 'racing', tag: 'RACING SERIES', accent: 'race' },
+  { title: 'Five shots. One goal.', subtitle: 'PENALTY STRIKE', copy: 'Pick your corner and test your aim against the keeper.', art: '/public/assets/banner-football.svg', game: 'football', tag: 'SPORTS SERIES', accent: 'field' },
+  { title: 'Find your perfect arc', subtitle: 'HOOP SHOT CHALLENGE', copy: 'Set the angle and shoot for a clean basket.', art: '/public/assets/banner-basketball.svg', game: 'basketball', tag: 'COURT SERIES', accent: 'court' },
+  { title: 'Precision on the table', subtitle: 'BILLIARDS CHALLENGE', copy: 'Read the angle, set your line and make the shot.', art: '/public/assets/banner-pool.svg', game: 'pool', tag: 'TABLE SERIES', accent: 'pool' },
+];
+function heroCarousel() {
+  const slide = HOME_SLIDES[state.carouselIndex % HOME_SLIDES.length];
+  return `<section id="hero-carousel" class="hero-carousel" aria-roledescription="carousel" aria-label="Featured games">
+    <div class="hero-slide-image"><img src="${slide.art}" alt="${safe(slide.subtitle)}" fetchpriority="high"/></div>
+    <div class="hero-slide-overlay"><span class="hero-slide-tag">${safe(slide.tag)}</span><span class="hero-slide-demo">DEMO ONLY</span><div class="hero-slide-copy"><small>${safe(slide.subtitle)}</small><h2>${safe(slide.title)}</h2><p>${safe(slide.copy)}</p><button data-action="play-game" data-game="${slide.game}">এখন খেলো <b>↗</b></button></div></div>
+    <button class="carousel-arrow carousel-prev" data-action="slide-prev" aria-label="Previous banner">‹</button><button class="carousel-arrow carousel-next" data-action="slide-next" aria-label="Next banner">›</button>
+    <div class="carousel-indicators">${HOME_SLIDES.map((item, index) => `<button class="${index === state.carouselIndex ? 'active' : ''}" data-action="slide-to" data-index="${index}" aria-label="Slide ${index + 1}" aria-current="${index === state.carouselIndex ? 'true' : 'false'}"></button>`).join('')}</div>
+  </section>`;
+}
+function syncHomeCarousel() {
+  if (state.route === 'home' && state.carouselTimer === null) {
+    state.carouselTimer = setInterval(() => {
+      if (document.hidden || state.route !== 'home') return;
+      state.carouselIndex = (state.carouselIndex + 1) % HOME_SLIDES.length;
+      const slot = document.querySelector('#home-carousel-slot');
+      if (slot) slot.innerHTML = heroCarousel();
+    }, 5000);
+  } else if (state.route !== 'home' && state.carouselTimer !== null) {
+    clearInterval(state.carouselTimer);
+    state.carouselTimer = null;
+  }
+}
+function categoryRow() {
+  const items = [
+    ['Arcade', '◈', 'আর্কেড'], ['Racing', '▰', 'রেসিং'], ['Sports', '⚽', 'স্পোর্টস'],
+    ['Table', '●', 'টেবিল'], ['Simulation', '✈', 'সিমুলেশন'], ['Puzzle', '◆', 'পাজল']
+  ];
+  return `<nav class="quick-category-row" aria-label="গেম ক্যাটাগরি">${items.map(([category, icon, label]) => `<button data-action="set-category" data-category="${category}"><span>${icon}</span><small>${label}</small></button>`).join('')}<button class="category-more" data-action="navigate" data-route="games"><span>›</span><small>সব</small></button></nav>`;
+}
+function noticeBar() {
+  return `<div class="notice-bar"><span class="notice-sound">◖))</span><div class="notice-marquee"><span>GAMEVERSE PLAY ZONE · সব গেম ফ্রি · কোনো পেমেন্ট নেই · স্কোর ও XP সম্পূর্ণ কাল্পনিক</span></div><button data-action="navigate" data-route="help" aria-label="Help and support">✉</button></div>`;
+}
+function spotlightBanner() {
+  return `<section class="spotlight-banner"><img src="/public/assets/banner-flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
+}
+\nfunction homePage() {
   const games = GAME_CATALOG.map((game) => getGame(game.id));
-  const categories = ['All', 'Puzzle', 'Arcade', 'Logic', 'Brain', 'Trivia', 'Words', 'Adventure'];
+  const categories = ['All', 'Arcade', 'Racing', 'Sports', 'Table', 'Simulation', 'Puzzle', 'Adventure'];
   return `
-    <section class="game-home-intro">
-      <div class="home-kicker"><span>✦</span> GAMEVERSE PLAY ZONE <span class="home-kicker-line"></span></div>
-      <div class="home-title-row"><div><h1>পছন্দের গেম <em>খেলো!</em></h1><p>দ্রুত খেলো, নতুন কিছু শেখো, মজা করো।</p></div><div class="game-count-badge"><b>10</b><small>FREE<br>GAMES</small></div></div>
-      <div class="home-demo-note"><span>ⓘ</span><div><b>NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT</b><small>সব স্কোর ও XP শুধু ডেমো—কোনো আর্থিক মূল্য নেই।</small></div><span class="demo-pill">DEMO ONLY</span></div>
-    </section>
+    <div id="home-carousel-slot">${heroCarousel()}</div>
+    ${noticeBar()}
+    ${categoryRow()}
+    ${spotlightBanner()}
     <section class="games-section">
-      <div class="games-section-heading"><div><span class="eyebrow">PLAY SOMETHING FUN</span><h2>জনপ্রিয় গেম</h2></div><button class="section-count" data-action="navigate" data-route="games">সবগুলো <b>10</b> <span>›</span></button></div>
+      <div class="games-section-heading"><div><span class="eyebrow">GAMEVERSE PLAY ZONE</span><h2>জনপ্রিয় গেম</h2></div><button class="section-count" data-action="navigate" data-route="games">সবগুলো <b>10</b> <span>›</span></button></div>
       <div class="category-pills home-category-pills">${categories.map((category) => `<button class="${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category === 'All' ? 'সব' : safe(category)}</button>`).join('')}</div>
       <div class="games-grid home-games-grid">${games.filter((game) => state.category === 'All' || game.category === state.category).map((game) => gameCard(game, game.featured)).join('')}</div>
-      <div class="games-browse-foot"><span>✦ নতুন গেম খেলতে কার্ডে ট্যাপ করো</span><button data-action="navigate" data-route="games">সব গেম দেখো →</button></div>
+      <div class="games-browse-foot"><span>✦ পছন্দের গেমে ট্যাপ করে শুরু করো</span><button data-action="navigate" data-route="games">সব গেম দেখো →</button></div>
     </section>
     <section class="home-mini-panels">
       <button class="home-mini-panel" data-action="navigate" data-route="history"><span>◷</span><div><b>তোমার গেম হিস্ট্রি</b><small>আগের খেলার স্কোর দেখো</small></div><strong>›</strong></button>
-      <button class="home-mini-panel" data-action="navigate" data-route="profile"><span>✦</span><div><b>ডেমো XP: ${data.profile.xp.toLocaleString()}</b><small>Level ${xpLevel()} · শুধু বিনোদনের জন্য</small></div><strong>›</strong></button>
+      <button class="home-mini-panel" data-action="navigate" data-route="profile"><span>✦</span><div><b>ডেমো XP: ${data.profile.xp.toLocaleString()}</b><small>Level ${xpLevel()} · কেবল ব্যক্তিগত অগ্রগতি</small></div><strong>›</strong></button>
     </section>
-    <footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><div><button data-action="navigate" data-route="about">About</button><button data-action="navigate" data-route="help">Help</button><button data-action="navigate" data-route="privacy">Privacy</button><button data-action="navigate" data-route="terms">Terms</button></div><small>All content is fictional demo entertainment. No cash value or financial features.</small></footer>
+    <footer class="site-footer"><span>GAMEVERSE <b>✦</b> PLAY. EXPLORE. ENJOY.</span><div><button data-action="navigate" data-route="about">About</button><button data-action="navigate" data-route="help">Help</button><button data-action="navigate" data-route="privacy">Privacy</button><button data-action="navigate" data-route="terms">Terms</button></div><small>FREE ENTERTAINMENT · NO REAL MONEY · NO PAYMENTS · ALL SCORES ARE FICTIONAL</small></footer>
   `;
 }
 function leaderboardEntries() {
@@ -268,18 +308,18 @@ function leaderboardEntries() {
   return entries.sort((a, b) => b.score - a.score).filter((entry) => { const key = entry.name.toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; });
 }
 function historyRow(item) {
-  const game = getGame(item.gameId) || GAME_CATALOG[0];
+  const game = getGame(item.gameId) || { title: 'আগের ডেমো গেম', tone: 'green', icon: '◷' };
   return `<div class="history-row"><span class="history-game-icon tone-${safe(game.tone)}">${safe(game.icon)}</span><div class="history-info"><strong>${safe(game.title)}</strong><small>${safe(item.summary)}</small></div><div class="history-score"><b>${Number(item.score).toLocaleString()}</b><small>SCORE</small></div><div class="history-xp">+${Number(item.xp)} XP</div><time>${formatDate(item.date)}</time></div>`;
 }
 function emptyState(icon, title, text) { return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${text}</p></div>`; }
 function gamesPage() {
-  const categories = ['All', 'Puzzle', 'Logic', 'Arcade', 'Brain', 'Trivia', 'Words', 'Adventure'];
+  const categories = ['All', 'Arcade', 'Racing', 'Sports', 'Table', 'Simulation', 'Puzzle', 'Adventure'];
   const filtered = GAME_CATALOG.map((game) => getGame(game.id)).filter((game) => (state.category === 'All' || game.category === state.category) && `${game.title} ${game.description} ${game.category}`.toLowerCase().includes(state.search.toLowerCase()));
-  return `${pageHeading('GAMEVERSE LIBRARY', 'সব গেম <span>এক জায়গায়।</span>', 'দশটি ফ্রি গেম—পাজল, আর্কেড, মেমোরি ও শেখার চ্যালেঞ্জ।', '<span class="heading-counter">10 <small>GAMES</small></span>')}
+  return `${pageHeading('GAMEVERSE LIBRARY', 'সব গেম <span>এক জায়গায়।</span>', 'দশটি ফ্রি স্কিল-ভিত্তিক গেম—ফ্লাইট, রেসিং, স্পোর্টস, টেবিল ও আর্কেড।', '<span class="heading-counter">10 <small>GAMES</small></span>')}
     <div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="গেম খুঁজুন..." value="${safe(state.search)}" aria-label="গেম খুঁজুন"/><kbd>⌕</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category === 'All' ? 'সব' : safe(category)}</button>`).join('')}</div></div>
     <div class="library-intro"><span>দেখানো হচ্ছে <b>${filtered.length.toString().padStart(2, '0')}</b>টি গেম</span><span>সবগুলো ফ্রি · DEMO ONLY</span></div>
     ${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'কোনো গেম পাওয়া যায়নি', 'অন্য নামে খুঁজে দেখুন অথবা ক্যাটাগরি পরিবর্তন করুন।')}
-    <div class="library-footnote">✦ তোমার প্রোফাইল ও ডেমো স্কোর এই ব্রাউজারে সেভ থাকে। XP-এর কোনো নগদ মূল্য নেই।</div>
+    <div class="library-footnote">✦ সব গেমে ডেমো স্কোর ও ব্যক্তিগত প্রগ্রেস। কোনো অর্থ, বাজি বা পুরস্কার নেই।</div>
   `;
 }
 function profilePage() {
@@ -337,21 +377,21 @@ function adminPage() {
 }
 function gameInstructions(game) {
   const tips = {
-    color: ['লক্ষ্য রত্নটি বোর্ডের ওপরে দেখো।', '৪ × ৪ বোর্ড থেকে একই রত্নে ট্যাপ করো।', 'ছয়টি সঠিক রত্ন পেলে বা চারটি ভুল হলে রাউন্ড শেষ।'],
-    number: ['১ থেকে ২০-এর মধ্যে একটি লুকানো সংখ্যা আছে।', 'অনুমান লিখে বেশি/কম ইঙ্গিত দেখো।', 'পাঁচবারের মধ্যে সংখ্যাটি খুঁজে বের করো।'],
-    reflex: ['১৫ সেকেন্ডে চলমান বিমানে ট্যাপ করো।', 'প্রতিবার ট্যাপ করলে লক্ষ্য নতুন জায়গায় যাবে।', 'বেশি তারা সংগ্রহ করলে বেশি ডেমো স্কোর পাবে।'],
-    memory: ['একবারে দুটি কার্ড উল্টাও।', 'একই প্রতীক থাকলে জোড়া মিলে যাবে।', 'কম মুভে ছয়টি জোড়া মিলিয়ে ফেলো।'],
-    quiz: ['সাধারণ জ্ঞানের পাঁচটি প্রশ্নের উত্তর দাও।', 'প্রতিটি প্রশ্নের জন্য ছোট টাইমার থাকবে।', 'শেষে উত্তর ও ব্যাখ্যা দেখো।'],
-    word: ['এলোমেলো অক্ষরগুলো দেখো।', 'ইঙ্গিত পড়ে শব্দটি টাইপ করো।', 'উত্তর জমা দিয়ে ফলাফল দেখো।'],
-    pattern: ['চারটি চিহ্নের ক্রম মনে রাখো।', 'প্রস্তুত হলে প্যাটার্ন লুকিয়ে ফেলো।', 'একই ক্রমে চিহ্নগুলো নির্বাচন করো।'],
-    maze: ['শুরু হবে ওপরের বাম দিক থেকে।', 'তীর চিহ্ন দিয়ে দেয়াল এড়িয়ে চলো।', 'নিচের ডান পাশের তারায় পৌঁছাও।'],
-    bubble: ['প্রথমে ১ নম্বরটি খুঁজে ট্যাপ করো।', 'এরপর ২ থেকে ৯ পর্যন্ত ক্রম ধরে এগোও।', 'কম ভুলে শেষ করার চেষ্টা করো।'],
-    shape: ['আকৃতি বা সংখ্যার প্যাটার্ন দেখো।', 'পরেরটি কী হবে তা বেছে নাও।', 'তিনটি ছোট লজিক পাজল শেষ করো।'],
+    flight: ['স্ক্রিনে ওপর বা নিচে ট্যাপ/ড্র্যাগ করে বিমান চালাও।', 'উড়ন্ত রিং ও চেকপয়েন্টের মাঝ দিয়ে যাও।', '৪৫ সেকেন্ডে যত বেশি রিং পাবে, স্কোর তত বাড়বে।'],
+    landing: ['রানওয়ের মাঝখানে বিমান নামাতে বাম/ডান নিয়ন্ত্রণ করো।', 'বিমান নিচে নামার সময় সেন্টার লাইনে রাখো।', 'রানওয়ের নির্দিষ্ট অংশে নামাতে পারলে রাউন্ড সফল।'],
+    racing: ['বাম/ডান বোতাম বা রাস্তার পাশে ট্যাপ করে লেন বদলাও।', 'অন্য গাড়ি এড়িয়ে যতক্ষণ সম্ভব চালাও।', 'তিনটি সুযোগ শেষ হলে রাউন্ড শেষ হবে।'],
+    football: ['গোলপোস্টের ভেতরে যেখানে শট নিতে চাও সেখানে ট্যাপ করো।', 'Shoot বোতাম চাপলে শট যাবে।', 'পাঁচটি পেনাল্টিতে যত বেশি গোল করবে, স্কোর তত বেশি।'],
+    basketball: ['কোর্টে ট্যাপ করে শটের দিক ঠিক করো।', 'হুপের দিকে লক্ষ্য রেখে Shoot চাপো।', 'পাঁচটি শটে নিজের নির্ভুলতা পরীক্ষা করো।'],
+    pool: ['টেবিলে ট্যাপ করে কিউয়ের দিক ঠিক করো।', 'Shoot চাপলে সাদা বল সামনে যাবে।', 'পাঁচটি শটে অবজেক্ট বল পকেটে ফেলো।'],
+    bubble: ['বোর্ডে যে রঙের বুদবুদ চাই সেই দিকে ট্যাপ করে লক্ষ্য করো।', 'Shoot চাপলে একই রঙের ক্লাস্টার ভাঙবে।', 'দশটি শটের মধ্যে বেশি বুদবুদ পরিষ্কার করো।'],
+    brick: ['মাউস/আঙুল সরিয়ে নিচের প্যাডেল চালাও।', 'বলকে প্যাডেলে লাগিয়ে ইটের সঙ্গে ধাক্কা খাওয়াও।', 'বল পড়ে গেলে লাইফ কমবে; সব ইট ভাঙার চেষ্টা করো।'],
+    gem: ['পাশাপাশি দুটি রত্ন ট্যাপ করে অদলবদল করো।', 'একই রঙের তিনটি বা বেশি রত্ন এক লাইনে আনো।', '১৫টি মুভের মধ্যে যত বেশি মিল বানাও।'],
+    space: ['আঙুল বা মাউস দিয়ে জাহাজকে ডানে-বামে চালাও।', 'গ্রহাণু এড়িয়ে শক্তির রিং সংগ্রহ করো।', 'তিনটি লাইফ শেষ হওয়ার আগে বেশি রিং নাও।'],
   }[game.id] || [];
   return `<div class="instruction-list">${tips.map((tip, i) => `<div><span>0${i + 1}</span><p>${tip}</p></div>`).join('')}</div>`;
 }
 function gameIntro(game) {
-  return `<div class="game-screen"><div class="game-breadcrumb"><button data-action="navigate" data-route="games">← All games</button><span>/</span><span>${safe(game.category)}</span></div><div class="game-intro-layout"><section class="game-intro-main"><div class="game-intro-art tone-${safe(game.tone)}"><span class="intro-art-orbit"></span><span class="intro-art-icon">${safe(game.icon)}</span><span class="intro-art-tag">DEMO ONLY</span></div><div class="eyebrow">${safe(game.category.toUpperCase())} · ${safe(game.difficulty.toUpperCase())}</div><h1>${safe(game.title)}</h1><p class="game-description">${safe(game.description)}</p><div class="game-meta-pills"><span>◷ ${safe(game.duration)}</span><span>✦ Free to play</span><span>◎ Demo XP only</span></div><button class="primary-button start-game-button" data-action="start-game" data-game="${game.id}">Start playing <span>↗</span></button><div class="game-safety-note">ⓘ No money, payments, betting, or real-world rewards. All outcomes and scores are part of a free demo.</div></section><aside class="game-instructions"><div class="eyebrow">HOW TO PLAY</div><h3>Quick instructions</h3>${gameInstructions(game)}<div class="how-xp"><span>✦</span><div><b>Demo XP</b><small>Fictional points used only for your in-browser progress.</small></div></div></aside></div></div>`;
+  return `<div class="game-screen"><div class="game-breadcrumb"><button data-action="navigate" data-route="games">← সব গেম</button><span>/</span><span>${safe(game.category)}</span></div><div class="game-intro-layout"><section class="game-intro-main"><div class="game-intro-art"><img src="${safe(game.art)}" alt="${safe(game.title)} artwork"/><span class="intro-art-tag">DEMO ONLY</span></div><div class="eyebrow">${safe(game.category.toUpperCase())} · ${safe(game.difficulty.toUpperCase())}</div><h1>${safe(game.title)}</h1><p class="game-description">${safe(game.description)}</p><div class="game-meta-pills"><span>◷ ${safe(game.duration)}</span><span>✦ Free to play</span><span>◎ Demo score only</span></div><button class="primary-button start-game-button" data-action="start-game" data-game="${game.id}">খেলা শুরু করো <span>↗</span></button><div class="game-safety-note">ⓘ কোনো টাকা, পেমেন্ট, বাজি বা নগদ পুরস্কার নেই। সব স্কোর কাল্পনিক ডেমো রেকর্ড।</div></section><aside class="game-instructions"><div class="eyebrow">HOW TO PLAY</div><h3>খেলার নিয়ম</h3>${gameInstructions(game)}<div class="how-xp"><span>✦</span><div><b>Demo XP</b><small>শুধু এই ব্রাউজারে ব্যক্তিগত অগ্রগতি দেখানোর জন্য।</small></div></div></aside></div></div>`;
 }
 function gameHeader(game, label = 'GAME IN PROGRESS') {
   return `<div class="game-play-head"><div><span class="eyebrow">${label}</span><h2>${safe(game.title)}</h2></div><span class="demo-pill">DEMO ONLY</span></div>`;
@@ -447,21 +487,24 @@ function gameResult(game) {
 }
 function gamePage(id) {
   const game = getGame(id);
-  if (!game) return `${pageHeading('NOT FOUND', 'Game not <span>found.</span>', 'This mini game is not available.')}<button class="primary-button" data-action="navigate" data-route="games">Back to games</button>`;
+  if (!game) return `${pageHeading('NOT FOUND', 'গেম <span>পাওয়া যায়নি।</span>', 'এই গেমটি আর উপলব্ধ নেই।')}<button class="primary-button" data-action="navigate" data-route="games">সব গেমে ফিরে যাও</button>`;
   state.gameId = id;
   let content;
   if (state.phase === 'intro') content = gameIntro(game);
-  else if (state.phase === 'playing') content = id === 'color' ? gemGame() : id === 'number' ? numberGame() : id === 'reflex' ? reflexGame() : id === 'memory' ? memoryGame() : id === 'quiz' ? quizGame() : id === 'word' ? wordGame() : id === 'pattern' ? patternGame() : id === 'maze' ? mazeGame() : id === 'bubble' ? bubbleGame() : shapeGame();
+  else if (state.phase === 'playing') content = canvasGame(game);
   else content = gameResult(game);
   return content;
 }
 function render() {
   if (state.route.startsWith('game/')) {
     shell(gamePage(state.route.split('/')[1]));
+    syncHomeCarousel();
+    if (state.phase === 'playing') mountArcadeCanvas();
     return;
   }
   const pages = { home: homePage, games: gamesPage, profile: profilePage, history: historyPage, leaderboard: leaderboardPage, about: aboutPage, help: helpPage, privacy: () => policyPage('privacy'), terms: () => policyPage('terms'), admin: adminPage };
   shell((pages[state.route] || homePage)());
+  syncHomeCarousel();
 }
 function startGame(id) {
   clearGameTimers();
