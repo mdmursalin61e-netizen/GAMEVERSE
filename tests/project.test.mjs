@@ -65,7 +65,7 @@ test("No game entry cost or real-money mechanics exist",()=>{
  const catalog=app.slice(app.indexOf("const GAME_CATALOG"),app.indexOf("const AVATARS"));
  assert.doesNotMatch(catalog,/entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP|walletBalance/i);
  const source=ids.map(id=>read("src/games/"+id+".js")).join("\n");
- assert.doesNotMatch(source,/\\b(entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP|walletBalance)\\b/i);
+ assert.doesNotMatch(source,/\b(entryFee|stake|wager|deposit|withdraw|cashout|payout|RTP|walletBalance)\b/i);
  assert.match(app,/NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT/);
  assert.match(app,/scores are fictional/i);
 });
