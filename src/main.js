@@ -1,18 +1,12 @@
 import { createGame as createModularArcadeGame } from "./games/index.js";
-const STORAGE_KEY = 'gameverse-demo-v1';
-const GAME_CATALOG = [
-  { id: 'cards', title: 'তাসের ঝড়', category: 'Table', icon: '♠', art: '/public/games/cards.svg', tone: 'green', description: 'বাস্তব কার্ড টেবিলে ১৬টি কার্ডের মধ্যে ৮টি জোড়া খুঁজে বোর্ড পরিষ্কার করো।', duration: '৮ জোড়া', difficulty: 'Medium', featured: true },
-  { id: 'flight', title: 'আকাশ যাত্রা', category: 'Simulation', icon: '✈', art: '/public/games/flight.svg', tone: 'blue', description: 'রূপালি বিমানটি চালাও, আকাশের চেকপয়েন্ট পেরিয়ে ঝড়ের মেঘ এড়িয়ে এগিয়ে যাও।', duration: '৪৫ সেকেন্ড', difficulty: 'Medium', featured: true },
-  { id: 'gems', title: 'রত্ন ভাণ্ডার', category: 'Puzzle', icon: '◆', art: '/public/games/gems.svg', tone: 'violet', description: 'আলো-ছায়ায় ঝলমলে রত্ন পাশাপাশি বদলে তিনটি বা তার বেশি মিলিয়ে ফেলো।', duration: '১৫ মুভ', difficulty: 'Medium', featured: true },
-  { id: 'symbols', title: 'সেভেন সিম্বল লজিক', category: 'Puzzle', icon: '▦', art: '/public/games/symbols.svg', tone: 'orange', description: 'ক্লাসিক চিহ্ন ও সংখ্যার ধারাবাহিকতা পড়ে সঠিক পরের চিহ্নটি খুঁজে বের করো।', duration: '৫ প্রশ্ন', difficulty: 'Medium', featured: true },
-  { id: 'reflex', title: 'রিং যোদ্ধা', category: 'Sports', icon: '◉', art: '/public/games/reflex.svg', tone: 'red', description: 'বাস্তব প্রশিক্ষণ রিংয়ের আলো জ্বলা প্যাডে দ্রুত ও নির্ভুল ট্যাপ করে রিফ্লেক্স অনুশীলন করো।', duration: '৩০ সেকেন্ড', difficulty: 'Medium', featured: true },
-  { id: 'cards-pro', title: 'তাসের ঝড় প্লাস', category: 'Table', icon: '♣', art: '/public/games/cards-pro.svg', tone: 'green', description: 'কার্ড টেবিলে ১ থেকে ১৬ পর্যন্ত নম্বরের কার্ড দ্রুত ও সঠিক ক্রমে সাজাও।', duration: '৬০ সেকেন্ড', difficulty: 'Hard', featured: true },
-  { id: 'maze', title: 'খনি অনুসন্ধান', category: 'Puzzle', icon: '⌖', art: '/public/games/maze.svg', tone: 'cyan', description: 'খনির মানচিত্রে আগে থেকে দেখা পাথুরে বাধা এড়িয়ে নিরাপদ পথ ধরে গন্তব্যে পৌঁছাও।', duration: '২৫ ঘর', difficulty: 'Hard', featured: true },
-  { id: 'ball', title: 'বল ঝরনা', category: 'Arcade', icon: '●', art: '/public/games/ball.svg', tone: 'blue', description: 'ধাতব পিনের ভেতর বলের গতি ও বাউন্স দেখে লক্ষ্য বাক্সে পৌঁছানোর চেষ্টা করো।', duration: '৫ বল', difficulty: 'Medium', featured: true },
-  { id: 'wheel', title: 'ভাগ্য চাকা', category: 'Arcade', icon: '◉', art: '/public/games/wheel.svg', tone: 'violet', description: 'ধাতব রঙিন চাকাকে ঘুরিয়ে লক্ষ্য রঙের কাছে সঠিক সময়ে থামাও—কোনো পুরস্কার নেই।', duration: '৫ রাউন্ড', difficulty: 'Medium', featured: true },
-  { id: 'fishing', title: 'মাছ শিকার', category: 'Adventure', icon: '≈', art: '/public/games/fishing.svg', tone: 'cyan', description: 'জলের নিচে চলমান মাছের গতিপথ বুঝে সঠিক জায়গায় ছিপ ফেলো।', duration: '৫ কাস্ট', difficulty: 'Medium', featured: true },
-];
+import { GAME_CONFIG } from "./games/config.js";
+import { createCanvasRuntime } from "./games/runtime.js";
+import { randomFloat } from "./games/random.js";
+import { ARCADE_CONFIG } from "./games/config.js";
 
+const STORAGE_KEY = 'gameverse-demo-v1';
+const GAME_CATALOG = GAME_CONFIG;
+const AVATARS =
 const AVATARS = ['🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🐙', '🦄'];
 const DEFAULT_STATE = {
   profile: { username: 'NovaPlayer', avatar: '🧑‍🚀', xp: 245, createdAt: Date.now() },
@@ -253,12 +247,12 @@ function noticeBar() {
   return `<div class="notice-bar"><span class="notice-sound">◖))</span><div class="notice-marquee"><span>GAMEVERSE PLAY ZONE · NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT · সব স্কোর ও XP কাল্পনিক</span></div><button data-action="navigate" data-route="help" aria-label="Help and support">✉</button></div>`;
 }
 function spotlightBanner() {
-  return `<section class="spotlight-banner"><img src="/public/games/flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
+  return `<section class="spotlight-banner"><img src="/public/games/flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি খেলা · স্কোর ও XP কেবল কাল্পনিক</small></div><button data-action="play-game" data-game="flight" aria-label="আকাশ যাত্রা খেলো">খেলো ↗</button></section>`;
 }
 
 function homePage() {
   const games = GAME_CATALOG.map((game) => getGame(game.id));
-  const categories = ['All', 'Arcade', 'Racing', 'Sports', 'Table', 'Simulation', 'Puzzle', 'Adventure'];
+  const categories = ARCADE_CONFIG.categories;
   return `
     <div id="home-carousel-slot">${heroCarousel()}</div>
     ${noticeBar()}
@@ -296,9 +290,9 @@ function historyRow(item) {
 }
 function emptyState(icon, title, text) { return `<div class="empty-state"><span>${icon}</span><strong>${title}</strong><p>${text}</p></div>`; }
 function gamesPage() {
-  const categories = ['All', 'Arcade', 'Racing', 'Sports', 'Table', 'Simulation', 'Puzzle', 'Adventure'];
+  const categories = ARCADE_CONFIG.categories;
   const filtered = GAME_CATALOG.map((game) => getGame(game.id)).filter((game) => (state.category === 'All' || game.category === state.category) && `${game.title} ${game.description} ${game.category}`.toLowerCase().includes(state.search.toLowerCase()));
-  return `${pageHeading('GAMEVERSE LIBRARY', 'সব গেম <span>এক জায়গায়।</span>', 'দশটি ফ্রি গেম—কার্ড, ফ্লাইট, রত্ন, লজিক, রিফ্লেক্স, বল ও ফিশিং চ্যালেঞ্জ।', '<span class="heading-counter">10 <small>GAMES</small></span>')}
+  return `${pageHeading('GAMEVERSE LIBRARY', 'সব গেম <span>এক জায়গায়।</span>', 'দশটি নতুন আর্কেড চ্যালেঞ্জ—তাস, আকাশযাত্রা, রত্ন, ভাগ্য সাত, রিং, খনি, বল, চাকা ও মাছ শিকার।', '<span class="heading-counter">10 <small>GAMES</small></span>')}
     <div class="library-toolbar"><div class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="গেম খুঁজুন..." value="${safe(state.search)}" aria-label="গেম খুঁজুন"/><kbd>⌕</kbd></div><div class="filter-pills">${categories.map((category) => `<button class="filter-pill ${state.category === category ? 'active' : ''}" data-action="set-category" data-category="${category}">${category === 'All' ? 'সব' : safe(category)}</button>`).join('')}</div></div>
     <div class="library-intro"><span>দেখানো হচ্ছে <b>${filtered.length.toString().padStart(2, '0')}</b>টি গেম</span><span>সবগুলো ফ্রি · DEMO ONLY</span></div>
     ${filtered.length ? `<div class="games-grid">${filtered.map((game) => gameCard(game)).join('')}</div>` : emptyState('⌕', 'কোনো গেম পাওয়া যায়নি', 'অন্য নামে খুঁজে দেখুন অথবা ক্যাটাগরি পরিবর্তন করুন।')}
@@ -389,10 +383,15 @@ const ARCADE_IDS = new Set(['cards','flight','gems','symbols','reflex','cards-pr
 
 function createArcadeEngine(id) {
   return {
-    id, running: false, rafId: 0, lastFrame: 0, elapsed: 0,
-    module: createModularArcadeGame(id), score: 0, summary: '',
+    id,
+    running: false,
+    runtime: null,
+    module: createModularArcadeGame(id),
+    score: 0,
+    elapsed: 0,
   };
 }
+
 function canvasGame(game) {
   const controls = {
     flight: '<button class="arcade-control" data-action="arcade-up">▲ <small>উপরে</small></button><button class="arcade-control" data-action="arcade-down">▼ <small>নিচে</small></button>',
@@ -426,41 +425,47 @@ function canvasGame(game) {
     <div class="arcade-disclaimer">ফ্রি ডেমো, আসল টাকার খেলা নয় · কোনো পেমেন্ট বা নগদ পুরস্কার নেই · XP কাল্পনিক</div>
   </div>`;
 }
-function arcadePoint(canvas, event) {
-  const rect = canvas.getBoundingClientRect();
-  return { x: Math.max(0, Math.min(960, (event.clientX - rect.left) * 960 / rect.width)), y: Math.max(0, Math.min(540, (event.clientY - rect.top) * 540 / rect.height)) };
-}
-function arcadePointer(engine, canvas, event, move = false) {
-  const point = arcadePoint(canvas, event);
-  if (move) engine.module.move?.(point.x, point.y, event);
-  else engine.module.pointer?.(point.x, point.y, event);
-}
 function mountArcadeCanvas() {
-  const canvas = document.querySelector('#arcade-canvas');
+  const canvas = document.querySelector("#arcade-canvas");
   const engine = state.game?.engine;
   if (!canvas || !engine || engine.running) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) { toast('এই ব্রাউজারে ক্যানভাস গেম চালানো যাচ্ছে না।'); return; }
-  engine.canvas = canvas;
-  engine.ctx = ctx;
-  engine.running = true;
-  canvas.addEventListener('pointermove', (event) => {
-    if (state.game?.engine === engine && engine.running) arcadePointer(engine, canvas, event, true);
-  });
-  canvas.addEventListener('pointerdown', (event) => {
-    if (state.game?.engine !== engine || !engine.running) return;
-    event.preventDefault(); canvas.focus(); arcadePointer(engine, canvas, event, false);
-  });
-  engine.rafId = requestAnimationFrame((time) => arcadeFrame(time, engine));
+  try {
+    engine.runtime = createCanvasRuntime(canvas, engine.module, {
+      onFrame: ({ score, elapsed, status }) => {
+        engine.score = score;
+        engine.elapsed = elapsed;
+        const scoreNode = document.querySelector("#arcade-score");
+        const timerNode = document.querySelector("#arcade-time");
+        const statusNode = document.querySelector("#arcade-status");
+        if (scoreNode) scoreNode.textContent = score.toLocaleString("bn-BD");
+        if (timerNode) timerNode.textContent = Math.floor(elapsed / 60).toString().padStart(2, "0") + ":" + Math.floor(elapsed % 60).toString().padStart(2, "0");
+        if (statusNode) statusNode.textContent = status || "চলছে";
+      },
+      onComplete: () => finishArcade(engine, false),
+      onError: (error) => {
+        console.error("Canvas game error:", error);
+        toast("গেম চালাতে সমস্যা হয়েছে। আবার শুরু করো।");
+      },
+    });
+    engine.running = true;
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "গেম চালু করা যায়নি।");
+    state.phase = "intro";
+    render();
+  }
 }
+
 function initArcadeGame(id) {
   state.game.engine = createArcadeEngine(id);
 }
 function finishArcade(engine, interrupted = false) {
   if (!engine.running) return;
   engine.running = false;
+  engine.runtime?.destroy();
+  engine.runtime?.destroy();
   const score = Math.max(0, Math.round(engine.module.score || 0));
-  const xp = interrupted ? 0 : Math.max(4, Math.min(45, Math.floor(score / 110) + 4));
+  const xp = interrupted ? 0 : Math.max(ARCADE_CONFIG.session.minXpPerCompletedRound, Math.min(ARCADE_CONFIG.session.maxXpPerRound, Math.floor(score / 110) + 4));
   completeGame(engine.id, score, xp, interrupted ? 'রাউন্ডটি মাঝপথে শেষ হয়েছে।' : (engine.module.summary || 'রাউন্ড সম্পন্ন হয়েছে।'));
 }
 function arcadeButton(action) {
@@ -512,6 +517,7 @@ function render() {
   syncHomeCarousel();
 }
 function startGame(id) {
+  if (state.phase === "playing" && state.game?.engine?.running) return;
   clearGameTimers();
   state.roundToken += 1;
   state.gameId = id;
