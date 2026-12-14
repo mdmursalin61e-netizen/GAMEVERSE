@@ -14,11 +14,13 @@ export function createGame() {
   let score = 0;
   let correct = 0;
   let stoppedCount = 0;
+  let leverPull = 0;
   let feedback = "উপরে দেখানো লক্ষ্য চিহ্নের সঙ্গে রিল মেলাও।";
 
   function stopReel(index) {
     if (index < 0 || index > 2 || stopped[index]) return;
     stopped[index] = true;
+    leverPull = 1;
     stoppedCount += 1;
     stopElapsed[index] = elapsed;
     if (reelIndex[index] === target[index]) {
@@ -39,6 +41,7 @@ export function createGame() {
   return {
     update(dt) {
       elapsed += dt;
+      leverPull = Math.max(0, leverPull - dt * 2.8);
       if (stoppedCount === 3) return;
       for (let index = 0; index < 3; index += 1) {
         if (!stopped[index]) reelIndex[index] = Math.floor((elapsed * (8.6 + index * 1.1) + index * 1.7) % SYMBOLS.length);
@@ -53,6 +56,8 @@ export function createGame() {
       if (command === "stop") {
         const next = stopped.findIndex((value) => !value);
         if (next >= 0) stopReel(next);
+      } else if (["stop-1", "stop-2", "stop-3"].includes(command)) {
+        stopReel(Number(command.at(-1)) - 1);
       }
     },
     key(key) {
