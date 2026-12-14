@@ -13,11 +13,12 @@ const html=read("index.html");
 const pkg=JSON.parse(read("package.json"));
 const ids=["cards","flight","gems","symbols","reflex","cards-pro","maze","ball","wheel","fishing"];
 
-test("GAMEVERSE uses the unified purple and gold mobile arcade shell",()=>{
- for(const token of ["da-header","da-points-pill","da-bottom-nav","da-games-grid","da-favorite","da-score-list","da-info-panel","da-gameplay","da-start-circle","da-modal-backdrop"])assert.ok(app.includes(token),"missing UI system "+token);
- for(const token of [".da-app-shell",".da-header",".da-game-card",".da-bottom-nav",".da-game-stage",".da-modal",".da-celebration"])assert.ok(css.includes(token),"missing arcade style "+token);
+test("GAMEVERSE uses the supplied Demo Arcade purple and gold mobile shell",()=>{
+ for(const token of ["top-header","points-pill","bottom-nav","games-grid","fav-star-btn","win-banner","start-circle-btn","modal-backdrop","stage-placeholder"])assert.ok(html.includes(token)||app.includes(token),"missing UI element "+token);
+ for(const token of [".top-header",".points-pill",".bottom-nav",".games-grid",".game-card",".game-stage",".modal-card",".start-circle-btn"])assert.ok(css.includes(token),"missing reference style "+token);
  assert.match(html,/<title>ডেমো আর্কেড — ফ্রি আর্কেড গেম<\/title>/);
  assert.match(html,/Hind\+Siliguri/);
+ assert.match(html,/max-width:430px/);
 });
 
 test("The single home catalogue keeps all ten game modules",async()=>{
