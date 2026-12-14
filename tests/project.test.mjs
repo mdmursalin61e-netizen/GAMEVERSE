@@ -166,7 +166,7 @@ test("No stake, betting, cash-out, RTP, or monetary payout mechanics exist",()=>
  assert.doesNotMatch(source,/\b(stake|wager|bet|cashout|payout|RTP|deposit|withdraw)\b/i);
  assert.match(read("src/games/config.js"),/entryCost:\s*0/);
  assert.match(read("src/games/config.js"),/pointsCanBeLost:\s*false/);
- assert.match(app,/কোনো গেম শুরু করতে পয়েন্ট লাগে না/);
+ assert.match(app,/খেলার জন্য পয়েন্ট কাটা হয় না/);
 });
 
 test("Demo score, XP, history, favorites, sound, and best scores persist locally",()=>{
