@@ -6,7 +6,7 @@ export function createGame(){
   update(dt){elapsed+=dt;if(elapsed>=60)done=true;},
   pointer(x,y){
    if(done||elapsed>=60)return;
-   const col=Math.floor((x-146)/170),row=Math.floor((y-177)/78);
+   const col=Math.floor((x-145)/170),row=Math.floor((y-177)/78);
    if(col<0||col>3||row<0||row>3)return;
    const index=row*4+col,value=numbers[index];
    if(value===0)return;
