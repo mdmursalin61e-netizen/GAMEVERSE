@@ -10,6 +10,7 @@ export function createGame() {
       while (rings.length && rings[0].x < -50) rings.shift();
     },
     pointer(x,y){targetY=clamp(y,90,480);},
+    move(x,y){targetY=clamp(y,90,480);},
     key(key){if(key==="ArrowUp")targetY=clamp(targetY-48,90,480);if(key==="ArrowDown")targetY=clamp(targetY+48,90,480);},
     action(action){if(action==="up")targetY=clamp(targetY-50,90,480);if(action==="down")targetY=clamp(targetY+50,90,480);},
     draw(ctx) {
