@@ -11,7 +11,7 @@ export function createGame(){
   pointer(){},
   action(a){
    if(a==="spin"&&!spinning&&round<5){chooseTarget();speed=13.5;spinning=true;ready=false;roundTime=0;}
-   if(a==="stop"&&spinning){spinning=false;speed=0;round++;const sector=((Math.floor((((-angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2))/(Math.PI*2/N)))%N);const pointerIndex=(N-sector)%N;const distance=Math.min((pointerIndex-targetIndex+N)%N,(targetIndex-pointerIndex+N)%N);ready=distance===0;score+=Math.max(0,120-distance*24); }
+   if(a==="stop"&&spinning){spinning=false;speed=0;round++;const sector=((Math.floor((((-angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2))/(Math.PI*2/N)))%N);const pointerIndex=sector;const distance=Math.min((pointerIndex-targetIndex+N)%N,(targetIndex-pointerIndex+N)%N);ready=distance===0;score+=Math.max(0,120-distance*24); }
   },
   key(k){if(k===" "&&spinning)this.action("stop");},
   draw(ctx){
