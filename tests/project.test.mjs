@@ -152,3 +152,54 @@ test("Optional PNG artwork gracefully falls back to Canvas drawing",async()=>{
  assert.equal(drawn,false);
  assert.equal(fallbackUsed,true);
 });
+
+test("Card Storm uses the specified 5x4 layout and ten matching pairs",async()=>{
+ const { createGame, CARD_STORM_LAYOUT } = await import("../src/games/cards.js");
+ assert.equal(CARD_STORM_LAYOUT.columns,5);
+ assert.equal(CARD_STORM_LAYOUT.rows,4);
+ assert.equal(CARD_STORM_LAYOUT.cardWidth,168);
+ assert.equal(CARD_STORM_LAYOUT.cardHeight,216);
+ const game=createGame();
+ assert.deepEqual(game.canvasSize,{width:960,height:1200});
+ assert.equal(game.board.length,20);
+ const pairs=new Map();
+ game.board.forEach((card,index)=>pairs.set(card.pairId,[...(pairs.get(card.pairId)||[]),index]));
+ assert.equal(pairs.size,10);
+ for(const indices of pairs.values()){
+  for(const index of indices){
+   const col=index%5,row=Math.floor(index/5);
+   game.pointer(28+col*184+80,195+row*231+100);
+  }
+  game.update(.8);
+ }
+ for(let i=0;i<10;i++)game.update(.1);
+ assert.equal(game.complete,true);
+ assert.equal(game.matchedPairs,10);
+ assert.ok(game.score>=1000);
+ assert.ok(game.stars>=1 && game.stars<=3);
+});
+
+test("Card Storm mistakes do not subtract score or saved points",async()=>{
+ const { createGame } = await import("../src/games/cards.js");
+ const game=createGame();
+ const board=game.board;
+ let pairA=-1,pairB=-1;
+ for(let i=0;i<board.length&&pairA<0;i++){
+  for(let j=i+1;j<board.length;j++){
+   if(board[i].pairId!==board[j].pairId){pairA=i;pairB=j;break;}
+  }
+ }
+ const point=(index)=>({x:28+(index%5)*184+80,y:195+Math.floor(index/5)*231+100});
+ const a=point(pairA),b=point(pairB),before=game.score;
+ game.pointer(a.x,a.y);game.pointer(b.x,b.y);
+ assert.equal(game.mistakes,1);
+ assert.equal(game.score,before);
+ assert.equal(game.complete,false);
+});
+
+test("Portrait card canvas uses per-game logical height and exit settles active game",()=>{
+ assert.match(read("src/games/runtime.js"),/game\.canvasSize\?\.height/);
+ assert.match(app,/data-canvas-shape=/);
+ assert.match(app,/finishArcade\(activeEngine, true\)/);
+ assert.match(app,/xp > 0 && !isDailyClaimed\(\)/);
+});
