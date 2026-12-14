@@ -247,7 +247,7 @@ function categoryRow() {
   return `<nav class="quick-category-row" aria-label="গেম ক্যাটাগরি">${items.map(([category, icon, label]) => `<button data-action="set-category" data-category="${category}"><span>${icon}</span><small>${label}</small></button>`).join('')}<button class="category-more" data-action="navigate" data-route="games"><span>›</span><small>সব</small></button></nav>`;
 }
 function noticeBar() {
-  return `<div class="notice-bar"><span class="notice-sound">◖))</span><div class="notice-marquee"><span>GAMEVERSE PLAY ZONE · সব গেম ফ্রি · কোনো পেমেন্ট নেই · স্কোর ও XP সম্পূর্ণ কাল্পনিক</span></div><button data-action="navigate" data-route="help" aria-label="Help and support">✉</button></div>`;
+  return `<div class="notice-bar"><span class="notice-sound">◖))</span><div class="notice-marquee"><span>GAMEVERSE PLAY ZONE · NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT · সব স্কোর ও XP কাল্পনিক</span></div><button data-action="navigate" data-route="help" aria-label="Help and support">✉</button></div>`;
 }
 function spotlightBanner() {
   return `<section class="spotlight-banner"><img src="/public/assets/banner-flight.svg" alt="" loading="lazy"/><div class="spotlight-tint"></div><div class="spotlight-copy"><span>✦ DAILY SKILL CHALLENGE</span><b>আজ নিজের রেকর্ড ভাঙো!</b><small>ফ্রি গেম · নিজের স্কোর · কোনো পুরস্কার বা অর্থ নয়</small></div><button data-action="play-game" data-game="flight" aria-label="Play flight challenge">খেলো ↗</button></section>`;
@@ -451,7 +451,7 @@ function canvasGame(game) {
     <div class="arcade-canvas-frame"><canvas id="arcade-canvas" width="960" height="540" tabindex="0" aria-label="${safe(game.title)} game area"></canvas><span class="canvas-demo-tag">DEMO ONLY</span></div>
     <p class="arcade-hint"><span>ⓘ</span>${hint}</p>
     <div class="arcade-controls">${controls}<button class="arcade-control exit-control" data-action="arcade-exit">ROUND END</button></div>
-    <div class="arcade-disclaimer">FREE SKILL GAME · NO BETS · NO CASH PRIZES · SCORES HAVE NO CASH VALUE</div>
+    <div class="arcade-disclaimer">NO REAL MONEY • NO PAYMENTS • FREE ENTERTAINMENT · SCORES HAVE NO CASH VALUE</div>
   </div>`;
 }
 function arcadePoint(canvas, event) {
