@@ -373,7 +373,7 @@ function policyPage(type) {
   return `${pageHeading(privacy ? 'PRIVACY' : 'TERMS OF USE', title, privacy ? 'A transparent look at how this browser-based demo handles information.' : 'A simple guide to the free, non-monetary GAMEVERSE experience.')}<article class="policy-document"><div class="policy-updated">LAST UPDATED: DECEMBER 14, 2026 <span class="demo-pill">DEMO PROJECT</span></div><div class="policy-lead">${privacy ? 'Your privacy matters. This version of GAMEVERSE keeps its demo progress in your browser and does not include financial data collection.' : 'By using GAMEVERSE, you understand that it is a free demo experience and that all scores and points are fictional.'}</div>${sections.map(([heading, body]) => `<section><h3>${heading}</h3><p>${body}</p></section>`).join('')}<div class="policy-end">Questions? Visit the <button class="inline-link" data-action="navigate" data-route="help">Help Center</button>.</div></article>`;
 }
 function adminPage() {
-  return `${pageHeading('DEMO CONFIGURATION', 'Game <span>manager.</span>', 'Optional local-only tools to edit demo game titles, descriptions, categories, and visual labels. No accounts or financial controls.')}<div class="admin-warning"><span>ⓘ</span><p><b>Local demo admin panel</b>Changes are saved only in this browser. This is not a secure production administration system and does not connect to a server.</p><span class="demo-pill">NO FINANCIAL CONTROLS</span></div><div class="admin-list">${GAME_CATALOG.map((base) => { const game = getGame(base.id); return `<form class="admin-game-form" data-game-form="${game.id}"><div class="admin-game-head"><span class="history-game-icon tone-${safe(game.tone)}">${safe(game.icon)}</span><div><b>${safe(base.title)}</b><small>Game ID: ${base.id}</small></div><span class="admin-edit-label">EDITABLE</span></div><div class="admin-fields"><label>Game title<input name="title" maxlength="40" value="${safe(game.title)}" required/></label><label>Category<select name="category">${['Puzzle', 'Logic', 'Casual', 'Brain', 'Trivia'].map((cat) => `<option ${game.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}</select></label><label class="wide-field">Description<textarea name="description" maxlength="180" rows="2" required>${safe(game.description)}</textarea></label></div><div class="admin-form-foot"><span>Demo settings only</span><button class="small-action" type="submit">Save changes</button></div></form>`; }).join('')}</div><div class="admin-reset-row"><div><b>Restore original game details</b><small>Reset only the game text and category overrides in this browser.</small></div><button class="outline-button" data-action="reset-games">Reset game content</button></div>`;
+  return `${pageHeading('DEMO CONFIGURATION', 'Game <span>manager.</span>', 'Optional local-only tools to edit demo game titles, descriptions, categories, and visual labels. No accounts or financial controls.')}<div class="admin-warning"><span>ⓘ</span><p><b>Local demo admin panel</b>Changes are saved only in this browser. This is not a secure production administration system and does not connect to a server.</p><span class="demo-pill">NO FINANCIAL CONTROLS</span></div><div class="admin-list">${GAME_CATALOG.map((base) => { const game = getGame(base.id); return `<form class="admin-game-form" data-game-form="${game.id}"><div class="admin-game-head"><span class="history-game-icon tone-${safe(game.tone)}">${safe(game.icon)}</span><div><b>${safe(base.title)}</b><small>Game ID: ${base.id}</small></div><span class="admin-edit-label">EDITABLE</span></div><div class="admin-fields"><label>Game title<input name="title" maxlength="40" value="${safe(game.title)}" required/></label><label>Category<select name="category">${['Arcade', 'Racing', 'Sports', 'Simulation', 'Table', 'Puzzle', 'Adventure'].map((cat) => `<option ${game.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}</select></label><label class="wide-field">Description<textarea name="description" maxlength="180" rows="2" required>${safe(game.description)}</textarea></label></div><div class="admin-form-foot"><span>Demo settings only</span><button class="small-action" type="submit">Save changes</button></div></form>`; }).join('')}</div><div class="admin-reset-row"><div><b>Restore original game details</b><small>Reset only the game text and category overrides in this browser.</small></div><button class="outline-button" data-action="reset-games">Reset game content</button></div>`;
 }
 function gameInstructions(game) {
   const tips = {
@@ -528,11 +528,14 @@ function createArcadeEngine(id) {
 function canvasGame(game) {
   const shoot = ['football','basketball','pool','bubble'].includes(game.id);
   const vertical = game.id === 'flight';
+  const movement = ['landing','racing','brick','space'].includes(game.id);
   const controls = shoot
     ? '<button class="arcade-control shoot-control" data-action="arcade-shoot">SHOT <span>↗</span></button>'
     : vertical
       ? '<button class="arcade-control" data-action="arcade-up">▲ <small>উপরে</small></button><button class="arcade-control" data-action="arcade-down">▼ <small>নিচে</small></button>'
-      : '<button class="arcade-control" data-action="arcade-left">◀ <small>বামে</small></button><button class="arcade-control" data-action="arcade-right">▶ <small>ডানে</small></button>';
+      : movement
+        ? '<button class="arcade-control" data-action="arcade-left">◀ <small>বামে</small></button><button class="arcade-control" data-action="arcade-right">▶ <small>ডানে</small></button>'
+        : '<span class="arcade-control-note">পাশাপাশি রত্নে ট্যাপ করে অদলবদল করো</span>';
   const hint = ({
     flight:'স্ক্রিনের ওপর-নিচে টাচ/ড্র্যাগ করে বিমান চালাও। উড়ন্ত রিং সংগ্রহ করো।',
     landing:'বাম-ডান নিয়ন্ত্রণে বিমানকে রানওয়ের মাঝখানে রাখো।',
@@ -936,12 +939,14 @@ function arcadeButton(action) {
     else if(e.id==='landing')e.targetX=Math.max(160,e.targetX-70);
     else if(e.id==='flight')e.targetY=Math.max(55,e.targetY-65);
     else if(e.id==='space')e.shipX=Math.max(70,e.shipX-65);
+    else if(e.id==='brick')e.paddleX=Math.max(70,e.paddleX-65);
   }
   if(action==='arcade-right'){
     if(e.id==='racing')e.lane=Math.min(2,e.lane+1);
     else if(e.id==='landing')e.targetX=Math.min(800,e.targetX+70);
     else if(e.id==='flight')e.targetY=Math.min(480,e.targetY+65);
     else if(e.id==='space')e.shipX=Math.min(890,e.shipX+65);
+    else if(e.id==='brick')e.paddleX=Math.min(890,e.paddleX+65);
   }
   if(action==='arcade-up')e.targetY=Math.max(55,e.targetY-55);
   if(action==='arcade-down')e.targetY=Math.min(480,e.targetY+55);
