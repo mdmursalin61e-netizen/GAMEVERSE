@@ -5,7 +5,6 @@ import { randomUint32 } from "./games/random.js";
 
 const STORAGE_KEY = 'gameverse-demo-v1';
 const GAME_CATALOG = GAME_CONFIG;
-const AVATARS =
 const AVATARS = ['🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🐙', '🦄'];
 const DEFAULT_STATE = {
   profile: { username: 'NovaPlayer', avatar: '🧑‍🚀', xp: 245, createdAt: Date.now() },
