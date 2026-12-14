@@ -290,7 +290,7 @@ function introScreen(game) {
 function gameControls(game) {
   const controls = {
     flight: '<button class="da-game-control" data-action="game-control" data-command="up">▲<small>উপরে</small></button><button class="da-game-control" data-action="game-control" data-command="down">▼<small>নিচে</small></button>',
-    symbols: '<button class="da-game-control da-control-wide" data-action="game-control" data-command="stop">রিল থামাও</button>',
+    symbols: '<button class="da-game-control" data-action="game-control" data-command="stop-1">১ম রিল</button><button class="da-game-control" data-action="game-control" data-command="stop-2">২য় রিল</button><button class="da-game-control" data-action="game-control" data-command="stop-3">৩য় রিল</button>',
     maze: '<div class="da-direction-pad"><button data-action="game-control" data-command="up">↑</button><div><button data-action="game-control" data-command="left">←</button><button data-action="game-control" data-command="down">↓</button><button data-action="game-control" data-command="right">→</button></div></div>',
     ball: '<button class="da-game-control da-control-wide" data-action="game-control" data-command="drop">বল ছাড়ো</button>',
     wheel: '<button class="da-game-control" data-action="game-control" data-command="spin">চাকা ঘোরাও</button><button class="da-game-control da-control-wide" data-action="game-control" data-command="stop">থামাও</button>',
