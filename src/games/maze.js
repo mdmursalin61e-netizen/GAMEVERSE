@@ -13,7 +13,7 @@ export function createGame(){
  };
  return {
   update(dt){elapsed+=dt;if(elapsed>=120)done=true;},
-  pointer(x,y){const col=Math.floor((x-255)/90),row=Math.floor((y-150)/64);if(col<0||col>4||row<0||row>4)return;const target=row*5+col;if(target===position-5)move("up");else if(target===position+5)move("down");else if(target===position-1&&Math.floor(target/5)===Math.floor(position/5))move("left");else if(target===position+1&&Math.floor(target/5)===Math.floor(position/5))move("right");},
+  pointer(x,y){const col=Math.floor((x-255)/90),row=Math.floor((y-177)/62);if(col<0||col>4||row<0||row>4)return;const target=row*5+col;if(target===position-5)move("up");else if(target===position+5)move("down");else if(target===position-1&&Math.floor(target/5)===Math.floor(position/5))move("left");else if(target===position+1&&Math.floor(target/5)===Math.floor(position/5))move("right");},
   action(a){move(a);},key(k){const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};if(map[k])move(map[k]);},
   draw(ctx){
    background(ctx,"খনি অনুসন্ধান","পাথ পাজল · দৃশ্যমান পাথর এড়িয়ে নিরাপদ পথ খুঁজে নাও","#c9c5b8");
