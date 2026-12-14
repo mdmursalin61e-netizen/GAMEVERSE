@@ -92,6 +92,3 @@ export function drawWood(ctx,x,y,w,h){
  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#7e5737");g.addColorStop(.35,"#3e281c");g.addColorStop(.7,"#6c472c");g.addColorStop(1,"#24170f");ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
  ctx.save();ctx.globalAlpha=.17;for(let i=0;i<36;i++){ctx.strokeStyle=i%2?"#f2ce96":"#0c0907";ctx.lineWidth=1+((i*7)%3);ctx.beginPath();const yy=y+i*h/36;ctx.moveTo(x,yy);ctx.bezierCurveTo(x+w*.3,yy+Math.sin(i)*8,x+w*.65,yy-Math.cos(i)*9,x+w,yy+Math.sin(i*2)*5);ctx.stroke();}ctx.restore();
 }
-export function drawProgress(ctx,x,y,w,p,color="#22C55E"){
- rounded(ctx,x,y,w,9,5,"rgba(255,255,255,.15)");rounded(ctx,x,y,w*clamp(p,0,1),9,5,color);
-}
