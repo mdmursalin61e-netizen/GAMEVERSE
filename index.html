@@ -1,15 +1,68 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GAMEVERSE • ফ্রি ডেমো আর্কেড</title>
-  <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
-  <link rel="stylesheet" href="./src/styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAMEVERSE • ফ্রি ডেমো প্লে</title>
+  <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
-  <canvas id="fx-canvas"></canvas>
-  <div id="app"></div>
-  <script type="module" src="./src/main.js"></script>
+  <header class="top-bar">
+    <div class="brand">GAMEVERSE</div>
+    <div class="top-right">
+      <div id="demoBalance" class="balance-pill">ডেমো: ১০,০০০</div>
+      <button type="button" id="topBonusBtn" class="bonus-btn">বোনাস</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="sub-bar">
+      <button type="button" id="lobbyTabBtn" class="pill-btn">‹ লবি</button>
+      <div id="viewTitle" class="sub-title">তাসের ভিড়ে তাসের ভাঙন ও গুণক</div>
+      <button type="button" id="soundBtn" class="pill-btn">শব্দ চালু</button>
+    </div>
+
+    <div class="history-bar" id="historyBar"></div>
+
+    <section class="stage-card" id="stageCard"></section>
+
+    <section class="win-banner">
+      জয়: <span id="winPoints">0</span>
+    </section>
+
+    <section class="controls-grid">
+      <div class="box">
+        <div class="box-label">বাজি</div>
+        <div class="stepper">
+          <button type="button" id="minusBtn" class="sq-btn">-</button>
+          <strong id="betVal">20</strong>
+          <button type="button" id="plusBtn" class="sq-btn">+</button>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="q-btn" data-bet="10">10</button>
+          <button type="button" class="q-btn active" data-bet="20">20</button>
+          <button type="button" class="q-btn" data-bet="50">50</button>
+          <button type="button" class="q-btn" data-bet="100">100</button>
+        </div>
+      </div>
+
+      <button type="button" id="spinBtn" class="spin-circle">স্পিন /<br>বাজি</button>
+
+      <div class="box">
+        <button type="button" id="turboBtn" class="side-btn">টার্বো: বন্ধ</button>
+        <button type="button" id="autoBtn" class="side-btn">অটো ১০</button>
+      </div>
+    </section>
+
+    <div class="mode-switcher">
+      <button type="button" class="mode-tab active" data-mode="cards">কার্ড গ্রিড ডেমো</button>
+      <button type="button" class="mode-tab" data-mode="curve">কার্ভ গুণক ডেমো</button>
+      <button type="button" class="mode-tab" data-mode="reels">রিল ও হুইল ডেমো</button>
+    </div>
+
+    <p class="note">ফ্রি খেলা, আসল টাকা নেই • শুধুমাত্র লোকাল ডেমো প্রিভিউ</p>
+  </main>
+
+  <script src="./assets/js/app.js" defer></script>
 </body>
 </html>
