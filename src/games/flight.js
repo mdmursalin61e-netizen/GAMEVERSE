@@ -11,11 +11,17 @@ export function mountGame(stage, ctxApi) {
   const ctx = canvas.getContext('2d');
 
   let rafId = 0;
-  let timerId = 0;
-  let mult = 1.31;
-  let progress = 0.28;
-  let status = 'AVIATOR • ফ্রি ডেমো';
+  let roundTimer = 0;
+  let mult = 1.00;
+  let crashMult = 2.40;
+  let progress = 0.08;
+  let flying = false;
+  let cashedOut = false;
+  let crashed = false;
+  let activeBet = 20;
+  let status = 'ধরার জন্য প্রস্তুত • স্পিন / বাজি চাপুন';
   let rayRot = 0;
+  let flameTick = 0;
 
   const resize = () => {
     const rect = stage.getBoundingClientRect();
@@ -29,12 +35,37 @@ export function mountGame(stage, ctxApi) {
   resize();
   window.addEventListener('resize', resize);
 
+  function finishRound(won, lockedMult) {
+    if (!flying) return;
+    flying = false;
+    clearTimeout(roundTimer);
+    ctxApi.setCashoutMode(false);
+
+    if (won) {
+      const winAmt = Math.round(activeBet * lockedMult);
+      status = `ধরেছেন ${bnFixed(lockedMult, 2)}x • জয়: ${bnNum(winAmt)}`;
+      ctxApi.awardWin(winAmt, lockedMult);
+    } else {
+      crashed = true;
+      mult = crashMult;
+      status = `ক্র্যাশ ${bnFixed(crashMult, 2)}x • পরের রাউন্ড চেষ্টা করুন`;
+      ctxApi.awardWin(0, 0);
+    }
+    ctxApi.onRoundComplete();
+  }
+
+  function cashOut() {
+    if (!flying || cashedOut || crashed) return;
+    cashedOut = true;
+    const locked = Number(mult.toFixed(2));
+    finishRound(true, locked);
+  }
+
   function drawScene() {
     const w = canvas.clientWidth || 360;
     const h = canvas.clientHeight || 380;
     ctx.clearRect(0, 0, w, h);
 
-    // ডার্ক গ্রিন রেডিয়াল ব্যাকগ্রাউন্ড
     const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, Math.max(w, h) * 0.75);
     bg.addColorStop(0, '#14532d');
     bg.addColorStop(0.55, '#052e16');
@@ -42,7 +73,6 @@ export function mountGame(stage, ctxApi) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // রেডিয়াল রশ্মি
     ctx.save();
     ctx.translate(w * 0.5, h * 0.46);
     ctx.rotate(rayRot);
@@ -62,7 +92,6 @@ export function mountGame(stage, ctxApi) {
     const topY = 44;
     const rightX = w - 24;
 
-    // বাম ও নিচের ডট অক্ষ
     ctx.fillStyle = '#38bdf8';
     for (let y = originY - 24; y > topY; y -= 26) {
       ctx.beginPath();
@@ -76,12 +105,11 @@ export function mountGame(stage, ctxApi) {
       ctx.fill();
     }
 
-    const p = Math.max(0.08, Math.min(0.95, progress));
+    const p = Math.max(0.06, Math.min(0.95, progress));
     const endX = originX + (rightX - originX - 24) * p;
     const endY = originY - (originY - topY - 22) * Math.pow(p, 1.15);
 
-    // লাল কার্ভের নিচের ফিল
-    ctx.fillStyle = 'rgba(225, 29, 72, 0.34)';
+    ctx.fillStyle = crashed ? 'rgba(239, 68, 68, 0.24)' : 'rgba(225, 29, 72, 0.34)';
     ctx.beginPath();
     ctx.moveTo(originX, originY);
     ctx.quadraticCurveTo((originX + endX) * 0.52, originY, endX, endY);
@@ -89,19 +117,38 @@ export function mountGame(stage, ctxApi) {
     ctx.closePath();
     ctx.fill();
 
-    // লাল কার্ভ
-    ctx.strokeStyle = '#e11d48';
+    ctx.strokeStyle = crashed ? '#ef4444' : '#e11d48';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(originX, originY);
     ctx.quadraticCurveTo((originX + endX) * 0.52, originY, endX, endY);
     ctx.stroke();
 
-    // লাল এয়ারক্রাফট
+    // রকেট / এয়ারক্রাফট + ফ্লেম
     ctx.save();
     ctx.translate(endX, endY);
     ctx.rotate(-0.38);
-    ctx.fillStyle = '#e11d48';
+
+    if (flying && !crashed) {
+      const flicker = 12 + Math.sin(flameTick * 0.5) * 6;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(-20, -4);
+      ctx.lineTo(-20 - flicker, 0);
+      ctx.lineTo(-20, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(-20, -2);
+      ctx.lineTo(-20 - flicker * 0.55, 0);
+      ctx.lineTo(-20, 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = crashed ? '#94a3b8' : '#e11d48';
     ctx.beginPath();
     ctx.ellipse(0, 0, 24, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -119,14 +166,13 @@ export function mountGame(stage, ctxApi) {
     ctx.fill();
     ctx.restore();
 
-    // বড় সাদা গুণক
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = crashed ? '#fca5a5' : '#ffffff';
     ctx.font = '900 36px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(bnFixed(mult, 2) + 'x', w * 0.5, h * 0.44);
 
-    ctx.fillStyle = '#fef08a';
+    ctx.fillStyle = cashedOut ? '#4ade80' : (crashed ? '#f87171' : '#fef08a');
     ctx.font = '700 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -139,11 +185,22 @@ export function mountGame(stage, ctxApi) {
   }
 
   const loop = () => {
-    rayRot += ctxApi.isBusy() ? 0.025 : 0.004;
-    if (ctxApi.isBusy()) {
-      progress = Math.min(0.92, progress + 0.018);
-      mult = Number((1 + progress * 4.2).toFixed(2));
+    rayRot += flying ? 0.025 : 0.004;
+    flameTick += 1;
+
+    if (flying) {
+      const stepSpeed = ctxApi.isTurbo() ? 0.018 : 0.0085;
+      progress = Math.min(0.94, progress + stepSpeed);
+      mult = Number((1 + Math.pow(progress * 2.1, 1.45)).toFixed(2));
+      const liveWin = Math.round(activeBet * mult);
+      ctxApi.setCashoutMode(true, `ধরুন (${bnFixed(mult, 2)}x)`);
+      status = `উড়ছে... বর্তমান জয়: ${bnNum(liveWin)} • এখনই ধরুন!`;
+
+      if (mult >= crashMult) {
+        finishRound(false, 0);
+      }
     }
+
     drawScene();
     rafId = requestAnimationFrame(loop);
   };
@@ -154,52 +211,39 @@ export function mountGame(stage, ctxApi) {
   }
 
   function startRound() {
-    if (ctxApi.isBusy()) return;
+    if (ctxApi.isBusy() || flying) return;
     if (!ctxApi.trySpendBet()) return;
+    activeBet = ctxApi.getBet();
     ctxApi.setBusy(true);
-    status = 'ফ্লাইট উড়ছে...';
+    flying = true;
+    cashedOut = false;
+    crashed = false;
     progress = 0.08;
-    mult = 1.0;
+    mult = 1.00;
 
-    const bet = ctxApi.getBet();
-    const delay = ctxApi.isTurbo() ? 240 : 620;
     const cycleStep = runtime.nextCycleIndex();
+    if (cycleStep === 10) {
+      crashMult = randFixed(8.5, 18.0);
+    } else if (cycleStep === 5 || cycleStep === 8) {
+      crashMult = randFixed(3.2, 6.8);
+    } else {
+      const r = randFloat();
+      crashMult = r < 0.25 ? randFixed(1.15, 1.55) : randFixed(1.6, 3.1);
+    }
 
-    timerId = setTimeout(() => {
-      let chosenMult = 0;
-      if (cycleStep === 10) {
-        chosenMult = randFixed(15.0, 45.0);
-        progress = 0.9;
-      } else if (cycleStep === 5 || cycleStep === 8) {
-        chosenMult = randFixed(3.8, 9.0);
-        progress = 0.72;
-      } else {
-        const p = randFloat();
-        if (p < 0.34) {
-          chosenMult = 0;
-          progress = 0.32;
-        } else if (p < 0.78) {
-          chosenMult = randFixed(1.15, 2.25);
-          progress = 0.52;
-        } else {
-          chosenMult = randFixed(2.4, 3.6);
-          progress = 0.65;
-        }
+    const maxMs = ctxApi.isTurbo() ? 2200 : 4600;
+    roundTimer = setTimeout(() => {
+      if (flying && !cashedOut) {
+        finishRound(false, 0);
       }
-
-      mult = chosenMult;
-      const winAmt = Math.round(bet * chosenMult);
-      status = winAmt > 0 ? `জয়: ${bnNum(winAmt)} ডেমো পয়েন্ট` : 'পরের রাউন্ড চেষ্টা করুন';
-      ctxApi.awardWin(winAmt, chosenMult);
-      ctxApi.onRoundComplete();
-    }, delay);
+    }, maxMs);
   }
 
   function onExit() {
-    clearTimeout(timerId);
+    clearTimeout(roundTimer);
     cancelAnimationFrame(rafId);
     window.removeEventListener('resize', resize);
   }
 
-  return { startRound, onExit };
+  return { startRound, cashOut, onExit };
 }

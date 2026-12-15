@@ -8,7 +8,7 @@ const app = document.getElementById('app') || document.body.appendChild(Object.a
 
 let tab = 'home', activeCat = 'hot', page = 1;
 let currentGame = null, currentInst = null;
-let betIdx = 1, turbo = false, autoLeft = 0, busy = false;
+let betIdx = 1, turbo = false, autoLeft = 0, busy = false, canCashout = false;
 let jackpotVal = 898005656.95;
 let historyMults = [1.08, 3.92, 2.68, 1.93, 10.29, 2.82, 6.42];
 
@@ -229,6 +229,7 @@ function openGame(gameId) {
   currentGame = g;
   autoLeft = 0;
   busy = false;
+  canCashout = false;
   renderGameView();
 }
 
@@ -286,6 +287,7 @@ function renderGameView() {
     currentGame = null;
     autoLeft = 0;
     busy = false;
+    canCashout = false;
     if (nav) nav.classList.remove('hidden');
     renderAll();
   });
@@ -331,6 +333,10 @@ function renderGameView() {
 
   const startBtn = document.getElementById('gv-start-btn');
   startBtn.addEventListener('click', () => {
+    if (canCashout && currentInst && typeof currentInst.cashOut === 'function') {
+      currentInst.cashOut();
+      return;
+    }
     if (!busy && currentInst) currentInst.startRound();
   });
 
@@ -342,7 +348,23 @@ function renderGameView() {
     setBusy: (v) => {
       busy = v;
       const b = document.getElementById('gv-start-btn');
-      if (b) b.disabled = v || autoLeft > 0;
+      if (!b) return;
+      if (!v) {
+        canCashout = false;
+        b.disabled = autoLeft > 0;
+        b.classList.remove('cashout');
+        b.querySelector('span').textContent = autoLeft > 0 ? `অটো (${bnNum(autoLeft)})` : 'স্পিন / বাজি';
+      } else {
+        b.disabled = false;
+      }
+    },
+    setCashoutMode: (enabled, label = 'ধরুন') => {
+      canCashout = !!enabled;
+      const b = document.getElementById('gv-start-btn');
+      if (!b) return;
+      b.disabled = !enabled;
+      b.classList.toggle('cashout', !!enabled);
+      b.querySelector('span').textContent = enabled ? label : (autoLeft > 0 ? `অটো (${bnNum(autoLeft)})` : 'স্পিন / বাজি');
     },
     trySpendBet: () => {
       const b = BET_VALUES[betIdx] || 10;
@@ -359,7 +381,7 @@ function renderGameView() {
       const winVal = document.getElementById('gv-win-val');
       if (winVal) winVal.textContent = bnNum(clean);
       if (winBar) winBar.classList.toggle('glow', clean > 0);
-      const shownMult = mult > 0 ? Number(mult) : Number((0.95 + randFloat() * 1.4).toFixed(2));
+      const shownMult = mult > 0 ? Number(mult) : Number((0.95 + randFloat() * 1.3).toFixed(2));
       historyMults = [shownMult, ...historyMults.slice(0, 6)];
       const histEl = document.getElementById('gv-hist-row');
       if (histEl) {
@@ -368,12 +390,16 @@ function renderGameView() {
     },
     onRoundComplete: () => {
       busy = false;
+      canCashout = false;
       const b = document.getElementById('gv-start-btn');
+      if (b) {
+        b.classList.remove('cashout');
+      }
       if (autoLeft > 0) {
         autoLeft -= 1;
         if (b) b.querySelector('span').textContent = autoLeft > 0 ? `অটো (${bnNum(autoLeft)})` : 'স্পিন / বাজি';
         if (autoLeft > 0 && currentInst) {
-          setTimeout(() => currentInst && currentInst.startRound(), turbo ? 180 : 420);
+          setTimeout(() => currentInst && currentInst.startRound(), turbo ? 220 : 480);
           return;
         }
         document.getElementById('gv-auto-btn').classList.remove('active');
