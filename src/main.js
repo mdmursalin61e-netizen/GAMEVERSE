@@ -6,27 +6,6 @@ import { GAME_MODULES } from './games/index.js';
 
 const app = document.getElementById('app') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'app' }));
 
-function showFatalError(title, detail) {
-  app.innerHTML = `
-    <div style="padding:18px;color:#fff;background:#062818;min-height:100dvh;font-family:sans-serif;">
-      <h3 style="color:#facc15;margin-bottom:8px;">${title}</h3>
-      <pre style="white-space:pre-wrap;background:#03140c;padding:12px;border-radius:10px;color:#fde68a;font-size:12px;">${detail}</pre>
-    </div>
-  `;
-}
-
-window.addEventListener('error', (e) => {
-  if (!app.dataset.mounted) {
-    showFatalError('স্ক্রিপ্ট লোড হতে সমস্যা হয়েছে', `${e.message || e.error}\n${e.filename || ''}:${e.lineno || ''}`);
-  }
-});
-
-window.addEventListener('unhandledrejection', (e) => {
-  if (!app.dataset.mounted) {
-    showFatalError('মডিউল লোড হতে সমস্যা হয়েছে', `${e.reason?.stack || e.reason?.message || e.reason}`);
-  }
-});
-
 let tab = 'home', activeCat = 'hot', page = 1;
 let currentGame = null, currentInst = null;
 let betIdx = 1, turbo = false, autoLeft = 0, busy = false;
@@ -279,8 +258,7 @@ function renderSubTab(main) {
 
 function openGame(gameId) {
   const g = GAME_LIST.find(item => item.id === gameId);
-  const loader = GAME_MODULES[gameId];
-  if (!g || !loader) return;
+  if (!g) return;
   currentGame = g;
   autoLeft = 0;
   busy = false;
@@ -415,10 +393,16 @@ function renderGameView() {
     }
   };
 
-  loader().then(mod => {
-    if (!currentGame || currentGame.id !== gameId) return;
-    currentInst = mod.mountGame(stage, ctxApi);
-  });
+  const activeId = currentGame.id;
+  const loader = GAME_MODULES[activeId];
+  if (typeof loader === 'function') {
+    loader().then(mod => {
+      if (!currentGame || currentGame.id !== activeId) return;
+      if (mod && typeof mod.mountGame === 'function') {
+        currentInst = mod.mountGame(stage, ctxApi);
+      }
+    }).catch(() => {});
+  }
 }
 
 function renderAll() {
@@ -438,11 +422,6 @@ function renderAll() {
   else renderSubTab(main);
 }
 
-try {
-  initParticles();
-  buildShell();
-  renderAll();
-  app.dataset.mounted = '1';
-} catch (err) {
-  showFatalError('অ্যাপ চালু হতে সমস্যা হয়েছে', `${err?.stack || err?.message || err}`);
-}
+initParticles();
+buildShell();
+renderAll();

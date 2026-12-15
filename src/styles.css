@@ -293,3 +293,23 @@ body {
   background: linear-gradient(180deg, #0B6336, #042C17); padding: 16px;
 }
 .hidden { display: none !important; }
+#gv-stage {
+  position: relative;
+  width: 100%;
+  min-height: 270px;
+  height: 46dvh;
+  max-height: 460px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #085c3a 0%, #04321e 65%, #021a10 100%);
+  border: 2px solid #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gv-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
