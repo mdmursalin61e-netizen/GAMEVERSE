@@ -1,11 +1,11 @@
 :root {
-  --bg-deep: #04321B;
+  --bg-deep: #042F1A;
   --bg-mid: #0A6838;
   --gold-light: #FFF7C2;
   --gold-mid: #FACC15;
   --gold-dark: #D97706;
-  --green-main: #22C55E;
-  --green-dark: #15803D;
+  --green-main: #16A34A;
+  --green-bright: #22C55E;
   --text-main: #FFFFFF;
 }
 * {
@@ -18,7 +18,7 @@
 }
 body {
   min-height: 100dvh;
-  background: radial-gradient(circle at 50% 0%, #179A58 0%, #05391E 56%, #021B0E 100%);
+  background: radial-gradient(circle at 50% 0%, #168049 0%, #05331B 58%, #02170C 100%);
   color: var(--text-main);
   font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
   display: flex;
@@ -42,8 +42,8 @@ body {
   width: 100%;
   max-width: 430px;
   min-height: 100dvh;
-  background: linear-gradient(180deg, #0B6E3C 0%, #064927 52%, #032C17 100%);
-  box-shadow: 0 0 48px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 247, 194, 0.35), inset 0 0 0 1px rgba(250, 204, 21, 0.28);
+  background: linear-gradient(180deg, #0A6537 0%, #053F22 55%, #032614 100%);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 247, 194, 0.32), inset 0 0 0 1px rgba(250, 204, 21, 0.25);
   display: flex;
   flex-direction: column;
 }
@@ -53,9 +53,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(180deg, #108C4D 0%, #06522B 100%);
+  background: linear-gradient(180deg, #0E8247 0%, #064B28 100%);
   border-bottom: 1px solid rgba(255, 247, 194, 0.22);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -67,19 +67,19 @@ body {
   font-size: 21px; font-weight: 900; font-style: italic;
   background: linear-gradient(180deg, #FFF7C2 0%, #FACC15 55%, #EA580C 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.72));
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
 }
 .gv-header-right { display: flex; align-items: center; gap: 6px; }
 .gv-points {
   padding: 5px 9px; border-radius: 8px;
-  background: rgba(0, 0, 0, 0.34);
+  background: rgba(0, 0, 0, 0.36);
   border: 1px solid rgba(250, 204, 21, 0.75);
   color: #FFF3B0; font-weight: 800; font-size: 12px;
 }
 .gv-btn-outline {
   padding: 6px 9px; border-radius: 8px;
   border: 1.5px solid #4ADE80;
-  background: rgba(74, 222, 128, 0.22);
+  background: rgba(74, 222, 128, 0.2);
   color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
 }
 .gv-btn-yellow {
@@ -96,9 +96,9 @@ body {
 .gv-main { flex: 1; padding: 10px 10px 86px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .gv-hero-banner {
   border-radius: 16px; padding: 14px;
-  background: linear-gradient(130deg, #0A6838 0%, #119A56 54%, #053A1F 100%);
-  border: 1.5px solid rgba(250, 204, 21, 0.6);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.28), 0 10px 20px rgba(0, 0, 0, 0.48);
+  background: linear-gradient(135deg, #095D32 0%, #108C4E 55%, #05361D 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.62);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.25), 0 10px 20px rgba(0, 0, 0, 0.5);
   margin-bottom: 8px;
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
@@ -114,12 +114,12 @@ body {
   background: linear-gradient(145deg, #FFF7C2, #FACC15 55%, #B45309);
   color: #271200; display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-weight: 900; border: 1.5px solid #FFF7C2;
-  box-shadow: inset 0 2px 5px rgba(255,255,255,0.78), 0 8px 16px rgba(0,0,0,0.55);
+  box-shadow: inset 0 2px 5px rgba(255,255,255,0.75), 0 8px 16px rgba(0,0,0,0.55);
 }
 .gv-ticker {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 7px 10px; border-radius: 10px;
-  background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.09);
   margin-bottom: 10px; font-size: 12px; color: #ECFDF5;
 }
 .gv-mail-badge { position: relative; color: #4ADE80; font-size: 16px; }
@@ -129,7 +129,7 @@ body {
 }
 .gv-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .gv-cat-btn {
-  background: rgba(0,0,0,0.16); border: 1px solid transparent; color: #D1FAE5; cursor: pointer;
+  background: rgba(0,0,0,0.18); border: 1px solid transparent; color: #D1FAE5; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px;
   font-family: inherit; font-size: 12px; font-weight: 700; transition: transform 0.12s ease;
 }
@@ -140,7 +140,7 @@ body {
 .gv-cat-icon { font-size: 24px; }
 .gv-jackpot-box {
   border-radius: 16px; padding: 12px 10px 14px; margin-bottom: 12px;
-  background: linear-gradient(180deg, #0D7B43 0%, #064425 100%);
+  background: linear-gradient(180deg, #0C7540 0%, #053E21 100%);
   border: 1.5px solid rgba(250, 204, 21, 0.58);
   text-align: center; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
 }
@@ -168,8 +168,8 @@ body {
 @media (max-width: 389px) { .gv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .gv-card {
   width: 100%; height: 228px; border-radius: 18px; border: 2px solid #FACC15;
-  background: linear-gradient(180deg, #10864B 0%, #05391F 100%);
-  box-shadow: inset 0 2px 4px rgba(255,243,176,0.35), 0 8px 18px rgba(0,0,0,0.58);
+  background: linear-gradient(180deg, #0F7E46 0%, #05351C 100%);
+  box-shadow: inset 0 2px 4px rgba(255,243,176,0.32), 0 8px 18px rgba(0,0,0,0.58);
   overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
   transition: transform 0.1s ease; will-change: transform;
 }
@@ -178,7 +178,7 @@ body {
 .gv-card-art canvas { width: 100%; height: 100%; display: block; }
 .gv-card-ribbon {
   height: 48px; padding: 0 9px;
-  background: linear-gradient(180deg, #0C6438 0%, #042F19 100%);
+  background: linear-gradient(180deg, #0C6237 0%, #042C17 100%);
   border-top: 1.5px solid rgba(250, 204, 21, 0.52);
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
@@ -250,10 +250,10 @@ body {
 .gv-bet-val { font-weight: 800; font-size: 15px; color: #FFF3B0; min-width: 28px; text-align: center; }
 .gv-start-btn {
   width: 88px; height: 88px; border-radius: 50%;
-  border: 3px solid #BBF7D0;
-  background: radial-gradient(circle at 35% 25%, #4ADE80 0%, var(--green-main) 55%, var(--green-dark) 100%);
-  box-shadow: inset 0 4px 8px rgba(255,255,255,0.65), 0 8px 20px rgba(34,197,94,0.48);
-  color: #052E16; font-family: inherit; font-weight: 900; font-size: 15px;
+  border: 3px solid #FEF08A;
+  background: radial-gradient(circle at 35% 25%, #FDE047 0%, #FACC15 52%, #CA8A04 100%);
+  box-shadow: inset 0 4px 8px rgba(255,255,255,0.65), 0 8px 20px rgba(250,204,21,0.42);
+  color: #1E1000; font-family: inherit; font-weight: 900; font-size: 15px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; transition: transform 0.1s ease; will-change: transform;
 }
