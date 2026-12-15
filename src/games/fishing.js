@@ -1,7 +1,8 @@
 import { randFloat, bnNum, bnFixed } from './random.js';
+import { runtime } from './runtime.js';
 
-const STYLE = 'fishing';
-const HEADER_TXT = 'গভীর সাগর • মেটালিক মাছ ও হুক';
+const KIND = 'fishing';
+const TITLE = 'গভীর সাগর মাছ ধরা';
 
 export function mountGame(stage, ctxApi) {
   stage.innerHTML = '';
@@ -15,19 +16,24 @@ export function mountGame(stage, ctxApi) {
   let rafId = 0;
   let timerId = 0;
   let mult = 1.31;
-  let status = HEADER_TXT;
-  let t = 0;
-  let planeT = 0.35;
+  let activeTier = 0; // 0: x1, 1: x2, 2: x3, 3: x5
+  let status = TITLE + ' • ফ্রি ডেমো';
+  let planeProgress = 0.28;
   let wheelAngle = 0;
-  let cardDeck = ['K♠', 'A♦', 'Q♣', 'J♥', '10♠', 'A♠', 'K♦', 'Q♥', 'J♣', '10♦'];
-  let gemCells = ['◆', '◈', '❖', '◆', '◈', '❖', '◆', '◈', '❖'];
-  let rightMults = ['5x', '10x', '15x'];
+  let tick = 0;
+
+  let board = [
+    ['SCATTER', 'K♠', '♦', '♥', 'K♦'],
+    ['♠', 'A♠', 'SCATTER', '♥', 'SCATTER'],
+    ['♥', 'Q♦', 'A♠', 'A♣', '♠'],
+    ['♦', 'J♥', '♠', 'J♣', '♥']
+  ];
 
   const resize = () => {
     const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(260, Math.round(rect.width || 360));
-    const h = Math.max(240, Math.round(rect.height || 320));
+    const w = Math.max(280, Math.round(rect.width || 360));
+    const h = Math.max(260, Math.round(rect.height || 340));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -35,213 +41,193 @@ export function mountGame(stage, ctxApi) {
   resize();
   window.addEventListener('resize', resize);
 
-  function drawCardsBoard(w, h) {
-    // কাঠের বর্ডার ও গোল্ডেন গুণক ব্যানার (SuperAce স্টাইল)
-    ctx.fillStyle = '#451a03';
+  function drawCardsCabinet(w, h) {
+    // ডার্ক ব্রাউন কাঠের বর্ডার ও সোনালী ফ্রেম
+    const wood = ctx.createLinearGradient(0, 0, 0, h);
+    wood.addColorStop(0, '#3b1608');
+    wood.addColorStop(0.5, '#6b270e');
+    wood.addColorStop(1, '#2b0f05');
+    ctx.fillStyle = wood;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(10, 34, w - 20, h - 54);
-
-    // x1 x2 x3 x5 বার
-    const multLabels = ['x1', 'x2', 'x3', 'x5'];
-    const barW = Math.min(240, w - 60);
+    // ওপরের x1 x2 x3 x5 গুণক বার
+    const tiers = ['x1', 'x2', 'x3', 'x5'];
+    const barW = Math.min(250, w - 40);
     const bx = (w - barW) / 2;
-    ctx.fillStyle = '#92400e';
+    ctx.fillStyle = '#451a03';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(bx, 38, barW, 24, 12);
+    ctx.roundRect(bx, 28, barW, 24, 12);
     ctx.fill();
+    ctx.stroke();
 
-    multLabels.forEach((lbl, idx) => {
-      const x = bx + ((idx + 0.5) * barW) / multLabels.length;
-      ctx.fillStyle = idx === 0 ? '#fde047' : '#fef3c7';
-      ctx.font = '700 12px sans-serif';
+    tiers.forEach((lbl, idx) => {
+      const x = bx + ((idx + 0.5) * barW) / tiers.length;
+      if (idx === activeTier) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(x - 22, 31, 44, 18, 9);
+        ctx.fill();
+      }
+      ctx.fillStyle = idx === activeTier ? '#fffbeb' : '#fde68a';
+      ctx.font = '800 12px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, x, 50);
+      ctx.fillText(lbl, x, 40);
     });
 
+    // ৪x৫ কার্ড গ্রিড (SuperAce স্টাইল)
+    const rows = 4;
     const cols = 5;
-    const rows = 2;
-    const padX = 18;
-    const topY = 70;
-    const availW = w - padX * 2;
-    const availH = h - topY - 30;
-    const gap = 6;
-    const cw = (availW - gap * (cols - 1)) / cols;
-    const ch = (availH - gap * (rows - 1)) / rows;
+    const padX = 12;
+    const topY = 60;
+    const bottomPad = 24;
+    const gapX = 5;
+    const gapY = 5;
+    const cw = (w - padX * 2 - gapX * (cols - 1)) / cols;
+    const ch = (h - topY - bottomPad - gapY * (rows - 1)) / rows;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const idx = r * cols + c;
-        const x = padX + c * (cw + gap);
-        const y = topY + r * (ch + gap);
-        const token = cardDeck[idx % cardDeck.length];
-        const isGold = idx === 1 || idx === 6;
+        const cell = board[r][c];
+        const x = padX + c * (cw + gapX);
+        const y = topY + r * (ch + gapY);
 
-        ctx.fillStyle = isGold ? '#fef08a' : '#f8fafc';
-        ctx.strokeStyle = isGold ? '#f59e0b' : '#cbd5e1';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x, y, cw, ch, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        const isRed = token.includes('♦') || token.includes('♥');
-        ctx.fillStyle = isRed ? '#dc2626' : '#0f172a';
-        ctx.font = '700 14px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(token, x + cw / 2, y + ch / 2);
-      }
-    }
-  }
-
-  function drawFlightBoard(w, h) {
-    // Aviator ডার্ক গ্রিন রেডিয়াল রে + রেড কার্ভ ও এয়ারক্রাফট
-    const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-    grad.addColorStop(0, '#14532d');
-    grad.addColorStop(1, '#050b14');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    const baseX = 32;
-    const baseY = h - 42;
-    const endX = baseX + (w - 76) * Math.min(1, planeT);
-    const endY = baseY - (h - 92) * Math.min(1, planeT);
-
-    // রেড ফিলড কার্ভ
-    ctx.fillStyle = 'rgba(225, 29, 72, 0.35)';
-    ctx.beginPath();
-    ctx.moveTo(baseX, baseY);
-    ctx.quadraticCurveTo((baseX + endX) * 0.5, baseY, endX, endY);
-    ctx.lineTo(endX, baseY);
-    ctx.closePath();
-    ctx.fill();
-
-    // লাল কার্ভ লাইন
-    ctx.strokeStyle = '#e11d48';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(baseX, baseY);
-    ctx.quadraticCurveTo((baseX + endX) * 0.5, baseY, endX, endY);
-    ctx.stroke();
-
-    // লাল এয়ারক্রাফট
-    ctx.save();
-    ctx.translate(endX, endY);
-    ctx.rotate(-0.35);
-    ctx.fillStyle = '#e11d48';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-2, 0);
-    ctx.lineTo(-12, -15);
-    ctx.lineTo(5, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // বড় সাদা গুণক
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 32px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(bnFixed(mult, 2) + 'x', w * 0.5, h * 0.44);
-  }
-
-  function drawGemsOrMoneyBoard(w, h) {
-    // গোল্ডেন রিল ফ্রেম + ডানে গুণক কলাম (5x / 10x / 15x বা SCATTER)
-    ctx.fillStyle = STYLE === 'money' ? '#7f1d1d' : '#1e3a2f';
-    ctx.fillRect(0, 0, w, h);
-
-    const colCount = 4;
-    const padX = 14;
-    const topY = 38;
-    const boxH = h - 62;
-    const gap = 6;
-    const totalW = w - padX * 2;
-    const colW = (totalW - gap * (colCount - 1)) / colCount;
-
-    for (let c = 0; c < colCount; c++) {
-      const x = padX + c * (colW + gap);
-      const isSpecialCol = c === colCount - 1;
-      ctx.fillStyle = isSpecialCol ? '#450a0a' : '#0f172a';
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x, topY, colW, boxH, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      const rows = 3;
-      const rGap = 5;
-      const cellH = (boxH - rGap * (rows + 1)) / rows;
-      for (let r = 0; r < rows; r++) {
-        const cy = topY + rGap + r * (cellH + rGap) + cellH / 2;
-        const cx = x + colW / 2;
-        if (isSpecialCol) {
-          ctx.fillStyle = r === 1 ? '#facc15' : '#eab308';
+        if (cell === 'SCATTER') {
+          const rad = Math.min(cw, ch) * 0.44;
+          const cx = x + cw / 2;
+          const cy = y + ch / 2;
+          const cg = ctx.createRadialGradient(cx, cy - 3, 2, cx, cy, rad);
+          cg.addColorStop(0, '#fef08a');
+          cg.addColorStop(0.6, '#f59e0b');
+          cg.addColorStop(1, '#b45309');
+          ctx.fillStyle = cg;
           ctx.beginPath();
-          ctx.arc(cx, cy, Math.min(colW, cellH) * 0.36, 0, Math.PI * 2);
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#111827';
+          ctx.strokeStyle = '#fffbeb';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#7c2d12';
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('$', cx, cy - 1);
+
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '800 8px sans-serif';
+          ctx.fillText('SCATTER', cx, cy + rad - 2);
+        } else {
+          const isGoldCard = cell.startsWith('Q') || cell.startsWith('J');
+          ctx.fillStyle = isGoldCard ? '#fef9c3' : '#f1f5f9';
+          ctx.strokeStyle = isGoldCard ? '#eab308' : '#cbd5e1';
+          ctx.lineWidth = isGoldCard ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw, ch, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          const isRed = cell.includes('♥') || cell.includes('♦');
+          ctx.fillStyle = isRed ? '#dc2626' : '#0f172a';
           ctx.font = '800 13px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(rightMults[r] || '5x', cx, cy);
-        } else {
-          const sym = gemCells[(r * 3 + c) % gemCells.length];
-          ctx.fillStyle = r === 1 ? '#fef08a' : '#f8fafc';
-          ctx.font = '700 18px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(sym, cx, cy);
+          ctx.fillText(cell, x + cw / 2, y + ch / 2);
         }
       }
     }
   }
 
-  function drawWheelOrFishingBoard(w, h) {
-    ctx.fillStyle = '#042f1e';
+  function drawFlightScene(w, h) {
+    // Aviator ডার্ক গ্রিন রেডিয়াল ব্যাকগ্রাউন্ড ও অক্ষের ডট গ্রিড
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 8, w * 0.5, h * 0.45, Math.max(w, h) * 0.72);
+    bg.addColorStop(0, '#166534');
+    bg.addColorStop(0.55, '#052e16');
+    bg.addColorStop(1, '#030712');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
+
+    const leftAxis = 24;
+    const bottomAxis = h - 30;
+
+    ctx.fillStyle = '#38bdf8';
+    for (let y = 45; y < bottomAxis - 10; y += 28) {
+      ctx.beginPath();
+      ctx.arc(leftAxis - 8, y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#f8fafc';
+    for (let x = leftAxis + 20; x < w - 16; x += 32) {
+      ctx.beginPath();
+      ctx.arc(x, bottomAxis + 8, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const endX = leftAxis + 12 + (w - leftAxis - 56) * Math.min(1, planeProgress);
+    const endY = bottomAxis - (bottomAxis - 62) * Math.min(1, planeProgress);
+
+    // রেড এরিয়া ও কার্ভ
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.36)';
+    ctx.beginPath();
+    ctx.moveTo(leftAxis + 12, bottomAxis);
+    ctx.quadraticCurveTo((leftAxis + 12 + endX) * 0.5, bottomAxis, endX, endY);
+    ctx.lineTo(endX, bottomAxis);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(leftAxis + 12, bottomAxis);
+    ctx.quadraticCurveTo((leftAxis + 12 + endX) * 0.5, bottomAxis, endX, endY);
+    ctx.stroke();
+
+    // লাল এয়ারক্রাফট
+    ctx.save();
+    ctx.translate(endX, endY);
+    ctx.rotate(-0.36);
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, 0);
+    ctx.lineTo(-13, -15);
+    ctx.lineTo(5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // বড় সাদা গুণক টেক্সট
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(bnFixed(mult, 2) + 'x', w * 0.52, h * 0.44);
+  }
+
+  function drawSpecialScene(w, h) {
+    ctx.fillStyle = KIND === 'money' ? '#7f1d1d' : '#064e3b';
+    ctx.fillRect(0, 0, w, h);
+
     const cx = w / 2;
-    const cy = h * 0.5;
-    const r = Math.min(w, h) * 0.28;
+    const cy = h * 0.48;
+    const r = Math.min(w, h) * 0.27;
 
-    if (STYLE === 'fishing') {
-      const wg = ctx.createLinearGradient(0, 34, 0, h - 22);
-      wg.addColorStop(0, '#0284c7');
-      wg.addColorStop(1, '#082f49');
-      ctx.fillStyle = wg;
-      ctx.fillRect(14, 34, w - 28, h - 56);
-
-      const fx = cx + Math.sin(t * 1.8) * (w * 0.22);
-      const fy = cy + Math.cos(t * 1.4) * 14;
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, 30, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(fx - 28, fy);
-      ctx.lineTo(fx - 42, fy - 11);
-      ctx.lineTo(fx - 42, fy + 11);
-      ctx.closePath();
-      ctx.fill();
-    } else {
+    if (KIND === 'wheel') {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(wheelAngle);
-      const segs = 8;
-      for (let i = 0; i < segs; i++) {
-        const a0 = (i * Math.PI * 2) / segs;
-        const a1 = ((i + 1) * Math.PI * 2) / segs;
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i * Math.PI * 2) / 8;
+        const a1 = ((i + 1) * Math.PI * 2) / 8;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, r, a0, a1);
         ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#0f766e';
+        ctx.fillStyle = i % 2 === 0 ? '#047857' : '#0f766e';
         ctx.fill();
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2;
@@ -252,36 +238,83 @@ export function mountGame(stage, ctxApi) {
       ctx.fillStyle = '#facc15';
       ctx.fill();
       ctx.restore();
+    } else if (KIND === 'fishing') {
+      const wg = ctx.createLinearGradient(0, 30, 0, h - 24);
+      wg.addColorStop(0, '#0284c7');
+      wg.addColorStop(1, '#082f49');
+      ctx.fillStyle = wg;
+      ctx.fillRect(14, 30, w - 28, h - 54);
+      const fx = cx + Math.sin(tick * 0.05) * (w * 0.22);
+      const fy = cy + Math.cos(tick * 0.04) * 14;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 30, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // 3x4 গোল্ডেন রিল + গুণক প্যানেল
+      const cols = 4;
+      const rows = 3;
+      const gap = 6;
+      const padX = 16;
+      const topY = 36;
+      const cw = (w - padX * 2 - gap * (cols - 1)) / cols;
+      const ch = (h - topY - 30 - gap * (rows - 1)) / rows;
+      const mLabels = ['5x', '10x', '15x'];
+      for (let rIdx = 0; rIdx < rows; rIdx++) {
+        for (let cIdx = 0; cIdx < cols; cIdx++) {
+          const x = padX + cIdx * (cw + gap);
+          const y = topY + rIdx * (ch + gap);
+          ctx.fillStyle = cIdx === 3 ? '#450a0a' : '#0f172a';
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw, ch, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '800 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const txt = cIdx === 3 ? mLabels[rIdx] : (rIdx === 1 && cIdx === 0 ? 'WILD' : '◆');
+          ctx.fillText(txt, x + cw / 2, y + ch / 2);
+        }
+      }
     }
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '800 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(bnFixed(mult, 2) + 'x', cx, h * 0.86);
   }
 
   function renderFrame() {
     const w = canvas.clientWidth || 360;
-    const h = canvas.clientHeight || 320;
+    const h = canvas.clientHeight || 340;
     ctx.clearRect(0, 0, w, h);
 
-    if (STYLE === 'cards') drawCardsBoard(w, h);
-    else if (STYLE === 'flight') drawFlightBoard(w, h);
-    else if (STYLE === 'gems' || STYLE === 'money') drawGemsOrMoneyBoard(w, h);
-    else drawWheelOrFishingBoard(w, h);
+    if (KIND === 'cards') drawCardsCabinet(w, h);
+    else if (KIND === 'flight') drawFlightScene(w, h);
+    else drawSpecialScene(w, h);
 
     ctx.fillStyle = '#fef08a';
-    ctx.font = '700 13px sans-serif';
+    ctx.font = '700 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(status, w / 2, 10);
+    ctx.fillText(status, w / 2, 8);
 
     ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
     ctx.font = '600 11px sans-serif';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই • ' + bnFixed(mult, 2) + 'x', w / 2, h - 6);
+    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই • ' + bnFixed(mult, 2) + 'x', w / 2, h - 5);
   }
 
   const loop = () => {
-    t += 0.04;
-    wheelAngle += ctxApi.isBusy() ? 0.25 : 0.012;
-    if (ctxApi.isBusy() && STYLE === 'flight') {
-      planeT = Math.min(0.95, planeT + 0.02);
+    tick += 1;
+    wheelAngle += ctxApi.isBusy() ? 0.24 : 0.012;
+    if (ctxApi.isBusy() && KIND === 'flight') {
+      planeProgress = Math.min(0.95, planeProgress + 0.02);
     }
     renderFrame();
     rafId = requestAnimationFrame(loop);
@@ -297,26 +330,44 @@ export function mountGame(stage, ctxApi) {
     if (!ctxApi.trySpendBet()) return;
     ctxApi.setBusy(true);
     status = 'রাউন্ড চলছে...';
-    if (STYLE === 'flight') planeT = 0.2;
+    if (KIND === 'flight') planeProgress = 0.2;
 
-    const poolCards = ['A♠', 'K♦', 'Q♣', 'J♥', '10♠', 'A♥', 'K♣', 'Q♦', 'J♠', '10♥'];
-    const poolSyms = ['◆', '◈', '❖', '★', '7'];
-    cardDeck = Array.from({ length: 10 }, () => poolCards[Math.floor(randFloat() * poolCards.length)]);
-    gemCells = Array.from({ length: 9 }, () => poolSyms[Math.floor(randFloat() * poolSyms.length)]);
+    const pool = ['SCATTER', 'K♠', 'A♦', 'Q♣', 'J♥', '10♠', '♥', '♦', '♠', '♣'];
+    board = Array.from({ length: 4 }, () =>
+      Array.from({ length: 5 }, () => pool[Math.floor(randFloat() * pool.length)])
+    );
 
     const bet = ctxApi.getBet();
-    const wait = ctxApi.isTurbo() ? 220 : 550;
+    const wait = ctxApi.isTurbo() ? 200 : 520;
+    const cycleStep = runtime.nextCycleIndex();
 
     timerId = setTimeout(() => {
-      const r = randFloat();
-      const chosenMult = r < 0.22 ? 0
-        : r < 0.65 ? randFixed(1.15, 2.5)
-        : r < 0.90 ? randFixed(2.8, 8.0)
-        : randFixed(10.0, 25.0);
+      let chosenMult = 0;
+      // ১০-রাউন্ড ছন্দ: প্রতি ১০ রাউন্ডে ১টি বড় পেআউট (cycleStep === 10 বা ৮), বাকিগুলো মিশ্র ছোট/মাঝারি/মিস
+      if (cycleStep === 10) {
+        chosenMult = randFixed(15.0, 42.0);
+        activeTier = 3;
+      } else if (cycleStep === 5 || cycleStep === 8) {
+        chosenMult = randFixed(4.0, 9.5);
+        activeTier = 2;
+      } else {
+        const p = randFloat();
+        if (p < 0.34) {
+          chosenMult = 0;
+          activeTier = 0;
+        } else if (p < 0.78) {
+          chosenMult = randFixed(1.15, 2.2);
+          activeTier = 1;
+        } else {
+          chosenMult = randFixed(2.4, 3.8);
+          activeTier = 2;
+        }
+      }
+
       mult = chosenMult;
-      if (STYLE === 'flight') planeT = chosenMult > 0 ? 0.88 : 0.45;
+      if (KIND === 'flight') planeProgress = chosenMult > 0 ? 0.88 : 0.42;
       const winAmt = Math.round(bet * chosenMult);
-      status = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
+      status = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
       ctxApi.awardWin(winAmt, chosenMult);
       ctxApi.onRoundComplete();
     }, wait);
