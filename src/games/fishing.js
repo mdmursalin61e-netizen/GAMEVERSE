@@ -1,8 +1,7 @@
 import { randFloat, bnNum, bnFixed } from './random.js';
 
-const GAME_MODE = 'fishing';
-const GAME_TITLE = 'গভীর সাগরে মাছ ধরা';
-const GAME_ACCENT = '#38BDF8';
+const STYLE = 'fishing';
+const HEADER_TXT = 'গভীর সাগর • মেটালিক মাছ ও হুক';
 
 export function mountGame(stage, ctxApi) {
   stage.innerHTML = '';
@@ -15,23 +14,20 @@ export function mountGame(stage, ctxApi) {
 
   let rafId = 0;
   let timerId = 0;
-  let mult = 1.0;
-  let status = GAME_TITLE + ' • ফ্রি ডেমো';
-  let spinAngle = 0;
-  let planeProgress = 0.25;
-  let fishWave = 0;
-  let cards = ['A♠', 'K♦', 'Q♣', 'J♥', '10♠'];
-  let grid = [
-    ['◆', '◈', '❖'],
-    ['◈', '◆', '◈'],
-    ['❖', '◈', '◆']
-  ];
+  let mult = 1.31;
+  let status = HEADER_TXT;
+  let t = 0;
+  let planeT = 0.35;
+  let wheelAngle = 0;
+  let cardDeck = ['K♠', 'A♦', 'Q♣', 'J♥', '10♠', 'A♠', 'K♦', 'Q♥', 'J♣', '10♦'];
+  let gemCells = ['◆', '◈', '❖', '◆', '◈', '❖', '◆', '◈', '❖'];
+  let rightMults = ['5x', '10x', '15x'];
 
   const resize = () => {
     const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(260, Math.round(rect.width || 360));
-    const h = Math.max(220, Math.round(rect.height || 300));
+    const h = Math.max(240, Math.round(rect.height || 320));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -39,191 +35,255 @@ export function mountGame(stage, ctxApi) {
   resize();
   window.addEventListener('resize', resize);
 
-  function drawCardsScene(w, h, cx, cy) {
-    const cw = Math.min(54, (w - 60) / 5);
-    const ch = cw * 1.42;
-    const gap = 8;
-    const totalW = cards.length * cw + (cards.length - 1) * gap;
-    const startX = cx - totalW / 2;
-    const startY = cy - ch / 2;
-    for (let i = 0; i < cards.length; i++) {
-      const x = startX + i * (cw + gap);
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = GAME_ACCENT;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x, startY, cw, ch, 7);
-      ctx.fill();
-      ctx.stroke();
+  function drawCardsBoard(w, h) {
+    // কাঠের বর্ডার ও গোল্ডেন গুণক ব্যানার (SuperAce স্টাইল)
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(0, 0, w, h);
 
-      const isRed = cards[i].includes('♦') || cards[i].includes('♥');
-      ctx.fillStyle = isRed ? '#b91c1c' : '#0f172a';
-      ctx.font = '700 15px sans-serif';
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(10, 34, w - 20, h - 54);
+
+    // x1 x2 x3 x5 বার
+    const multLabels = ['x1', 'x2', 'x3', 'x5'];
+    const barW = Math.min(240, w - 60);
+    const bx = (w - barW) / 2;
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath();
+    ctx.roundRect(bx, 38, barW, 24, 12);
+    ctx.fill();
+
+    multLabels.forEach((lbl, idx) => {
+      const x = bx + ((idx + 0.5) * barW) / multLabels.length;
+      ctx.fillStyle = idx === 0 ? '#fde047' : '#fef3c7';
+      ctx.font = '700 12px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(cards[i], x + cw / 2, startY + ch / 2);
-    }
-  }
+      ctx.fillText(lbl, x, 50);
+    });
 
-  function drawFlightScene(w, h, cx, cy) {
-    const horizonY = h * 0.72;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(20, horizonY);
-    ctx.lineTo(w - 20, horizonY);
-    ctx.stroke();
+    const cols = 5;
+    const rows = 2;
+    const padX = 18;
+    const topY = 70;
+    const availW = w - padX * 2;
+    const availH = h - topY - 30;
+    const gap = 6;
+    const cw = (availW - gap * (cols - 1)) / cols;
+    const ch = (availH - gap * (rows - 1)) / rows;
 
-    const endX = 36 + (w - 84) * Math.min(1, planeProgress);
-    const endY = horizonY - (h * 0.42) * Math.min(1, planeProgress);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const x = padX + c * (cw + gap);
+        const y = topY + r * (ch + gap);
+        const token = cardDeck[idx % cardDeck.length];
+        const isGold = idx === 1 || idx === 6;
 
-    ctx.strokeStyle = GAME_ACCENT;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(36, horizonY);
-    ctx.quadraticCurveTo(cx, horizonY - 12, endX, endY);
-    ctx.stroke();
-
-    // মেট্রোপলিটন এয়ারক্রাফট সিলুয়েট
-    ctx.save();
-    ctx.translate(endX, endY);
-    ctx.rotate(-0.32);
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 20, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = GAME_ACCENT;
-    ctx.beginPath();
-    ctx.moveTo(-4, 0);
-    ctx.lineTo(-14, -14);
-    ctx.lineTo(4, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawFishingScene(w, h, cx, cy) {
-    const waterGrad = ctx.createLinearGradient(0, h * 0.22, 0, h * 0.85);
-    waterGrad.addColorStop(0, 'rgba(14, 116, 144, 0.35)');
-    waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.65)');
-    ctx.fillStyle = waterGrad;
-    ctx.fillRect(18, h * 0.22, w - 36, h * 0.56);
-
-    const fx = cx + Math.sin(fishWave) * Math.min(75, w * 0.22);
-    const fy = cy + Math.cos(fishWave * 0.8) * 14;
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.ellipse(fx, fy, 28, 11, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(fx - 26, fy);
-    ctx.lineTo(fx - 40, fy - 10);
-    ctx.lineTo(fx - 40, fy + 10);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawWheelScene(cx, cy, r) {
-    const segs = 8;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(spinAngle);
-    for (let i = 0; i < segs; i++) {
-      const a0 = (i * Math.PI * 2) / segs;
-      const a1 = ((i + 1) * Math.PI * 2) / segs;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, r, a0, a1);
-      ctx.closePath();
-      ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#115e59';
-      ctx.fill();
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
-    ctx.fillStyle = '#eab308';
-    ctx.fill();
-    ctx.restore();
-
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r - 10);
-    ctx.lineTo(cx - 8, cy - r + 6);
-    ctx.lineTo(cx + 8, cy - r + 6);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawGridScene(cx, cy, size) {
-    const cell = size / 3;
-    const x0 = cx - size / 2;
-    const y0 = cy - size / 2;
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
-        const x = x0 + c * cell;
-        const y = y0 + r * cell;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = isGold ? '#fef08a' : '#f8fafc';
+        ctx.strokeStyle = isGold ? '#f59e0b' : '#cbd5e1';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(x + 3, y + 3, cell - 6, cell - 6, 6);
+        ctx.roundRect(x, y, cw, ch, 6);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '700 18px sans-serif';
+        const isRed = token.includes('♦') || token.includes('♥');
+        ctx.fillStyle = isRed ? '#dc2626' : '#0f172a';
+        ctx.font = '700 14px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(grid[r][c], x + cell / 2, y + cell / 2);
+        ctx.fillText(token, x + cw / 2, y + ch / 2);
       }
     }
   }
 
-  function drawScene() {
-    const w = canvas.clientWidth || 360;
-    const h = canvas.clientHeight || 300;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#053b25');
-    bg.addColorStop(0.55, '#065234');
-    bg.addColorStop(1, '#032215');
-    ctx.fillStyle = bg;
+  function drawFlightBoard(w, h) {
+    // Aviator ডার্ক গ্রিন রেডিয়াল রে + রেড কার্ভ ও এয়ারক্রাফট
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
+    grad.addColorStop(0, '#14532d');
+    grad.addColorStop(1, '#050b14');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    const cx = w / 2;
-    const cy = h * 0.46;
-    const r = Math.min(w, h) * 0.24;
+    const baseX = 32;
+    const baseY = h - 42;
+    const endX = baseX + (w - 76) * Math.min(1, planeT);
+    const endY = baseY - (h - 92) * Math.min(1, planeT);
 
-    if (GAME_MODE === 'wheel') drawWheelScene(cx, cy, r);
-    else if (GAME_MODE === 'flight') drawFlightScene(w, h, cx, cy);
-    else if (GAME_MODE === 'fishing') drawFishingScene(w, h, cx, cy);
-    else if (GAME_MODE === 'cards') drawCardsScene(w, h, cx, cy);
-    else drawGridScene(cx, cy, Math.min(w * 0.54, h * 0.48, 165));
+    // রেড ফিলড কার্ভ
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.quadraticCurveTo((baseX + endX) * 0.5, baseY, endX, endY);
+    ctx.lineTo(endX, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // লাল কার্ভ লাইন
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.quadraticCurveTo((baseX + endX) * 0.5, baseY, endX, endY);
+    ctx.stroke();
+
+    // লাল এয়ারক্রাফট
+    ctx.save();
+    ctx.translate(endX, endY);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, 0);
+    ctx.lineTo(-12, -15);
+    ctx.lineTo(5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // বড় সাদা গুণক
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(bnFixed(mult, 2) + 'x', w * 0.5, h * 0.44);
+  }
+
+  function drawGemsOrMoneyBoard(w, h) {
+    // গোল্ডেন রিল ফ্রেম + ডানে গুণক কলাম (5x / 10x / 15x বা SCATTER)
+    ctx.fillStyle = STYLE === 'money' ? '#7f1d1d' : '#1e3a2f';
+    ctx.fillRect(0, 0, w, h);
+
+    const colCount = 4;
+    const padX = 14;
+    const topY = 38;
+    const boxH = h - 62;
+    const gap = 6;
+    const totalW = w - padX * 2;
+    const colW = (totalW - gap * (colCount - 1)) / colCount;
+
+    for (let c = 0; c < colCount; c++) {
+      const x = padX + c * (colW + gap);
+      const isSpecialCol = c === colCount - 1;
+      ctx.fillStyle = isSpecialCol ? '#450a0a' : '#0f172a';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, topY, colW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      const rows = 3;
+      const rGap = 5;
+      const cellH = (boxH - rGap * (rows + 1)) / rows;
+      for (let r = 0; r < rows; r++) {
+        const cy = topY + rGap + r * (cellH + rGap) + cellH / 2;
+        const cx = x + colW / 2;
+        if (isSpecialCol) {
+          ctx.fillStyle = r === 1 ? '#facc15' : '#eab308';
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(colW, cellH) * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#111827';
+          ctx.font = '800 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(rightMults[r] || '5x', cx, cy);
+        } else {
+          const sym = gemCells[(r * 3 + c) % gemCells.length];
+          ctx.fillStyle = r === 1 ? '#fef08a' : '#f8fafc';
+          ctx.font = '700 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sym, cx, cy);
+        }
+      }
+    }
+  }
+
+  function drawWheelOrFishingBoard(w, h) {
+    ctx.fillStyle = '#042f1e';
+    ctx.fillRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h * 0.5;
+    const r = Math.min(w, h) * 0.28;
+
+    if (STYLE === 'fishing') {
+      const wg = ctx.createLinearGradient(0, 34, 0, h - 22);
+      wg.addColorStop(0, '#0284c7');
+      wg.addColorStop(1, '#082f49');
+      ctx.fillStyle = wg;
+      ctx.fillRect(14, 34, w - 28, h - 56);
+
+      const fx = cx + Math.sin(t * 1.8) * (w * 0.22);
+      const fy = cy + Math.cos(t * 1.4) * 14;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 30, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 28, fy);
+      ctx.lineTo(fx - 42, fy - 11);
+      ctx.lineTo(fx - 42, fy + 11);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wheelAngle);
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i * Math.PI * 2) / segs;
+        const a1 = ((i + 1) * Math.PI * 2) / segs;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#0f766e';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderFrame() {
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 320;
+    ctx.clearRect(0, 0, w, h);
+
+    if (STYLE === 'cards') drawCardsBoard(w, h);
+    else if (STYLE === 'flight') drawFlightBoard(w, h);
+    else if (STYLE === 'gems' || STYLE === 'money') drawGemsOrMoneyBoard(w, h);
+    else drawWheelOrFishingBoard(w, h);
 
     ctx.fillStyle = '#fef08a';
-    ctx.font = '700 22px sans-serif';
+    ctx.font = '700 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(bnFixed(mult, 2) + 'x', cx, h * 0.85);
+    ctx.textBaseline = 'top';
+    ctx.fillText(status, w / 2, 10);
 
-    ctx.fillStyle = '#f1f5f9';
-    ctx.font = '600 13px sans-serif';
-    ctx.fillText(status, cx, 24);
-
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
-    ctx.font = '500 11px sans-serif';
-    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই', cx, h - 10);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+    ctx.font = '600 11px sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই • ' + bnFixed(mult, 2) + 'x', w / 2, h - 6);
   }
 
   const loop = () => {
-    spinAngle += ctxApi.isBusy() ? 0.24 : 0.015;
-    fishWave += ctxApi.isBusy() ? 0.16 : 0.035;
-    if (ctxApi.isBusy() && GAME_MODE === 'flight') {
-      planeProgress = Math.min(0.95, planeProgress + 0.025);
+    t += 0.04;
+    wheelAngle += ctxApi.isBusy() ? 0.25 : 0.012;
+    if (ctxApi.isBusy() && STYLE === 'flight') {
+      planeT = Math.min(0.95, planeT + 0.02);
     }
-    drawScene();
+    renderFrame();
     rafId = requestAnimationFrame(loop);
   };
   loop();
@@ -237,31 +297,29 @@ export function mountGame(stage, ctxApi) {
     if (!ctxApi.trySpendBet()) return;
     ctxApi.setBusy(true);
     status = 'রাউন্ড চলছে...';
-    if (GAME_MODE === 'flight') planeProgress = 0.22;
+    if (STYLE === 'flight') planeT = 0.2;
 
-    const suits = ['A♠', 'K♦', 'Q♣', 'J♥', '10♠', '9♦'];
-    const syms = ['◆', '◈', '❖', '★', '7'];
-    cards = Array.from({ length: 5 }, () => suits[Math.floor(randFloat() * suits.length)]);
-    grid = Array.from({ length: 3 }, () =>
-      Array.from({ length: 3 }, () => syms[Math.floor(randFloat() * syms.length)])
-    );
+    const poolCards = ['A♠', 'K♦', 'Q♣', 'J♥', '10♠', 'A♥', 'K♣', 'Q♦', 'J♠', '10♥'];
+    const poolSyms = ['◆', '◈', '❖', '★', '7'];
+    cardDeck = Array.from({ length: 10 }, () => poolCards[Math.floor(randFloat() * poolCards.length)]);
+    gemCells = Array.from({ length: 9 }, () => poolSyms[Math.floor(randFloat() * poolSyms.length)]);
 
     const bet = ctxApi.getBet();
-    const delay = ctxApi.isTurbo() ? 240 : 600;
+    const wait = ctxApi.isTurbo() ? 220 : 550;
 
     timerId = setTimeout(() => {
-      const p = randFloat();
-      const chosenMult = p < 0.22 ? 0
-        : p < 0.65 ? randFixed(1.2, 2.4)
-        : p < 0.90 ? randFixed(2.5, 7.5)
+      const r = randFloat();
+      const chosenMult = r < 0.22 ? 0
+        : r < 0.65 ? randFixed(1.15, 2.5)
+        : r < 0.90 ? randFixed(2.8, 8.0)
         : randFixed(10.0, 25.0);
       mult = chosenMult;
-      if (GAME_MODE === 'flight') planeProgress = chosenMult > 0 ? 0.85 : 0.45;
+      if (STYLE === 'flight') planeT = chosenMult > 0 ? 0.88 : 0.45;
       const winAmt = Math.round(bet * chosenMult);
-      status = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
+      status = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
       ctxApi.awardWin(winAmt, chosenMult);
       ctxApi.onRoundComplete();
-    }, delay);
+    }, wait);
   }
 
   function onExit() {
