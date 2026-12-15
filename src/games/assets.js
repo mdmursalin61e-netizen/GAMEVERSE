@@ -12,7 +12,7 @@ const CAT_BADGE = {
 export function drawCardThumbnail(ctx, game) {
   const w = 171, h = 180;
   const g = ctx.createRadialGradient(w * 0.5, h * 0.24, 6, w * 0.5, h * 0.58, 148);
-  g.addColorStop(0, `${game.accent}AA`);
+  g.addColorStop(0, `${game.accent}B0`);
   g.addColorStop(0.55, game.theme);
   g.addColorStop(1, '#02140A');
   ctx.fillStyle = g;
@@ -22,7 +22,7 @@ export function drawCardThumbnail(ctx, game) {
   ctx.translate(w / 2, h * 0.42);
   for (let i = 0; i < 10; i++) {
     ctx.rotate(Math.PI / 5);
-    ctx.fillStyle = 'rgba(255, 243, 176, 0.06)';
+    ctx.fillStyle = 'rgba(255, 243, 176, 0.065)';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-14, -98);
