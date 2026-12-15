@@ -1,4 +1,19 @@
 window.addEventListener("error", (e) => {
+  const host = document.getElementById("app") || document.body;
+  host.innerHTML = `<div style="padding:18px;color:#fff;background:#0b253a;min-height:100dvh;font-family:sans-serif;">
+    <h3>লোডিং এরর ধরা পড়েছে</h3>
+    <p style="margin-top:6px;color:#93c5fd;">নিচের এররটি কপি করে দিলে এক্ষুণি ঠিক করে দিচ্ছি:</p>
+    <pre style="white-space:pre-wrap;color:#fde047;background:#04111c;padding:12px;border-radius:10px;margin-top:10px;">${(e.message || e.error || 'Unknown error')}\n${e.filename || ''}:${e.lineno || ''}</pre>
+  </div>`;
+});
+window.addEventListener("unhandledrejection", (e) => {
+  const host = document.getElementById("app") || document.body;
+  host.innerHTML = `<div style="padding:18px;color:#fff;background:#0b253a;min-height:100dvh;font-family:sans-serif;">
+    <h3>মডিউল লোড এরর ধরা পড়েছে</h3>
+    <pre style="white-space:pre-wrap;color:#fde047;background:#04111c;padding:12px;border-radius:10px;margin-top:10px;">${e.reason?.stack || e.reason?.message || e.reason}</pre>
+  </div>`;
+});
+window.addEventListener("error", (e) => {
   const app = document.getElementById("app");
   if (app && !app.dataset.ready) {
     app.innerHTML = `<div style="padding:18px;color:#fff;background:#07233b;min-height:100dvh;font-family:sans-serif;">
