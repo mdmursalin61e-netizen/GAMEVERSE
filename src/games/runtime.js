@@ -1,7 +1,7 @@
 import { START_POINTS } from './config.js';
 import { CoinShower } from './draw.js';
 
-const KEY = 'GAMEVERSE_DEMO_STORE_V4';
+const KEY = 'GAMEVERSE_DEMO_STORE_V5';
 const shower = new CoinShower(document.getElementById('fx-canvas'));
 
 class RuntimeStore {
@@ -56,12 +56,12 @@ class RuntimeStore {
       if (gameId) this.state.best[gameId] = Math.max(this.state.best[gameId] || 0, Math.round(amt));
       this.save();
     }
-    if (mult >= 20) {
+    if (mult >= 15) {
       this.playFanfare('mega');
-      shower.launch(48, `বড় ডেমো জয় ${Math.round(amt)}!`);
+      shower.launch(44, `বড় ডেমো জয় ${Math.round(amt)}!`);
     } else if (mult >= 5) {
       this.playFanfare('big');
-      shower.launch(24);
+      shower.launch(20);
     } else if (amt > 0) {
       this.playFanfare('win');
     }

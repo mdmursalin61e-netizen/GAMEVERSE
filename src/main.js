@@ -392,9 +392,7 @@ function renderGameView() {
       busy = false;
       canCashout = false;
       const b = document.getElementById('gv-start-btn');
-      if (b) {
-        b.classList.remove('cashout');
-      }
+      if (b) b.classList.remove('cashout');
       if (autoLeft > 0) {
         autoLeft -= 1;
         if (b) b.querySelector('span').textContent = autoLeft > 0 ? `অটো (${bnNum(autoLeft)})` : 'স্পিন / বাজি';
