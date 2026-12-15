@@ -394,14 +394,9 @@ function renderGameView() {
   };
 
   const activeId = currentGame.id;
-  const loader = GAME_MODULES[activeId];
-  if (typeof loader === 'function') {
-    loader().then(mod => {
-      if (!currentGame || currentGame.id !== activeId) return;
-      if (mod && typeof mod.mountGame === 'function') {
-        currentInst = mod.mountGame(stage, ctxApi);
-      }
-    }).catch(() => {});
+  const mod = GAME_MODULES[activeId];
+  if (mod && typeof mod.mountGame === 'function') {
+    currentInst = mod.mountGame(stage, ctxApi);
   }
 }
 
