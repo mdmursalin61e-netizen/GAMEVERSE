@@ -1,110 +1,60 @@
 import { draw3DPlate } from './draw.js';
 
-const CARD_THEMES = {
-  cards: {
-    bg1: '#059669', bg2: '#065F46', bg3: '#022C22',
-    badgeLeft: 'JILI', badgeTag: '1500x', emblem: '👑', sub: '♠ ♥ ♦ ♣'
-  },
-  flight: {
-    bg1: '#1E1B4B', bg2: '#312E81', bg3: '#090D16',
-    badgeLeft: 'WG', badgeTag: 'CRASH', emblem: '✈', sub: '1.00x - 100x'
-  },
-  gems: {
-    bg1: '#B45309', bg2: '#78350F', bg3: '#271200',
-    badgeLeft: 'JILI', badgeTag: '15x', emblem: '💎', sub: 'RUBY • WILD'
-  },
-  symbols: {
-    bg1: '#9D174D', bg2: '#6B21A8', bg3: '#1E0938',
-    badgeLeft: 'WG', badgeTag: '777', emblem: '777', sub: 'SCATTER • 10x'
-  },
-  reflex: {
-    bg1: '#991B1B', bg2: '#450A0A', bg3: '#180404',
-    badgeLeft: 'JILI', badgeTag: '2000x', emblem: '🥊', sub: 'RING • 2x FS'
-  },
-  'cards-pro': {
-    bg1: '#047857', bg2: '#064E3B', bg3: '#021A14',
-    badgeLeft: 'JILI', badgeTag: 'GOLD', emblem: '👑', sub: 'CROWN WILD'
-  },
-  maze: {
-    bg1: '#1E3A8A', bg2: '#0F172A', bg3: '#040814',
-    badgeLeft: 'MINI', badgeTag: 'MINE', emblem: '💎', sub: '5x5 GRID'
-  },
-  ball: {
-    bg1: '#7E22CE', bg2: '#3B0764', bg3: '#140324',
-    badgeLeft: 'MINI', badgeTag: '10x', emblem: '◉', sub: 'DROP SLOTS'
-  },
-  wheel: {
-    bg1: '#B45309', bg2: '#451A03', bg3: '#1C0A00',
-    badgeLeft: 'HOT', badgeTag: '6x', emblem: '🎡', sub: '20 SEGMENTS'
-  },
-  fishing: {
-    bg1: '#0369A1', bg2: '#0C4A6E', bg3: '#031926',
-    badgeLeft: 'FISH', badgeTag: '30x', emblem: '🦈', sub: 'OCEAN HUNT'
-  }
+const CARD_META = {
+  cards: { topLeft: 'CARD', topRight: '1x-5x', mark: '♠ ♥', sub: 'তাসের ঝড় • ফ্রি ডেমো', bgA: '#065F46', bgB: '#022C22' },
+  flight: { topLeft: 'AIR', topRight: '1.0x+', mark: '✈', sub: 'আকাশ যাত্রা • ফ্রি ডেমো', bgA: '#1E293B', bgB: '#090D16' },
+  gems: { topLeft: 'TEMPLE', topRight: '5x-15x', mark: '◆', sub: 'রত্ন ভাণ্ডার • ফ্রি ডেমো', bgA: '#78350F', bgB: '#1F0D04' },
+  symbols: { topLeft: 'REEL', topRight: '777', mark: '777', sub: 'ভাগ্য সাত • ফ্রি ডেমো', bgA: '#7F1D1D', bgB: '#260707' },
+  reflex: { topLeft: 'ARENA', topRight: 'VS', mark: '🥊', sub: 'রিং ফাইট • ফ্রি ডেমো', bgA: '#581C87', bgB: '#180629' },
+  'cards-pro': { topLeft: 'GOLD', topRight: 'WILD', mark: '♛', sub: 'তাসের ঝড় প্লাস • ফ্রি ডেমো', bgA: '#064E3B', bgB: '#021C15' },
+  maze: { topLeft: 'GRID', topRight: '5x5', mark: '❖', sub: 'গুপ্ত ধন • ফ্রি ডেমো', bgA: '#1E3A8A', bgB: '#070E24' },
+  ball: { topLeft: 'DROP', topRight: 'SLOTS', mark: '◉', sub: 'বল ড্রপ • ফ্রি ডেমো', bgA: '#4C1D95', bgB: '#14062E' },
+  wheel: { topLeft: 'WHEEL', topRight: '20x', mark: '◎', sub: 'ভাগ্যের চাকা • ফ্রি ডেমো', bgA: '#92400E', bgB: '#210C02' },
+  fishing: { topLeft: 'HOOK', topRight: 'CATCH', mark: '🎣', sub: 'মাছ ধরা • ফ্রি ডেমো', bgA: '#0C4A6E', bgB: '#031724' }
 };
 
 export function drawCardThumbnail(ctx, game) {
-  const w = 171, h = 180;
-  const t = CARD_THEMES[game.id] || {
-    bg1: game.accent, bg2: game.theme, bg3: '#031A10',
-    badgeLeft: 'GV', badgeTag: '3D', emblem: '★', sub: 'DEMO'
-  };
+  const w = 171, h = 182;
+  const m = CARD_META[game.id] || { topLeft: 'GV', topRight: '3D', mark: '★', sub: 'ফ্রি ডেমো', bgA: '#065F46', bgB: '#022C22' };
 
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, t.bg1);
-  bg.addColorStop(0.55, t.bg2);
-  bg.addColorStop(1, t.bg3);
-  ctx.fillStyle = bg;
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, m.bgA);
+  grad.addColorStop(1, m.bgB);
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.36, 4, w * 0.5, h * 0.42, 92);
-  glow.addColorStop(0, 'rgba(255, 247, 194, 0.34)');
-  glow.addColorStop(0.6, 'rgba(250, 204, 21, 0.08)');
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.24)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
 
-  ctx.save();
-  ctx.translate(w * 0.5, h * 0.44);
-  for (let i = 0; i < 12; i++) {
-    ctx.rotate(Math.PI / 6);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-9, -95);
-    ctx.lineTo(9, -95);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-
-  draw3DPlate(ctx, 8, 8, 42, 18, 6, ['#FEF08A', '#F59E0B', '#92400E'], false);
-  ctx.fillStyle = '#1E1000';
-  ctx.font = '900 10px sans-serif';
+  draw3DPlate(ctx, 10, 10, 44, 18, 5, ['#334155', '#1E293B', '#0F172A'], false);
+  ctx.fillStyle = '#FEF08A';
+  ctx.font = '800 9px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(t.badgeLeft, 29, 20);
+  ctx.fillText(m.topLeft, 32, 22);
 
-  draw3DPlate(ctx, w - 52, 8, 44, 18, 6, ['#F87171', '#DC2626', '#7F1D1D'], false);
+  draw3DPlate(ctx, w - 54, 10, 44, 18, 5, ['#991B1B', '#7F1D1D', '#450A0A'], false);
   ctx.fillStyle = '#FFFBEB';
-  ctx.font = '900 9px sans-serif';
-  ctx.fillText(t.badgeTag, w - 30, 20);
+  ctx.font = '800 9px sans-serif';
+  ctx.fillText(m.topRight, w - 32, 22);
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-  ctx.shadowBlur = 12;
+  const ring = ctx.createRadialGradient(w * 0.5, 76, 4, w * 0.5, 76, 42);
+  ring.addColorStop(0, 'rgba(254, 240, 138, 0.28)');
+  ring.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = ring;
+  ctx.beginPath();
+  ctx.arc(w * 0.5, 76, 42, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.fillStyle = '#FFF7C2';
-  ctx.font = t.emblem === '777' ? 'italic 900 32px Georgia, serif' : '900 42px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(t.emblem, w * 0.5, 92);
+  ctx.font = m.mark.length >= 3 ? 'italic 900 28px Georgia, serif' : '900 34px sans-serif';
+  ctx.fillText(m.mark, w * 0.5, 86);
 
-  ctx.shadowBlur = 6;
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 16px "Hind Siliguri", sans-serif';
-  ctx.fillText(game.title, w * 0.5, 126);
+  ctx.fillText(game.title, w * 0.5, 128);
 
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#FEF08A';
-  ctx.font = '800 10px "Hind Siliguri", sans-serif';
-  ctx.fillText(`${t.sub} • ফ্রি ডেমো`, w * 0.5, 145);
-  ctx.restore();
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = '700 10px "Hind Siliguri", sans-serif';
+  ctx.fillText(m.sub, w * 0.5, 148);
 }

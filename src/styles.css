@@ -18,7 +18,7 @@
 }
 body {
   min-height: 100dvh;
-  background: radial-gradient(circle at 50% 0%, #168049 0%, #05331B 58%, #02170C 100%);
+  background: radial-gradient(circle at 50% 0%, #146E40 0%, #052E18 60%, #02140A 100%);
   color: var(--text-main);
   font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
   display: flex;
@@ -42,118 +42,117 @@ body {
   width: 100%;
   max-width: 430px;
   min-height: 100dvh;
-  background: linear-gradient(180deg, #0A6537 0%, #053F22 55%, #032614 100%);
-  box-shadow: 0 0 48px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 247, 194, 0.32), inset 0 0 0 1px rgba(250, 204, 21, 0.25);
+  background: linear-gradient(180deg, #095C32 0%, #04361D 58%, #021F10 100%);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 247, 194, 0.28), inset 0 0 0 1px rgba(250, 204, 21, 0.22);
   display: flex;
   flex-direction: column;
 }
 .gv-header {
-  height: 60px;
-  padding: 0 12px;
+  height: 58px;
+  padding: 0 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(180deg, #0E8247 0%, #064B28 100%);
-  border-bottom: 1px solid rgba(255, 247, 194, 0.22);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, #0C7540 0%, #054223 100%);
+  border-bottom: 1px solid rgba(255, 247, 194, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
   position: sticky;
   top: 0;
   z-index: 20;
 }
-.gv-left-group { display: flex; align-items: center; gap: 8px; }
-.gv-menu-btn { background: none; border: none; color: #ECFDF5; font-size: 20px; cursor: pointer; padding: 4px; }
+.gv-left-group { display: flex; align-items: center; gap: 7px; }
+.gv-menu-btn { background: none; border: none; color: #ECFDF5; font-size: 19px; cursor: pointer; padding: 4px; }
 .gv-brand { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .gv-brand-name {
-  font-size: 21px; font-weight: 900; font-style: italic;
-  background: linear-gradient(180deg, #FFF7C2 0%, #FACC15 55%, #EA580C 100%);
+  font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.4px;
+  background: linear-gradient(180deg, #FFF7C2 0%, #FACC15 55%, #D97706 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
 }
 .gv-header-right { display: flex; align-items: center; gap: 6px; }
 .gv-points {
-  padding: 5px 9px; border-radius: 8px;
-  background: rgba(0, 0, 0, 0.36);
-  border: 1px solid rgba(250, 204, 21, 0.75);
+  padding: 5px 8px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(250, 204, 21, 0.72);
   color: #FFF3B0; font-weight: 800; font-size: 12px;
 }
 .gv-btn-outline {
-  padding: 6px 9px; border-radius: 8px;
+  padding: 6px 8px; border-radius: 8px;
   border: 1.5px solid #4ADE80;
-  background: rgba(74, 222, 128, 0.2);
-  color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: rgba(74, 222, 128, 0.18);
+  color: #FFFFFF; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
 }
 .gv-btn-yellow {
   position: relative;
-  padding: 6px 10px; border-radius: 8px; border: 1px solid #FFF7C2;
+  padding: 6px 9px; border-radius: 8px; border: 1px solid #FFF7C2;
   background: linear-gradient(180deg, #FEF08A 0%, #FACC15 65%, #D97706 100%);
-  color: #1E1000; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+  color: #1E1000; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
 }
 .gv-badge-top {
   position: absolute; top: -7px; right: -5px;
   background: #10B981; color: #FFFFFF; font-size: 9px; font-weight: 900;
   padding: 1px 4px; border-radius: 6px;
 }
-.gv-main { flex: 1; padding: 10px 10px 86px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.gv-main { flex: 1; padding: 10px 10px 84px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .gv-hero-banner {
-  border-radius: 16px; padding: 14px;
-  background: linear-gradient(135deg, #095D32 0%, #108C4E 55%, #05361D 100%);
-  border: 1.5px solid rgba(250, 204, 21, 0.62);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.25), 0 10px 20px rgba(0, 0, 0, 0.5);
+  border-radius: 16px; padding: 13px;
+  background: linear-gradient(135deg, #08542D 0%, #0E7A43 58%, #042E19 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.58);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.22), 0 8px 18px rgba(0, 0, 0, 0.48);
   margin-bottom: 8px;
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
-.gv-hero-tag { font-size: 15px; font-weight: 900; color: #FACC15; }
-.gv-hero-sub { font-size: 15px; font-weight: 900; color: #FFFFFF; margin-top: 2px; }
+.gv-hero-tag { font-size: 14px; font-weight: 900; color: #FACC15; }
+.gv-hero-sub { font-size: 14px; font-weight: 900; color: #FFFFFF; margin-top: 2px; }
 .gv-hero-desc { font-size: 12px; color: #DCFCE7; margin-top: 2px; }
 .gv-hero-pill {
   display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
   background: rgba(6, 78, 42, 0.92); border: 1px solid #4ADE80; font-size: 11px; font-weight: 800; color: #FEF08A;
 }
 .gv-vip-medal {
-  width: 74px; height: 74px; border-radius: 18px; flex-shrink: 0;
+  width: 72px; height: 72px; border-radius: 16px; flex-shrink: 0;
   background: linear-gradient(145deg, #FFF7C2, #FACC15 55%, #B45309);
   color: #271200; display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-weight: 900; border: 1.5px solid #FFF7C2;
-  box-shadow: inset 0 2px 5px rgba(255,255,255,0.75), 0 8px 16px rgba(0,0,0,0.55);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), 0 8px 16px rgba(0,0,0,0.5);
 }
 .gv-ticker {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 7px 10px; border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255,255,255,0.08);
   margin-bottom: 10px; font-size: 12px; color: #ECFDF5;
 }
-.gv-mail-badge { position: relative; color: #4ADE80; font-size: 16px; }
+.gv-mail-badge { position: relative; color: #4ADE80; font-size: 15px; }
 .gv-mail-badge span {
   position: absolute; top: -6px; right: -7px; background: #EF4444; color: #fff;
   font-size: 9px; font-weight: 900; padding: 0 4px; border-radius: 99px;
 }
 .gv-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .gv-cat-btn {
-  background: rgba(0,0,0,0.18); border: 1px solid transparent; color: #D1FAE5; cursor: pointer;
+  background: rgba(0,0,0,0.2); border: 1px solid transparent; color: #D1FAE5; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px;
-  font-family: inherit; font-size: 12px; font-weight: 700; transition: transform 0.12s ease;
+  font-family: inherit; font-size: 12px; font-weight: 700; transition: transform 0.1s ease;
 }
 .gv-cat-btn.active {
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.26), rgba(217, 119, 6, 0.14));
-  color: #FEF08A; border-color: rgba(250,204,21,0.65);
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.24), rgba(217, 119, 6, 0.12));
+  color: #FEF08A; border-color: rgba(250,204,21,0.6);
 }
-.gv-cat-icon { font-size: 24px; }
+.gv-cat-icon { font-size: 20px; font-weight: 900; color: #FEF08A; }
 .gv-jackpot-box {
-  border-radius: 16px; padding: 12px 10px 14px; margin-bottom: 12px;
-  background: linear-gradient(180deg, #0C7540 0%, #053E21 100%);
-  border: 1.5px solid rgba(250, 204, 21, 0.58);
+  border-radius: 16px; padding: 11px 10px 13px; margin-bottom: 12px;
+  background: linear-gradient(180deg, #0A6637 0%, #04361C 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
   text-align: center; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
 }
 .gv-jackpot-title {
-  font-size: 26px; font-weight: 900; line-height: 1.05;
-  background: linear-gradient(180deg, #FFF7C2 0%, #FACC15 55%, #EA580C 100%);
+  font-size: 24px; font-weight: 900; line-height: 1.05;
+  background: linear-gradient(180deg, #FFF7C2 0%, #FACC15 55%, #D97706 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .gv-jackpot-bar {
   margin-top: 6px; padding: 6px 10px; border-radius: 10px;
-  background: linear-gradient(90deg, #991B1B 0%, #EF4444 50%, #991B1B 100%);
+  background: linear-gradient(90deg, #7F1D1D 0%, #DC2626 50%, #7F1D1D 100%);
   border: 1.5px solid #FACC15;
-  color: #FFFFFF; font-size: 22px; font-weight: 900; letter-spacing: 0.6px;
+  color: #FFFFFF; font-size: 20px; font-weight: 900; letter-spacing: 0.5px;
 }
 .gv-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .gv-sec-title { font-size: 16px; font-weight: 900; color: #FFFFFF; }
@@ -167,76 +166,76 @@ body {
 }
 @media (max-width: 389px) { .gv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .gv-card {
-  width: 100%; height: 228px; border-radius: 18px; border: 2px solid #FACC15;
-  background: linear-gradient(180deg, #0F7E46 0%, #05351C 100%);
-  box-shadow: inset 0 2px 4px rgba(255,243,176,0.32), 0 8px 18px rgba(0,0,0,0.58);
+  width: 100%; height: 228px; border-radius: 16px; border: 2px solid #FACC15;
+  background: linear-gradient(180deg, #0C6B3A 0%, #042E18 100%);
+  box-shadow: inset 0 1px 3px rgba(255,243,176,0.28), 0 8px 18px rgba(0,0,0,0.58);
   overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
-  transition: transform 0.1s ease; will-change: transform;
+  transition: transform 0.08s ease; will-change: transform;
 }
-.gv-card:active { transform: scale(0.95); }
+.gv-card:active { transform: scale(0.96); }
 .gv-card-art { flex: 1; position: relative; overflow: hidden; }
 .gv-card-art canvas { width: 100%; height: 100%; display: block; }
 .gv-card-ribbon {
-  height: 48px; padding: 0 9px;
-  background: linear-gradient(180deg, #0C6237 0%, #042C17 100%);
-  border-top: 1.5px solid rgba(250, 204, 21, 0.52);
+  height: 46px; padding: 0 9px;
+  background: linear-gradient(180deg, #0A5730 0%, #032413 100%);
+  border-top: 1.5px solid rgba(250, 204, 21, 0.5);
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
 }
 .gv-card-title { font-size: 14px; font-weight: 800; color: #FFFBEB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gv-fav-btn {
-  width: 30px; height: 30px; border-radius: 8px;
+  width: 28px; height: 28px; border-radius: 8px;
   border: 1px solid rgba(250, 204, 21, 0.45);
-  background: rgba(255,255,255,0.08); color: #CBD5E1; font-size: 16px; cursor: pointer; flex-shrink: 0;
+  background: rgba(255,255,255,0.08); color: #CBD5E1; font-size: 15px; cursor: pointer; flex-shrink: 0;
 }
 .gv-fav-btn.active { color: #FACC15; border-color: #FACC15; background: rgba(250,204,21,0.22); }
 .gv-nav {
-  position: fixed; bottom: 0; width: 100%; max-width: 430px; height: 70px;
-  background: linear-gradient(180deg, #0C7540 0%, #04341B 100%);
-  border-top: 1px solid rgba(255, 243, 176, 0.22);
-  box-shadow: 0 -6px 16px rgba(0,0,0,0.44);
+  position: fixed; bottom: 0; width: 100%; max-width: 430px; height: 68px;
+  background: linear-gradient(180deg, #0A6637 0%, #032B16 100%);
+  border-top: 1px solid rgba(255, 243, 176, 0.2);
+  box-shadow: 0 -6px 16px rgba(0,0,0,0.45);
   display: grid; grid-template-columns: repeat(5, 1fr); z-index: 25;
 }
 .gv-nav-btn {
   position: relative; background: none; border: none; color: #A7F3D0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   cursor: pointer; font-family: inherit;
 }
 .gv-nav-btn.active { color: #FACC15; font-weight: 800; }
-.gv-nav-icon { font-size: 20px; }
+.gv-nav-icon { font-size: 18px; font-weight: 900; }
 .gv-nav-label { font-size: 11px; font-weight: 700; }
 .gv-nav-pill {
   position: absolute; top: 3px; right: 6px;
   background: #EF4444; color: #fff; font-size: 9px; font-weight: 900;
   padding: 1px 4px; border-radius: 6px;
 }
-.gv-game-view { flex: 1; display: flex; flex-direction: column; padding: 10px 12px 14px; gap: 8px; }
+.gv-game-view { flex: 1; display: flex; flex-direction: column; padding: 9px 11px 12px; gap: 7px; }
 .gv-game-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .gv-mini-btn {
-  padding: 6px 10px; border-radius: 10px;
-  border: 1.5px solid rgba(250,204,21,0.55);
-  background: linear-gradient(180deg, #0F8448, #064425);
+  padding: 6px 9px; border-radius: 10px;
+  border: 1.5px solid rgba(250,204,21,0.52);
+  background: linear-gradient(180deg, #0D7540, #053B1F);
   color: #FFF3B0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.gv-game-name { font-size: 16px; font-weight: 900; color: #FFF3B0; text-align: center; }
+.gv-game-name { font-size: 15px; font-weight: 900; color: #FFF3B0; text-align: center; }
 .gv-stage {
-  flex: 1; min-height: 360px; border-radius: 18px;
-  border: 2px solid #FACC15; background: #052817;
-  box-shadow: inset 0 2px 8px rgba(255,255,255,0.16), 0 8px 20px rgba(0,0,0,0.7);
+  flex: 1; min-height: 356px; border-radius: 16px;
+  border: 2px solid #FACC15; background: #052314;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.14), 0 8px 20px rgba(0,0,0,0.7);
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .gv-win-bar {
-  height: 38px; border-radius: 12px;
-  background: linear-gradient(180deg, #0D743F, #053A1F);
-  border: 1.5px solid rgba(250,204,21,0.55);
-  display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px;
+  height: 36px; border-radius: 12px;
+  background: linear-gradient(180deg, #0B6336, #04311A);
+  border: 1.5px solid rgba(250,204,21,0.52);
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px;
 }
-.gv-win-bar strong { color: #FACC15; font-size: 18px; }
-.gv-win-bar.glow { box-shadow: 0 0 18px rgba(250,204,21,0.82); border-color: #FFF7C2; }
+.gv-win-bar strong { color: #FACC15; font-size: 17px; }
+.gv-win-bar.glow { box-shadow: 0 0 16px rgba(250,204,21,0.78); border-color: #FFF7C2; }
 .gv-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .gv-bet-panel {
-  background: linear-gradient(180deg, #0C6B3A, #05381E);
-  border: 1.5px solid rgba(250,204,21,0.45); border-radius: 14px;
+  background: linear-gradient(180deg, #0A5E33, #042F19);
+  border: 1.5px solid rgba(250,204,21,0.42); border-radius: 14px;
   padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
 .gv-bet-lbl { font-size: 11px; color: #D1FAE5; }
@@ -249,27 +248,27 @@ body {
 }
 .gv-bet-val { font-weight: 800; font-size: 15px; color: #FFF3B0; min-width: 28px; text-align: center; }
 .gv-start-btn {
-  width: 88px; height: 88px; border-radius: 50%;
+  width: 84px; height: 84px; border-radius: 50%;
   border: 3px solid #FEF08A;
   background: radial-gradient(circle at 35% 25%, #FDE047 0%, #FACC15 52%, #CA8A04 100%);
-  box-shadow: inset 0 4px 8px rgba(255,255,255,0.65), 0 8px 20px rgba(250,204,21,0.42);
-  color: #1E1000; font-family: inherit; font-weight: 900; font-size: 15px;
+  box-shadow: inset 0 3px 7px rgba(255,255,255,0.6), 0 8px 18px rgba(250,204,21,0.38);
+  color: #1E1000; font-family: inherit; font-weight: 900; font-size: 14px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  cursor: pointer; transition: transform 0.1s ease; will-change: transform;
+  cursor: pointer; transition: transform 0.08s ease; will-change: transform;
 }
-.gv-start-btn:active { transform: scale(0.93); }
+.gv-start-btn:active { transform: scale(0.94); }
 .gv-start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .gv-side-btns { display: flex; flex-direction: column; gap: 6px; }
 .gv-chip-btn {
   padding: 7px 8px; border-radius: 10px;
-  border: 1.5px solid rgba(250,204,21,0.45);
-  background: linear-gradient(180deg, #0C6B3A, #05381E);
+  border: 1.5px solid rgba(250,204,21,0.42);
+  background: linear-gradient(180deg, #0A5E33, #042F19);
   color: #ECFDF5; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .gv-chip-btn.active { border-color: #FACC15; background: linear-gradient(180deg, #78350F, #451A03); color: #FEF08A; }
 .gv-panel {
-  background: linear-gradient(180deg, #0D723E, #063C20);
-  border: 1.5px solid rgba(250,204,21,0.45); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  background: linear-gradient(180deg, #0B6336, #05331B);
+  border: 1.5px solid rgba(250,204,21,0.42); border-radius: 16px; padding: 14px; margin-bottom: 12px;
 }
 .gv-panel h3 { color: #FACC15; font-size: 15px; margin-bottom: 8px; }
 .gv-panel p, .gv-panel li { font-size: 13px; line-height: 1.55; color: #ECFDF5; }
@@ -291,6 +290,6 @@ body {
 .gv-modal {
   width: 100%; max-width: 390px; max-height: 80dvh; overflow-y: auto;
   border-radius: 18px; border: 2px solid #FACC15;
-  background: linear-gradient(180deg, #0D723E, #05331B); padding: 16px;
+  background: linear-gradient(180deg, #0B6336, #042C17); padding: 16px;
 }
 .hidden { display: none !important; }
