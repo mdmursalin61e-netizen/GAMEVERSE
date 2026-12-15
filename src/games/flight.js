@@ -15,7 +15,7 @@ export function mountGame(stage, ctxApi) {
   let mult = 1.31;
   let progress = 0.28;
   let status = 'AVIATOR • ফ্রি ডেমো';
-  let raysAngle = 0;
+  let rayRot = 0;
 
   const resize = () => {
     const rect = stage.getBoundingClientRect();
@@ -34,17 +34,18 @@ export function mountGame(stage, ctxApi) {
     const h = canvas.clientHeight || 380;
     ctx.clearRect(0, 0, w, h);
 
-    // ডার্ক গ্রিন রেডিয়াল ব্যাকগ্রাউন্ড ও হালকা রে
-    const radBg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, Math.max(w, h) * 0.75);
-    radBg.addColorStop(0, '#14532d');
-    radBg.addColorStop(0.55, '#052e16');
-    radBg.addColorStop(1, '#020617');
-    ctx.fillStyle = radBg;
+    // ডার্ক গ্রিন রেডিয়াল ব্যাকগ্রাউন্ড
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, Math.max(w, h) * 0.75);
+    bg.addColorStop(0, '#14532d');
+    bg.addColorStop(0.55, '#052e16');
+    bg.addColorStop(1, '#020617');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
+    // রেডিয়াল রশ্মি
     ctx.save();
     ctx.translate(w * 0.5, h * 0.46);
-    ctx.rotate(raysAngle);
+    ctx.rotate(rayRot);
     for (let i = 0; i < 16; i++) {
       const a = (i * Math.PI * 2) / 16;
       ctx.fillStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.05)' : 'rgba(0, 0, 0, 0.14)';
@@ -79,7 +80,7 @@ export function mountGame(stage, ctxApi) {
     const endX = originX + (rightX - originX - 24) * p;
     const endY = originY - (originY - topY - 22) * Math.pow(p, 1.15);
 
-    // লাল কার্ভের নিচের শেড
+    // লাল কার্ভের নিচের ফিল
     ctx.fillStyle = 'rgba(225, 29, 72, 0.34)';
     ctx.beginPath();
     ctx.moveTo(originX, originY);
@@ -88,7 +89,7 @@ export function mountGame(stage, ctxApi) {
     ctx.closePath();
     ctx.fill();
 
-    // লাল ট্র্যাজেক্টরি কার্ভ
+    // লাল কার্ভ
     ctx.strokeStyle = '#e11d48';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
@@ -104,14 +105,12 @@ export function mountGame(stage, ctxApi) {
     ctx.beginPath();
     ctx.ellipse(0, 0, 24, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    // টেইল ও উইং
     ctx.beginPath();
     ctx.moveTo(-16, -2);
     ctx.lineTo(-24, -14);
     ctx.lineTo(-9, -3);
     ctx.closePath();
     ctx.fill();
-
     ctx.beginPath();
     ctx.moveTo(-2, 0);
     ctx.lineTo(-10, -16);
@@ -120,14 +119,13 @@ export function mountGame(stage, ctxApi) {
     ctx.fill();
     ctx.restore();
 
-    // মাঝখানে বড় সাদা গুণক
+    // বড় সাদা গুণক
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 36px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(bnFixed(mult, 2) + 'x', w * 0.5, h * 0.44);
 
-    // ওপর ও নিচের স্ট্যাটাস
     ctx.fillStyle = '#fef08a';
     ctx.font = '700 12px sans-serif';
     ctx.textAlign = 'center';
@@ -141,7 +139,7 @@ export function mountGame(stage, ctxApi) {
   }
 
   const loop = () => {
-    raysAngle += ctxApi.isBusy() ? 0.025 : 0.004;
+    rayRot += ctxApi.isBusy() ? 0.025 : 0.004;
     if (ctxApi.isBusy()) {
       progress = Math.min(0.92, progress + 0.018);
       mult = Number((1 + progress * 4.2).toFixed(2));
