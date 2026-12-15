@@ -1,199 +1,171 @@
-import { randFloat, bnNum } from './random.js';
-import { createHiDPICanvas } from './draw.js';
-import { runtime } from './runtime.js';
-
-const FISH_TYPES = [
-  { name: 'রুই', mult: 1.4, size: 1.0, body1: '#94A3B8', body2: '#475569', speed: 1.1 },
-  { name: 'কাতলা', mult: 2.2, size: 1.25, body1: '#60A5FA', body2: '#1D4ED8', speed: 0.9 },
-  { name: 'চিংড়ি/বড় মাছ', mult: 3.5, size: 1.45, body1: '#FBBF24', body2: '#B45309', speed: 0.75 },
-  { name: 'গোল্ডেন মার্লিন', mult: 6.0, size: 1.75, body1: '#FDE047', body2: '#D97706', speed: 0.6 }
-];
+import { randFloat, randInt, bnNum, bnFixed } from './random.js';
 
 export function mountGame(stage, ctxApi) {
-  let alive = true, rafId = null, busy = false;
-  stage.style.background = 'linear-gradient(180deg, #082F49 0%, #062136 55%, #03111E 100%)';
-
-  const infoBar = document.createElement('div');
-  infoBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 10px;background:rgba(2,13,23,0.75);border-bottom:1px solid rgba(56,189,248,0.3);font-size:11px;font-weight:800;color:#BAE6FD;';
-  infoBar.innerHTML = '<span>বর্শি নিক্ষেপ করে বড় মাছ ধরুন</span><span style="color:#FDE047;">গুণক: 1.4x - 6.0x</span>';
-  stage.appendChild(infoBar);
-
-  const canvas = createHiDPICanvas(374, 346);
+  stage.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
   stage.appendChild(canvas);
   const ctx = canvas.getContext('2d');
 
-  const fishes = Array.from({ length: 6 }, (_, i) => {
-    const t = FISH_TYPES[i % FISH_TYPES.length];
-    return {
-      ...t,
-      x: 40 + i * 52,
-      y: 125 + (i % 3) * 62,
-      dir: i % 2 === 0 ? 1 : -1,
-      caught: false
-    };
-  });
+  let rafId = 0;
+  let timerId = 0;
+  let mult = 1.0;
+  let statusText = '';
+  let angle = 0;
+  let planeY = 0.55;
+  let fishOffset = 0;
 
-  let hookState = 'IDLE'; // IDLE | CASTING | REELING
-  let hookX = 187, hookY = 72, targetFish = null;
-
-  function drawRealisticFish(f, t) {
-    ctx.save();
-    ctx.translate(f.x, f.y);
-    if (f.dir < 0) ctx.scale(-1, 1);
-    const s = f.size;
-    const wag = Math.sin(t * 0.008 + f.x * 0.03) * 5;
-
-    ctx.fillStyle = f.body2;
-    ctx.beginPath();
-    ctx.moveTo(-18 * s, 0);
-    ctx.lineTo(-32 * s, -12 * s + wag);
-    ctx.lineTo(-28 * s, 0);
-    ctx.lineTo(-32 * s, 12 * s + wag);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(-4 * s, -9 * s);
-    ctx.lineTo(6 * s, -17 * s);
-    ctx.lineTo(12 * s, -8 * s);
-    ctx.closePath();
-    ctx.fill();
-
-    const g = ctx.createLinearGradient(0, -11 * s, 0, 11 * s);
-    g.addColorStop(0, f.body1);
-    g.addColorStop(1, f.body2);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 21 * s, 10.5 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(4 * s, 0, 7 * s, -0.8, 0.8);
-    ctx.stroke();
-
-    ctx.fillStyle = '#0F172A';
-    ctx.beginPath();
-    ctx.arc(13 * s, -2.5 * s, 2.3 * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(13.7 * s, -3.2 * s, 0.9 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
-    ctx.fillStyle = '#E0F2FE';
-    ctx.font = '800 10px "Hind Siliguri", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${f.name} ${bnNum(f.mult)}x`, f.x, f.y + 18 * s);
-  }
-
-  function render(now = 0) {
+  const resize = () => {
+    const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.round(rect.width || 360));
+    const h = Math.max(220, Math.round(rect.height || 300));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 374, 346);
+  };
+  resize();
+  window.addEventListener('resize', resize);
 
-    const water = ctx.createLinearGradient(0, 56, 0, 346);
-    water.addColorStop(0, '#0284C7');
-    water.addColorStop(0.45, '#075985');
-    water.addColorStop(1, '#042F4A');
-    ctx.fillStyle = water;
-    ctx.fillRect(0, 56, 374, 290);
+  const drawScene = () => {
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 300;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#042f1e');
+    bg.addColorStop(0.55, '#064e3b');
+    bg.addColorStop(1, '#021b12');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = '#38BDF8';
-    ctx.fillRect(0, 54, 374, 4);
-
-    for (const f of fishes) {
-      if (!f.caught) drawRealisticFish(f, now);
+    // সূক্ষ্ম মেটালিক গ্রিড ও রিং
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 24; x < w; x += 36) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 24; y < h; y += 36) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(187, 0);
-    ctx.lineTo(hookX, hookY);
-    ctx.stroke();
+    const cx = w / 2;
+    const cy = h * 0.48;
+    const r = Math.min(w, h) * 0.25;
 
-    ctx.strokeStyle = '#FACC15';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(hookX - 3, hookY + 3, 4.5, 0, Math.PI * 1.15);
-    ctx.stroke();
-
-    if (targetFish) {
-      targetFish.x = hookX;
-      targetFish.y = hookY + 12;
-      drawRealisticFish(targetFish, now);
-    }
-  }
-
-  function loop(now) {
-    if (!alive) return;
-    for (const f of fishes) {
-      if (f.caught) continue;
-      f.x += f.dir * f.speed;
-      if (f.x < 34) { f.x = 34; f.dir = 1; }
-      if (f.x > 340) { f.x = 340; f.dir = -1; }
-    }
-
-    if (hookState === 'CASTING') {
-      hookY += 6.5;
-      for (const f of fishes) {
-        if (!f.caught && Math.hypot(f.x - hookX, f.y - hookY) < 26 * f.size) {
-          targetFish = f;
-          f.caught = true;
-          hookState = 'REELING';
-          runtime.playSfx('hit');
-          break;
-        }
+    if ('' === 'wheel') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i * Math.PI * 2) / segs;
+        const a1 = ((i + 1) * Math.PI * 2) / segs;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#0f766e';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
-      if (hookY >= 312) hookState = 'REELING';
-    } else if (hookState === 'REELING') {
-      hookY -= 6;
-      if (hookY <= 66) {
-        hookY = 66;
-        hookState = 'IDLE';
-        const bet = ctxApi.getBet();
-        if (targetFish) {
-          const win = Math.round(bet * targetFish.mult);
-          ctxApi.awardWin(win, targetFish.mult);
-          setTimeout(() => {
-            if (!alive) return;
-            targetFish.caught = false;
-            targetFish.y = 140 + Math.random() * 140;
-            targetFish = null;
-          }, 600);
-        } else {
-          ctxApi.awardWin(0, 0);
-        }
-        busy = false;
-        ctxApi.onRoundComplete();
-      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.restore();
+    } else if ('' === 'flight') {
+      const py = h * planeY;
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(24, h * 0.78);
+      ctx.quadraticCurveTo(cx, py + 24, w - 36, py);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(w - 22, py);
+      ctx.lineTo(w - 56, py - 10);
+      ctx.lineTo(w - 50, py);
+      ctx.lineTo(w - 56, py + 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if ('' === 'fishing') {
+      const fx = cx + Math.sin(fishOffset) * (w * 0.22);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(fx, cy, 34, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 32, cy);
+      ctx.lineTo(fx - 48, cy - 12);
+      ctx.lineTo(fx - 48, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - r, cy - r * 0.72, r * 2, r * 1.44);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fillRect(cx - r + 4, cy - r * 0.72 + 4, r * 2 - 8, r * 1.44 - 8);
     }
 
-    render(now);
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '700 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(bnFixed(mult, 2) + 'x', cx, h * 0.85);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText(statusText, cx, 26);
+
+    ctx.fillStyle = 'rgba(254,240,138,0.85)';
+    ctx.font = '500 11px sans-serif';
+    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই', cx, h - 10);
+  };
+
+  const loop = () => {
+    angle += ctxApi.isBusy() ? 0.22 : 0.012;
+    fishOffset += ctxApi.isBusy() ? 0.14 : 0.03;
+    drawScene();
     rafId = requestAnimationFrame(loop);
+  };
+  loop();
+
+  function startRound() {
+    if (ctxApi.isBusy()) return;
+    if (!ctxApi.trySpendBet()) return;
+    ctxApi.setBusy(true);
+    statusText = 'রাউন্ড চলছে...';
+    const bet = ctxApi.getBet();
+    const delay = ctxApi.isTurbo() ? 260 : 650;
+
+    timerId = setTimeout(() => {
+      const roll = randFloat();
+      const chosenMult = roll < 0.22 ? 0
+        : roll < 0.62 ? randFixed(1.2, 2.2)
+        : roll < 0.88 ? randFixed(2.5, 6.0)
+        : randFixed(10.0, 25.0);
+      mult = chosenMult;
+      planeY = 0.26 + randFloat() * 0.35;
+      const winAmt = Math.round(bet * chosenMult);
+      statusText = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
+      ctxApi.awardWin(winAmt, chosenMult);
+      ctxApi.onRoundComplete();
+    }, delay);
   }
 
-  const launchHook = () => {
-    if (!alive || busy || ctxApi.isBusy()) return;
-    if (!ctxApi.trySpendBet()) return;
-    busy = true;
-    ctxApi.setBusy(true);
-    hookX = 65 + randFloat() * 244;
-    hookY = 68;
-    targetFish = null;
-    hookState = 'CASTING';
-    runtime.playSfx('spin');
-  };
+  function randFixed(min, max) {
+    return Number((min + randFloat() * (max - min)).toFixed(2));
+  }
 
-  canvas.addEventListener('click', launchHook);
-  rafId = requestAnimationFrame(loop);
+  function onExit() {
+    clearTimeout(timerId);
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+  }
 
-  return {
-    startRound: launchHook,
-    onExit() { alive = false; if (rafId) cancelAnimationFrame(rafId); }
-  };
+  return { startRound, onExit };
 }

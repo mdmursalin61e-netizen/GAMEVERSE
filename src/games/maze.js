@@ -1,88 +1,171 @@
-import { randInt, bnFixed } from './random.js';
-import { runtime } from './runtime.js';
+import { randFloat, randInt, bnNum, bnFixed } from './random.js';
 
 export function mountGame(stage, ctxApi) {
-  let alive = true, active = false, bombsCount = 3, betAmt = 0;
-  let bombs = new Set(), opened = new Set();
-  stage.style.background = 'radial-gradient(circle at 50% 20%, #1E293B, #090D16 88%)';
+  stage.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
 
-  const topBar = document.createElement('div');
-  topBar.style.cssText = 'display:flex;gap:6px;align-items:center;padding:6px;flex-wrap:wrap;justify-content:center;';
-  [3, 5, 10].forEach(n => {
-    const b = document.createElement('button');
-    b.textContent = `বোমা ${n}`;
-    b.style.cssText = 'padding:5px 10px;border-radius:8px;border:1px solid #FFC940;background:linear-gradient(180deg,#334155,#0F172A);color:#FFF3B0;font-weight:800;cursor:pointer;';
-    b.onclick = () => { if (!active) { bombsCount = n; runtime.playSfx('tick'); drawBoard(); } };
-    topBar.appendChild(b);
-  });
-  const cashBtn = document.createElement('button');
-  cashBtn.textContent = 'তুলে নিন'; cashBtn.disabled = true;
-  cashBtn.style.cssText = 'padding:5px 12px;border-radius:8px;border:1.5px solid #FFF3B0;background:linear-gradient(180deg,#4ADE80,#15803D);color:#052E16;font-weight:900;cursor:pointer;';
-  topBar.appendChild(cashBtn); stage.appendChild(topBar);
+  let rafId = 0;
+  let timerId = 0;
+  let mult = 1.0;
+  let statusText = '';
+  let angle = 0;
+  let planeY = 0.55;
+  let fishOffset = 0;
 
-  const gridEl = document.createElement('div');
-  gridEl.style.cssText = 'display:grid;grid-template-columns:repeat(5,64px);gap:4px;padding:6px;transition:transform 0.08s ease;';
-  stage.appendChild(gridEl);
-
-  function currentMult() {
-    const k = opened.size; if (k === 0) return 1;
-    let prod = 0.95;
-    for (let i = 0; i < k; i++) prod *= (25 - i) / (25 - bombsCount - i);
-    return prod;
-  }
-
-  function endRound(won) {
-    active = false; cashBtn.disabled = true;
-    if (!won) runtime.playSfx('bomb');
-    else runtime.playSfx('hit');
-    const m = won ? currentMult() : 0;
-    ctxApi.awardWin(Math.round(betAmt * m), m);
-    drawBoard(true);
-    if (!won) {
-      gridEl.style.transform = 'translateX(4px)';
-      setTimeout(() => { gridEl.style.transform = 'translateX(-4px)'; }, 60);
-      setTimeout(() => { gridEl.style.transform = 'none'; }, 120);
-    }
-    ctxApi.onRoundComplete();
-  }
-
-  cashBtn.onclick = () => { if (active && opened.size > 0) endRound(true); };
-
-  function drawBoard(revealAll = false) {
-    gridEl.innerHTML = '';
-    for (let idx = 0; idx < 25; idx++) {
-      const tile = document.createElement('button');
-      tile.style.cssText = 'width:64px;height:64px;border-radius:10px;border:1.5px solid #FFC940;font-size:20px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#64748B,#1E293B);color:#FFF3B0;box-shadow:inset 0 2px 3px rgba(255,255,255,0.22),0 4px 9px rgba(0,0,0,0.5);';
-      const isOpen = opened.has(idx) || (revealAll && bombs.has(idx));
-      if (isOpen) {
-        if (bombs.has(idx)) { tile.textContent = '💣'; tile.style.background = 'radial-gradient(circle at 35% 30%,#F87171,#DC2626 65%,#7F1D1D)'; }
-        else { tile.textContent = '💎'; tile.style.background = 'radial-gradient(circle at 35% 30%,#7DD3FC,#0284C7 65%,#0369A1)'; }
-      } else tile.textContent = '⛏️';
-      tile.onclick = () => {
-        if (!active || opened.has(idx)) return;
-        if (bombs.has(idx)) { opened.add(idx); endRound(false); }
-        else {
-          opened.add(idx);
-          runtime.playSfx('gem');
-          cashBtn.textContent = `তুলে নিন (${bnFixed(currentMult(), 2)}×)`;
-          if (opened.size >= 25 - bombsCount) endRound(true); else drawBoard(false);
-        }
-      };
-      gridEl.appendChild(tile);
-    }
-  }
-  drawBoard();
-
-  return {
-    startRound() {
-      if (!alive || ctxApi.isBusy() || active) return;
-      if (!ctxApi.trySpendBet()) return;
-      betAmt = ctxApi.getBet(); ctxApi.setBusy(true); active = true;
-      runtime.playSfx('spin');
-      opened.clear(); bombs.clear();
-      while (bombs.size < bombsCount) bombs.add(randInt(0, 24));
-      cashBtn.disabled = false; cashBtn.textContent = 'তুলে নিন (১.০০×)'; drawBoard(false);
-    },
-    onExit() { alive = false; active = false; }
+  const resize = () => {
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.round(rect.width || 360));
+    const h = Math.max(220, Math.round(rect.height || 300));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const drawScene = () => {
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 300;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#042f1e');
+    bg.addColorStop(0.55, '#064e3b');
+    bg.addColorStop(1, '#021b12');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // সূক্ষ্ম মেটালিক গ্রিড ও রিং
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 24; x < w; x += 36) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 24; y < h; y += 36) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const cx = w / 2;
+    const cy = h * 0.48;
+    const r = Math.min(w, h) * 0.25;
+
+    if ('' === 'wheel') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i * Math.PI * 2) / segs;
+        const a1 = ((i + 1) * Math.PI * 2) / segs;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#0f766e';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.restore();
+    } else if ('' === 'flight') {
+      const py = h * planeY;
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(24, h * 0.78);
+      ctx.quadraticCurveTo(cx, py + 24, w - 36, py);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(w - 22, py);
+      ctx.lineTo(w - 56, py - 10);
+      ctx.lineTo(w - 50, py);
+      ctx.lineTo(w - 56, py + 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if ('' === 'fishing') {
+      const fx = cx + Math.sin(fishOffset) * (w * 0.22);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(fx, cy, 34, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 32, cy);
+      ctx.lineTo(fx - 48, cy - 12);
+      ctx.lineTo(fx - 48, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - r, cy - r * 0.72, r * 2, r * 1.44);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fillRect(cx - r + 4, cy - r * 0.72 + 4, r * 2 - 8, r * 1.44 - 8);
+    }
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '700 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(bnFixed(mult, 2) + 'x', cx, h * 0.85);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText(statusText, cx, 26);
+
+    ctx.fillStyle = 'rgba(254,240,138,0.85)';
+    ctx.font = '500 11px sans-serif';
+    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই', cx, h - 10);
+  };
+
+  const loop = () => {
+    angle += ctxApi.isBusy() ? 0.22 : 0.012;
+    fishOffset += ctxApi.isBusy() ? 0.14 : 0.03;
+    drawScene();
+    rafId = requestAnimationFrame(loop);
+  };
+  loop();
+
+  function startRound() {
+    if (ctxApi.isBusy()) return;
+    if (!ctxApi.trySpendBet()) return;
+    ctxApi.setBusy(true);
+    statusText = 'রাউন্ড চলছে...';
+    const bet = ctxApi.getBet();
+    const delay = ctxApi.isTurbo() ? 260 : 650;
+
+    timerId = setTimeout(() => {
+      const roll = randFloat();
+      const chosenMult = roll < 0.22 ? 0
+        : roll < 0.62 ? randFixed(1.2, 2.2)
+        : roll < 0.88 ? randFixed(2.5, 6.0)
+        : randFixed(10.0, 25.0);
+      mult = chosenMult;
+      planeY = 0.26 + randFloat() * 0.35;
+      const winAmt = Math.round(bet * chosenMult);
+      statusText = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
+      ctxApi.awardWin(winAmt, chosenMult);
+      ctxApi.onRoundComplete();
+    }, delay);
+  }
+
+  function randFixed(min, max) {
+    return Number((min + randFloat() * (max - min)).toFixed(2));
+  }
+
+  function onExit() {
+    clearTimeout(timerId);
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+  }
+
+  return { startRound, onExit };
 }

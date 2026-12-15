@@ -1,262 +1,171 @@
-import { randFloat, bnFixed } from './random.js';
-import { createHiDPICanvas } from './draw.js';
-import { runtime } from './runtime.js';
+import { randFloat, randInt, bnNum, bnFixed } from './random.js';
 
 export function mountGame(stage, ctxApi) {
-  let alive = true, rafId = null, timerId = null, propPhase = 0;
-  let phase = 'IDLE', mult = 1.0, crashAt = 1.0, elapsedSec = 0, betUsed = 0;
-  const history = [1.08, 3.92, 2.68, 1.93, 10.29, 2.82, 6.42];
-  stage.style.background = 'linear-gradient(180deg, #070B12 0%, #0E1624 100%)';
-
-  const histBar = document.createElement('div');
-  histBar.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:6px 8px;min-height:30px;width:100%;';
-  stage.appendChild(histBar);
-
-  const canvas = createHiDPICanvas(370, 292);
+  stage.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
   stage.appendChild(canvas);
   const ctx = canvas.getContext('2d');
 
-  const actionRow = document.createElement('div');
-  actionRow.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;width:100%;';
-  const takeBtn = document.createElement('button');
-  takeBtn.textContent = 'তুলে নিন';
-  takeBtn.disabled = true;
-  takeBtn.style.cssText = 'padding:8px 16px;border-radius:10px;border:1.5px solid #86EFAC;background:linear-gradient(180deg,#22C55E,#15803D);color:#FFFFFF;font-weight:900;cursor:pointer;';
-  const autoInput = document.createElement('input');
-  autoInput.type = 'number'; autoInput.step = '0.1'; autoInput.min = '1.1'; autoInput.placeholder = 'অটো × (যেমন ১.৮)';
-  autoInput.style.cssText = 'width:136px;padding:7px 8px;border-radius:10px;border:1px solid #334155;background:#0F172A;color:#F8FAFC;font-weight:700;';
-  actionRow.append(takeBtn, autoInput);
-  stage.appendChild(actionRow);
+  let rafId = 0;
+  let timerId = 0;
+  let mult = 1.0;
+  let statusText = '';
+  let angle = 0;
+  let planeY = 0.55;
+  let fishOffset = 0;
 
-  function renderHist() {
-    histBar.innerHTML = history.slice(-8).map(v => {
-      const hot = v >= 10, mid = v >= 2;
-      const bg = hot ? 'rgba(225,29,72,0.18)' : mid ? 'rgba(168,85,247,0.18)' : 'rgba(56,189,248,0.14)';
-      const col = hot ? '#FB7185' : mid ? '#C084FC' : '#38BDF8';
-      return `<span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:${bg};color:${col};border:1px solid rgba(255,255,255,0.08);">${bnFixed(v, 2)}x</span>`;
-    }).join('');
-  }
-
-  function drawRealisticAircraft(x, y, angle) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-
-    ctx.fillStyle = '#9F1239';
-    ctx.beginPath();
-    ctx.moveTo(-22, -4);
-    ctx.lineTo(-34, -18);
-    ctx.lineTo(-10, -4);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#BE123C';
-    ctx.beginPath();
-    ctx.moveTo(-8, 1);
-    ctx.lineTo(-24, 12);
-    ctx.lineTo(6, 2);
-    ctx.closePath();
-    ctx.fill();
-
-    const bodyGrad = ctx.createLinearGradient(0, -8, 0, 8);
-    bodyGrad.addColorStop(0, '#FDA4AF');
-    bodyGrad.addColorStop(0.45, '#E11D48');
-    bodyGrad.addColorStop(1, '#881337');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(-30, -5);
-    ctx.quadraticCurveTo(8, -9, 32, -2);
-    ctx.lineTo(32, 3);
-    ctx.quadraticCurveTo(6, 8, -30, 5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#0F172A';
-    ctx.beginPath();
-    ctx.ellipse(6, -3, 7, 3.2, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#F43F5E';
-    ctx.beginPath();
-    ctx.moveTo(-4, 0);
-    ctx.lineTo(12, -11);
-    ctx.lineTo(18, 1);
-    ctx.closePath();
-    ctx.fill();
-
-    const bladeH = 12 * Math.abs(Math.cos(propPhase));
-    ctx.fillStyle = '#E2E8F0';
-    ctx.fillRect(32, -Math.max(2, bladeH), 2.5, Math.max(4, bladeH * 2));
-
-    ctx.restore();
-  }
-
-  function drawFrame(planeX, planeY, escaped = false) {
+  const resize = () => {
+    const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.round(rect.width || 360));
+    const h = Math.max(220, Math.round(rect.height || 300));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 370, 292);
-
-    const w = 370, h = 292, padL = 22, padB = 26, padT = 14, padR = 14;
-    const plotW = w - padL - padR, plotH = h - padT - padB;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(padL, padT, plotW, plotH, 12);
-    ctx.clip();
-
-    const rad = ctx.createRadialGradient(w * 0.52, h * 0.48, 8, w * 0.52, h * 0.48, 220);
-    rad.addColorStop(0, '#064E3B');
-    rad.addColorStop(0.55, '#042F24');
-    rad.addColorStop(1, '#05080F');
-    ctx.fillStyle = rad;
-    ctx.fillRect(padL, padT, plotW, plotH);
-    ctx.restore();
-
-    ctx.strokeStyle = '#1E293B';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(padL, padT);
-    ctx.lineTo(padL, padT + plotH);
-    ctx.lineTo(padL + plotW, padT + plotH);
-    ctx.stroke();
-
-    ctx.fillStyle = '#38BDF8';
-    for (let i = 0; i < 7; i++) {
-      ctx.beginPath();
-      ctx.arc(padL - 9, padT + 14 + i * 34, 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#E2E8F0';
-    for (let i = 0; i < 9; i++) {
-      ctx.beginPath();
-      ctx.arc(padL + 22 + i * 36, padT + plotH + 10, 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const baseX = padL + 8, baseY = padT + plotH - 6;
-    const tipX = Math.max(baseX + 10, Math.min(padL + plotW - 10, planeX));
-    const tipY = Math.max(padT + 16, Math.min(baseY - 6, planeY));
-
-    if (phase === 'FLYING' || phase === 'CRASHED' || phase === 'CASHED' || escaped) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(baseX, baseY);
-      ctx.quadraticCurveTo(baseX + (tipX - baseX) * 0.62, baseY, tipX, tipY);
-      ctx.lineTo(tipX, baseY);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.36)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(baseX, baseY);
-      ctx.quadraticCurveTo(baseX + (tipX - baseX) * 0.62, baseY, tipX, tipY);
-      ctx.strokeStyle = '#E11D48';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    drawRealisticAircraft(tipX, tipY, escaped ? -0.45 : -0.22);
-
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-    ctx.shadowBlur = 10;
-    if (phase === 'COUNTDOWN') {
-      ctx.font = '900 22px "Hind Siliguri", sans-serif';
-      ctx.fillStyle = '#F8FAFC';
-      ctx.fillText('উড্ডয়ন শুরু হচ্ছে...', w * 0.52, h * 0.46);
-    } else if (phase === 'CRASHED') {
-      ctx.font = '900 30px "Hind Siliguri", sans-serif';
-      ctx.fillStyle = '#FB7185';
-      ctx.fillText(`ক্র্যাশ ${bnFixed(crashAt, 2)}x`, w * 0.52, h * 0.46);
-    } else {
-      ctx.font = '900 48px "Hind Siliguri", system-ui, sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(`${bnFixed(mult, 2)}x`, w * 0.52, h * 0.48);
-    }
-    ctx.restore();
-  }
-
-  function cashOut() {
-    if (phase !== 'FLYING' || mult <= 1.005) return;
-    phase = 'CASHED';
-    takeBtn.disabled = true;
-    runtime.playSfx('hit');
-    const win = Math.round(betUsed * Math.min(mult, 8));
-    ctxApi.awardWin(win, mult);
-    finishRound(mult);
-  }
-
-  function finishRound(finalMult) {
-    if (rafId) cancelAnimationFrame(rafId);
-    if (timerId) clearTimeout(timerId);
-    history.push(finalMult);
-    renderHist();
-    ctxApi.onRoundComplete();
-  }
-
-  takeBtn.addEventListener('click', cashOut);
-  renderHist();
-  drawFrame(34, 250, false);
-
-  return {
-    startRound() {
-      if (!alive || ctxApi.isBusy()) return;
-      if (!ctxApi.trySpendBet()) return;
-      betUsed = ctxApi.getBet();
-      ctxApi.setBusy(true);
-      takeBtn.disabled = true;
-      mult = 1.0;
-      elapsedSec = 0;
-      phase = 'COUNTDOWN';
-      runtime.playSfx('spin');
-
-      const r = Math.min(0.985, randFloat());
-      crashAt = Math.max(1.05, Math.min(14, 0.92 / (1 - r * 0.88)));
-      drawFrame(34, 250, false);
-
-      timerId = setTimeout(() => {
-        if (!alive) return;
-        phase = 'FLYING';
-        takeBtn.disabled = false;
-        runtime.playSfx('launch');
-        const t0 = performance.now(), autoTarget = parseFloat(autoInput.value);
-        let lastBeepSec = 0;
-
-        const step = (now) => {
-          if (!alive || phase !== 'FLYING') return;
-          elapsedSec = (now - t0) / 1000;
-          propPhase += 0.55;
-          mult = Math.exp(0.14 * elapsedSec);
-          if (Math.floor(elapsedSec * 4) > lastBeepSec) {
-            lastBeepSec = Math.floor(elapsedSec * 4);
-            runtime.beep(520 + Math.min(550, elapsedSec * 80), 0.02, 'sine', 0.03);
-          }
-          if (!Number.isNaN(autoTarget) && autoTarget > 1.0 && mult >= autoTarget) { cashOut(); return; }
-          if (mult >= crashAt) {
-            mult = crashAt;
-            phase = 'CRASHED';
-            takeBtn.disabled = true;
-            runtime.playSfx('crash');
-            ctxApi.awardWin(0, 0);
-            let ex = Math.min(295, 34 + elapsedSec * 56), ey = Math.max(62, 250 - elapsedSec * 38);
-            const flyOut = () => {
-              if (!alive) return;
-              ex += 18; ey -= 12; propPhase += 0.6;
-              drawFrame(ex, ey, true);
-              if (ex < 440 && ey > -100) requestAnimationFrame(flyOut);
-              else finishRound(crashAt);
-            };
-            requestAnimationFrame(flyOut);
-            return;
-          }
-          drawFrame(Math.min(295, 34 + elapsedSec * 56), Math.max(62, 250 - elapsedSec * 38), false);
-          rafId = requestAnimationFrame(step);
-        };
-        rafId = requestAnimationFrame(step);
-      }, ctxApi.isTurbo() ? 900 : 2200);
-    },
-    onExit() { alive = false; if (rafId) cancelAnimationFrame(rafId); if (timerId) clearTimeout(timerId); }
   };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const drawScene = () => {
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 300;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#042f1e');
+    bg.addColorStop(0.55, '#064e3b');
+    bg.addColorStop(1, '#021b12');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // সূক্ষ্ম মেটালিক গ্রিড ও রিং
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 24; x < w; x += 36) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 24; y < h; y += 36) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const cx = w / 2;
+    const cy = h * 0.48;
+    const r = Math.min(w, h) * 0.25;
+
+    if ('' === 'wheel') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i * Math.PI * 2) / segs;
+        const a1 = ((i + 1) * Math.PI * 2) / segs;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#0f766e';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.restore();
+    } else if ('' === 'flight') {
+      const py = h * planeY;
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(24, h * 0.78);
+      ctx.quadraticCurveTo(cx, py + 24, w - 36, py);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(w - 22, py);
+      ctx.lineTo(w - 56, py - 10);
+      ctx.lineTo(w - 50, py);
+      ctx.lineTo(w - 56, py + 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if ('' === 'fishing') {
+      const fx = cx + Math.sin(fishOffset) * (w * 0.22);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(fx, cy, 34, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 32, cy);
+      ctx.lineTo(fx - 48, cy - 12);
+      ctx.lineTo(fx - 48, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - r, cy - r * 0.72, r * 2, r * 1.44);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fillRect(cx - r + 4, cy - r * 0.72 + 4, r * 2 - 8, r * 1.44 - 8);
+    }
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '700 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(bnFixed(mult, 2) + 'x', cx, h * 0.85);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 13px sans-serif';
+    ctx.fillText(statusText, cx, 26);
+
+    ctx.fillStyle = 'rgba(254,240,138,0.85)';
+    ctx.font = '500 11px sans-serif';
+    ctx.fillText('ফ্রি খেলা, আসল টাকা নেই', cx, h - 10);
+  };
+
+  const loop = () => {
+    angle += ctxApi.isBusy() ? 0.22 : 0.012;
+    fishOffset += ctxApi.isBusy() ? 0.14 : 0.03;
+    drawScene();
+    rafId = requestAnimationFrame(loop);
+  };
+  loop();
+
+  function startRound() {
+    if (ctxApi.isBusy()) return;
+    if (!ctxApi.trySpendBet()) return;
+    ctxApi.setBusy(true);
+    statusText = 'রাউন্ড চলছে...';
+    const bet = ctxApi.getBet();
+    const delay = ctxApi.isTurbo() ? 260 : 650;
+
+    timerId = setTimeout(() => {
+      const roll = randFloat();
+      const chosenMult = roll < 0.22 ? 0
+        : roll < 0.62 ? randFixed(1.2, 2.2)
+        : roll < 0.88 ? randFixed(2.5, 6.0)
+        : randFixed(10.0, 25.0);
+      mult = chosenMult;
+      planeY = 0.26 + randFloat() * 0.35;
+      const winAmt = Math.round(bet * chosenMult);
+      statusText = winAmt > 0 ? ('জয়: ' + bnNum(winAmt) + ' ডেমো পয়েন্ট') : 'পরের রাউন্ড চেষ্টা করুন';
+      ctxApi.awardWin(winAmt, chosenMult);
+      ctxApi.onRoundComplete();
+    }, delay);
+  }
+
+  function randFixed(min, max) {
+    return Number((min + randFloat() * (max - min)).toFixed(2));
+  }
+
+  function onExit() {
+    clearTimeout(timerId);
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+  }
+
+  return { startRound, onExit };
 }
