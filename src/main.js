@@ -1,36 +1,3 @@
-window.addEventListener("error", (e) => {
-  const host = document.getElementById("app") || document.body;
-  host.innerHTML = `<div style="padding:18px;color:#fff;background:#0b253a;min-height:100dvh;font-family:sans-serif;">
-    <h3>লোডিং এরর ধরা পড়েছে</h3>
-    <p style="margin-top:6px;color:#93c5fd;">নিচের এররটি কপি করে দিলে এক্ষুণি ঠিক করে দিচ্ছি:</p>
-    <pre style="white-space:pre-wrap;color:#fde047;background:#04111c;padding:12px;border-radius:10px;margin-top:10px;">${(e.message || e.error || 'Unknown error')}\n${e.filename || ''}:${e.lineno || ''}</pre>
-  </div>`;
-});
-window.addEventListener("unhandledrejection", (e) => {
-  const host = document.getElementById("app") || document.body;
-  host.innerHTML = `<div style="padding:18px;color:#fff;background:#0b253a;min-height:100dvh;font-family:sans-serif;">
-    <h3>মডিউল লোড এরর ধরা পড়েছে</h3>
-    <pre style="white-space:pre-wrap;color:#fde047;background:#04111c;padding:12px;border-radius:10px;margin-top:10px;">${e.reason?.stack || e.reason?.message || e.reason}</pre>
-  </div>`;
-});
-window.addEventListener("error", (e) => {
-  const app = document.getElementById("app");
-  if (app && !app.dataset.ready) {
-    app.innerHTML = `<div style="padding:18px;color:#fff;background:#07233b;min-height:100dvh;font-family:sans-serif;">
-      <h3>পেজ লোড হতে সমস্যা হয়েছে</h3>
-      <pre style="white-space:pre-wrap;color:#fde047;margin-top:8px;">${e.message || e.error}</pre>
-    </div>`;
-  }
-});
-window.addEventListener("unhandledrejection", (e) => {
-  const app = document.getElementById("app");
-  if (app && !app.dataset.ready) {
-    app.innerHTML = `<div style="padding:18px;color:#fff;background:#07233b;min-height:100dvh;font-family:sans-serif;">
-      <h3>মডিউল লোড হতে সমস্যা হয়েছে</h3>
-      <pre style="white-space:pre-wrap;color:#fde047;margin-top:8px;">${e.reason?.message || e.reason}</pre>
-    </div>`;
-  }
-});
 import { GAME_LIST, CATEGORIES, BET_VALUES, MAX_AUTO_ROUNDS, START_POINTS } from './games/config.js';
 import { bnNum, bnFixed, randFloat } from './games/random.js';
 import { drawCardThumbnail } from './games/assets.js';
@@ -38,6 +5,27 @@ import { runtime } from './games/runtime.js';
 import { GAME_MODULES } from './games/index.js';
 
 const app = document.getElementById('app') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'app' }));
+
+function showFatalError(title, detail) {
+  app.innerHTML = `
+    <div style="padding:18px;color:#fff;background:#062818;min-height:100dvh;font-family:sans-serif;">
+      <h3 style="color:#facc15;margin-bottom:8px;">${title}</h3>
+      <pre style="white-space:pre-wrap;background:#03140c;padding:12px;border-radius:10px;color:#fde68a;font-size:12px;">${detail}</pre>
+    </div>
+  `;
+}
+
+window.addEventListener('error', (e) => {
+  if (!app.dataset.mounted) {
+    showFatalError('স্ক্রিপ্ট লোড হতে সমস্যা হয়েছে', `${e.message || e.error}\n${e.filename || ''}:${e.lineno || ''}`);
+  }
+});
+
+window.addEventListener('unhandledrejection', (e) => {
+  if (!app.dataset.mounted) {
+    showFatalError('মডিউল লোড হতে সমস্যা হয়েছে', `${e.reason?.stack || e.reason?.message || e.reason}`);
+  }
+});
 
 let tab = 'home', activeCat = 'hot', page = 1;
 let currentGame = null, currentInst = null;
@@ -50,12 +38,12 @@ function initParticles() {
   c.id = 'bg-particles';
   document.body.prepend(c);
   const ctx = c.getContext('2d');
-  const pts = Array.from({ length: 16 }, () => ({
+  const pts = Array.from({ length: 14 }, () => ({
     x: randFloat() * window.innerWidth,
     y: randFloat() * window.innerHeight,
-    r: 1.2 + randFloat() * 1.8,
-    vy: -0.22 - randFloat() * 0.22,
-    a: 0.22 + randFloat() * 0.4
+    r: 1.2 + randFloat() * 1.6,
+    vy: -0.2 - randFloat() * 0.2,
+    a: 0.2 + randFloat() * 0.35
   }));
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -89,9 +77,13 @@ setInterval(() => {
   if (el) el.textContent = bnFixed(jackpotVal, 2);
 }, 1000);
 
+function getPoints() {
+  return typeof runtime.points === 'number' ? runtime.points : (runtime.state?.points ?? START_POINTS);
+}
+
 function updatePointsUI() {
   const el = document.getElementById('gv-points-box');
-  if (el) el.textContent = `ডেমো: ${bnNum(runtime.points)}`;
+  if (el) el.textContent = `ডেমো: ${bnNum(getPoints())}`;
 }
 
 function showModal(title, html) {
@@ -111,7 +103,7 @@ function buildShell() {
           <div class="gv-brand" id="gv-home-logo"><span class="gv-brand-name">GAMEVERSE</span></div>
         </div>
         <div class="gv-header-right">
-          <div class="gv-points" id="gv-points-box">ডেমো: ${bnNum(runtime.points)}</div>
+          <div class="gv-points" id="gv-points-box">ডেমো: ${bnNum(getPoints())}</div>
           <button class="gv-btn-outline" id="gv-refill-btn">+ফ্রি</button>
           <button class="gv-btn-yellow" id="gv-free-btn">বোনাস<span class="gv-badge-top">ফ্রি</span></button>
         </div>
@@ -143,7 +135,7 @@ function buildShell() {
     tab = 'home';
     activeCat = 'hot';
     page = 1;
-    renderAll();`r`napp.dataset.ready = "1";
+    renderAll();
   });
   document.getElementById('gv-refill-btn').addEventListener('click', () => {
     runtime.credit(5000, null, 0);
@@ -169,7 +161,7 @@ function buildShell() {
   document.querySelectorAll('.gv-nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       tab = btn.dataset.tab;
-      renderAll();`r`napp.dataset.ready = "1";
+      renderAll();
     });
   });
 }
@@ -245,15 +237,15 @@ function renderHome(main) {
   `;
 
   main.querySelectorAll('.gv-cat-btn').forEach(btn => {
-    btn.addEventListener('click', () => { activeCat = btn.dataset.cat; page = 1; renderAll();`r`napp.dataset.ready = "1"; });
+    btn.addEventListener('click', () => { activeCat = btn.dataset.cat; page = 1; renderAll(); });
   });
   document.getElementById('gv-prev-page').addEventListener('click', () => {
     page = page > 1 ? page - 1 : totalPages;
-    renderAll();`r`napp.dataset.ready = "1";
+    renderAll();
   });
   document.getElementById('gv-next-page').addEventListener('click', () => {
     page = page < totalPages ? page + 1 : 1;
-    renderAll();`r`napp.dataset.ready = "1";
+    renderAll();
   });
   main.querySelectorAll('canvas[data-thumb]').forEach(cvs => {
     const g = GAME_LIST.find(item => item.id === cvs.dataset.thumb);
@@ -263,7 +255,7 @@ function renderHome(main) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       runtime.toggleFav(btn.dataset.fav);
-      renderAll();`r`napp.dataset.ready = "1";
+      renderAll();
     });
   });
   main.querySelectorAll('.gv-card').forEach(card => {
@@ -276,12 +268,12 @@ function renderSubTab(main) {
     main.innerHTML = `<div class="gv-panel"><h3>ফ্রি ডেমো অফার</h3><p>যেকোনো সময় ফ্রি ডেমো পয়েন্ট যোগ করে সব গেম খেলুন। (ফ্রি খেলা, আসল টাকা নেই)</p><button class="gv-gold-btn" id="gv-claim-promo">+৫,০০০ ফ্রি পয়েন্ট নিন</button></div>`;
     document.getElementById('gv-claim-promo').addEventListener('click', () => { runtime.credit(5000, null, 0); updatePointsUI(); });
   } else if (tab === 'wallet') {
-    main.innerHTML = `<div class="gv-panel"><h3>ডেমো ব্যালেন্স</h3><p>বর্তমান ডেমো পয়েন্ট: <strong>${bnNum(runtime.points)}</strong></p><button class="gv-gold-btn" id="gv-reset-wallet">ডিফল্ট (${bnNum(START_POINTS)}) পয়েন্টে রিসেট করুন</button></div>`;
+    main.innerHTML = `<div class="gv-panel"><h3>ডেমো ব্যালেন্স</h3><p>বর্তমান ডেমো পয়েন্ট: <strong>${bnNum(getPoints())}</strong></p><button class="gv-gold-btn" id="gv-reset-wallet">ডিফল্ট (${bnNum(START_POINTS)}) পয়েন্টে রিসেট করুন</button></div>`;
     document.getElementById('gv-reset-wallet').addEventListener('click', () => { runtime.resetPoints(); updatePointsUI(); });
   } else if (tab === 'download') {
     main.innerHTML = `<div class="gv-panel"><h3>ওয়েব ও মোবাইল আর্কেড</h3><p>ব্রাউজার থেকেই সরাসরি মোবাইলে ও ডেস্কটপে খেলা যায়। হোম স্ক্রিনে Add to Home Screen দিয়ে অ্যাপের মতো ব্যবহার করতে পারেন।</p></div>`;
   } else {
-    main.innerHTML = `<div class="gv-panel"><h3>প্রোফাইল ও পরিসংখ্যান</h3><p>মোট খেলা: ${bnNum(runtime.state?.plays || 0)} • বর্তমান ডেমো পয়েন্ট: ${bnNum(runtime.points)}</p><p style="margin-top:6px;color:#FDE68A;">ফ্রি খেলা, আসল টাকা নেই।</p></div>`;
+    main.innerHTML = `<div class="gv-panel"><h3>প্রোফাইল ও পরিসংখ্যান</h3><p>মোট খেলা: ${bnNum(runtime.state?.plays || 0)} • বর্তমান ডেমো পয়েন্ট: ${bnNum(getPoints())}</p><p style="margin-top:6px;color:#FDE68A;">ফ্রি খেলা, আসল টাকা নেই।</p></div>`;
   }
 }
 
@@ -338,7 +330,7 @@ function renderGameView() {
     autoLeft = 0;
     busy = false;
     if (nav) nav.classList.remove('hidden');
-    renderAll();`r`napp.dataset.ready = "1";
+    renderAll();
   });
 
   document.getElementById('gv-sound-toggle').addEventListener('click', () => {
@@ -390,7 +382,7 @@ function renderGameView() {
     },
     trySpendBet: () => {
       const b = BET_VALUES[betIdx] || 10;
-      if (runtime.points < b) runtime.credit(5000, null, 0);
+      if (getPoints() < b) runtime.credit(5000, null, 0);
       const ok = runtime.spend(b);
       updatePointsUI();
       return ok;
@@ -446,6 +438,11 @@ function renderAll() {
   else renderSubTab(main);
 }
 
-initParticles();
-buildShell();
-renderAll();`r`napp.dataset.ready = "1";
+try {
+  initParticles();
+  buildShell();
+  renderAll();
+  app.dataset.mounted = '1';
+} catch (err) {
+  showFatalError('অ্যাপ চালু হতে সমস্যা হয়েছে', `${err?.stack || err?.message || err}`);
+}
