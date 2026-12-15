@@ -1,4 +1,4 @@
-import { randFloat, randInt, bnNum, bnFixed } from './random.js';
+import { randFloat, bnNum, bnFixed } from './random.js';
 
 export function mountGame(stage, ctxApi) {
   stage.innerHTML = '';
@@ -12,7 +12,7 @@ export function mountGame(stage, ctxApi) {
   let rafId = 0;
   let timerId = 0;
   let mult = 1.0;
-  let statusText = '';
+  let statusText = 'ভাগ্য সাত • ফ্রি ডেমো';
   let angle = 0;
   let planeY = 0.55;
   let fishOffset = 0;
@@ -39,7 +39,6 @@ export function mountGame(stage, ctxApi) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // সূক্ষ্ম মেটালিক গ্রিড ও রিং
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.lineWidth = 1;
     for (let x = 24; x < w; x += 36) {
@@ -53,7 +52,7 @@ export function mountGame(stage, ctxApi) {
     const cy = h * 0.48;
     const r = Math.min(w, h) * 0.25;
 
-    if ('' === 'wheel') {
+    if ('symbols' === 'wheel') {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
@@ -76,9 +75,9 @@ export function mountGame(stage, ctxApi) {
       ctx.fillStyle = '#d97706';
       ctx.fill();
       ctx.restore();
-    } else if ('' === 'flight') {
+    } else if ('symbols' === 'flight') {
       const py = h * planeY;
-      ctx.strokeStyle = '';
+      ctx.strokeStyle = '#F59E0B';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(24, h * 0.78);
@@ -92,7 +91,7 @@ export function mountGame(stage, ctxApi) {
       ctx.lineTo(w - 56, py + 10);
       ctx.closePath();
       ctx.fill();
-    } else if ('' === 'fishing') {
+    } else if ('symbols' === 'fishing') {
       const fx = cx + Math.sin(fishOffset) * (w * 0.22);
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
@@ -105,7 +104,7 @@ export function mountGame(stage, ctxApi) {
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.strokeStyle = '';
+      ctx.strokeStyle = '#F59E0B';
       ctx.lineWidth = 2;
       ctx.strokeRect(cx - r, cy - r * 0.72, r * 2, r * 1.44);
       ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
@@ -134,6 +133,10 @@ export function mountGame(stage, ctxApi) {
   };
   loop();
 
+  function randFixed(min, max) {
+    return Number((min + randFloat() * (max - min)).toFixed(2));
+  }
+
   function startRound() {
     if (ctxApi.isBusy()) return;
     if (!ctxApi.trySpendBet()) return;
@@ -155,10 +158,6 @@ export function mountGame(stage, ctxApi) {
       ctxApi.awardWin(winAmt, chosenMult);
       ctxApi.onRoundComplete();
     }, delay);
-  }
-
-  function randFixed(min, max) {
-    return Number((min + randFloat() * (max - min)).toFixed(2));
   }
 
   function onExit() {
