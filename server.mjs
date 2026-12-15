@@ -1,35 +1,44 @@
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT || 5190;
+const root = process.cwd();
+const port = Number(process.env.PORT || 5190);
 
-const mimeTypes = {
+const MIME = {
   '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8'
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.json': 'application/json; charset=utf-8'
 };
 
 const server = http.createServer((req, res) => {
-  let filePath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
-  filePath = path.join(__dirname, filePath);
-  const ext = path.extname(filePath);
-  const contentType = mimeTypes[ext] || 'application/octet-stream';
+  const reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  const rel = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
+  const list = [
+    path.join(root, rel),
+    path.join(root, 'dist', rel),
+    path.join(root, 'public', rel)
+  ];
 
-  fs.readFile(filePath, (err, content) => {
-    if (err) {
-      res.writeHead(err.code === 'ENOENT' ? 404 : 500);
-      res.end(err.code === 'ENOENT' ? 'File not found' : 'Server error');
-    } else {
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content, 'utf-8');
+  let target = null;
+  for (const item of list) {
+    if (fs.existsSync(item) && fs.statSync(item).isFile()) {
+      target = item;
+      break;
     }
-  });
+  }
+  if (!target) target = path.join(root, 'index.html');
+
+  const ext = path.extname(target).toLowerCase();
+  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  fs.createReadStream(target).pipe(res);
 });
 
-server.listen(PORT, () => {
-  console.log('\n[SUCCESS] Game server is running perfectly!');
-  console.log('[INFO] Open your browser: http://localhost:' + PORT + '\n');
+server.listen(port, '0.0.0.0', () => {
+  console.log(`GAMEVERSE master server running at http://localhost:${port}`);
 });

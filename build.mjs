@@ -21,4 +21,4 @@ copyDir(path.join(root, 'public'), path.join(dist, 'public'));
 if (fs.existsSync(path.join(root, 'index.html'))) {
   fs.copyFileSync(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 }
-console.log('GAMEVERSE production files created in ./dist');
+console.log('GAMEVERSE master build complete in ./dist');
